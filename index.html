@@ -1004,8 +1004,6 @@ async function initializeWebsite() {
   await loadMyListings();
 
 }
-
-
 /* =========================================
    AUTH STATE CHANGES
 ========================================= */
@@ -1029,29 +1027,9 @@ db.auth.onAuthStateChange(function(event, session) {
 
 initializeWebsite();
 
-
-/* =========================================
-   GOOGLE TRANSLATE
-========================================= */
-
-function googleTranslateElementInit() {
-
-  new google.translate.TranslateElement(
-    {
-      pageLanguage: 'hi',
-      includedLanguages: 'hi,en,mr,gu,ta,te,bn,pa',
-      layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-    },
-    'google_translate_element'
-  );
-
-}
-
-</script>
-
-<script
-  src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit">
 </script>
 
 </body>
 </html>
+
+
