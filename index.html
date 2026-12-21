@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>OLD ELECTRONIC — Buy & Sell</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>window.googleTranslateElementInit=function(){googleTranslateInit();};</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+<style>
+:root{--navy:#101827;--blue:#2563eb;--green:#15803d;--red:#dc2626;--ink:#172033;--muted:#64748b;--line:#e2e8f0}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f3f5f9;color:var(--ink)}
+header{background:linear-gradient(120deg,#101827,#203b62);color:white;text-align:center;padding:25px 14px}
+header h1{margin:0;font-size:clamp(23px,5vw,32px)}header p{color:#dbeafe;margin:8px 0 0}
+nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;background:#1d2b43;padding:12px;position:sticky;top:0;z-index:5}
+button,.btn{border:0;border-radius:9px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#475569}.danger{background:var(--red)}.successbtn{background:var(--green)}
+main{max-width:1100px;margin:22px auto;padding:0 14px}.panel{background:white;padding:18px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 16px #0000000b}
+h2{margin:0 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;background:white}
+textarea{min-height:90px}label{font-size:14px;font-weight:700;display:block}.muted{color:var(--muted);font-size:13px}
+.hidden{display:none!important}.message{padding:11px;border-radius:9px;margin:10px 0}.error{background:#fee2e2;color:#991b1b}.ok{background:#dcfce7;color:#166534}
+.listing{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px;overflow-wrap:anywhere}
+.listing h3{margin:8px 0}.price{font-size:20px;font-weight:800;color:var(--green);margin:8px 0}
+.photos{display:flex;gap:7px;overflow-x:auto;margin-bottom:10px}.photos img{width:100%;height:170px;object-fit:cover;border-radius:9px;background:#e2e8f0}.thumb{width:78px;height:65px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.badge{display:inline-block;padding:5px 9px;border-radius:30px;background:#dcfce7;color:#166534;font-size:12px;font-weight:bold}.badge.sold{background:#fee2e2;color:#991b1b}
+.password-wrap{display:flex;gap:7px;align-items:center}.password-wrap input{flex:1;min-width:0}.password-wrap button{margin-top:-6px;white-space:nowrap}
+.preview{display:flex;flex-wrap:wrap;gap:8px;margin:5px 0 14px}.preview-item{position:relative}.preview-item button{position:absolute;right:-5px;top:-5px;padding:3px 7px;border-radius:50%;background:var(--red)}
+footer{text-align:center;padding:25px;background:var(--navy);color:#cbd5e1;margin-top:30px}
+@media(max-width:520px){nav button{flex:1 1 42%}.panel{padding:14px}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><h1>⚡ OLD ELECTRONIC</h1><p>Buy • Sell • Reuse Electronics</p></header>
+<nav>
+<button onclick="showSection('home')">Home</button>
+<button onclick="showSection('account')">Account</button>
+<button onclick="showSection('add')">＋ Sell Item</button>
+<button onclick="showSection('mine')">My Products</button>
+<button onclick="showSection('settings')">Settings ⚙️</button>
+</nav>
+<main>
+<section id="home" class="section">
+<div class="panel">
+<h2>Browse Electronics</h2>
+<input id="searchInput" type="search" placeholder="Search products, details or location..." oninput="renderListings()">
+<select id="categoryFilter" onchange="renderListings()">
+<option value="">All Categories</option><option>मोबाइल</option><option>कंप्यूटर</option><option>इलेक्ट्रॉनिक पार्ट्स</option><option>टूल्स व मशीनें</option><option>अन्य</option>
+</select>
+<div id="listingMessage" class="muted"></div><div id="listings" class="grid"></div>
+</div></section>
+
+<section id="account" class="section hidden"><div class="panel">
+<h2>Account Login / Signup</h2><div id="authStatus" class="muted"></div>
+<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="Your email">
+<label>Password</label>
+<div class="password-wrap"><input id="password" type="password" autocomplete="current-password" placeholder="At least 6 characters"><button type="button" class="secondary" id="togglePassword" onclick="togglePassword()">Show</button></div>
+<div class="actions"><button onclick="signUp()">Create Account</button><button onclick="signIn()">Login</button><button class="secondary" onclick="signOut()">Logout</button></div>
+<div id="authMessage"></div>
+<p class="muted">If email confirmation is enabled, confirm the message sent by Supabase before logging in.</p>
+</div></section>
+
+<section id="add" class="section hidden"><div class="panel">
+<h2 id="formHeading">Publish a Product</h2><p class="muted">Login first. You can add up to 5 product photos.</p>
+<form id="listingForm" onsubmit="saveListing(event)">
+<label>Product name</label><input id="productTitle" maxlength="100" required placeholder="e.g. OnePlus 7T">
+<label>Category</label><select id="productCategory" required><option value="मोबाइल">Mobile</option><option value="कंप्यूटर">Computer</option><option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option><option value="टूल्स व मशीनें">Tools & Machines</option><option value="अन्य">Other</option></select>
+<label>Price (₹)</label><input id="productPrice" type="number" min="0" step="0.01" required>
+<label>Condition</label><select id="productCondition"><option>Used</option><option>Like New</option><option>Refurbished</option></select>
+<label>Location</label><input id="productLocation" maxlength="100" required placeholder="City / area">
+<label>Contact phone (optional)</label><input id="productPhone" type="tel" maxlength="25">
+<label>Description</label><textarea id="productDescription" maxlength="1500" required placeholder="Describe the product honestly..."></textarea>
+<label>Product photos (up to 5)</label><input id="productPhotos" type="file" accept="image/*" multiple onchange="previewPhotos()">
+<div id="photoPreview" class="preview"></div>
+<div class="actions"><button id="publishButton" type="submit">Publish Product</button><button type="button" class="secondary hidden" id="cancelEdit" onclick="resetForm()">Cancel Edit</button></div>
+</form><div id="addMessage"></div>
+</div></section>
+
+<section id="mine" class="section hidden"><div class="panel">
+<h2>My Products</h2><p class="muted">Mark sold products as Sold. They will move to the Sold section and disappear from public active listings.</p>
+<h3>Available</h3><div id="activeMine" class="grid"></div>
+<h3 style="margin-top:25px">Sold</h3><div id="soldMine" class="grid"></div>
+<div id="myListingsMessage"></div>
+</div></section>
+
+<section id="settings" class="section hidden"><div class="panel"><h2>Settings</h2>
+<label>Website language</label>
+<select id="languageSelect" onchange="setLanguage(this.value)">
+<option value="en">English</option><option value="hi">Hindi</option><option value="bn">Bengali</option>
+<option value="te">Telugu</option><option value="mr">Marathi</option><option value="ta">Tamil</option>
+<option value="ur">Urdu</option><option value="gu">Gujarati</option><option value="kn">Kannada</option>
+<option value="ml">Malayalam</option><option value="pa">Punjabi</option><option value="es">Spanish</option>
+<option value="fr">French</option><option value="ar">Arabic</option><option value="de">German</option>
+<option value="pt">Portuguese</option></select>
+<p class="muted">Choose a language to translate the website. Translation is provided by Google Translate.</p>
+<div id="google_translate_element" class="hidden"></div></div></section>
+</main>
+<footer>⚡ OLD ELECTRONIC<br><small>Buy • Sell • Reuse Electronics</small></footer>
+
+<script>
+const SUPABASE_URL='https://xsycegpchzfwkigjfnms.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY='sb_publishable_ZhuvtVst7qvabL30tlFsZg_gWHJ9uCF';
+const BUCKET='listing-images';
+document.addEventListener('DOMContentLoaded',restoreLanguageChoice);
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+let currentUser=null,allListings=[],editingId=null,existingImages=[],newFiles=[],language='en';
+
+function msg(id,text,type='error'){const el=document.getElementById(id);el.innerHTML='';const d=document.createElement('div');d.className='message '+(type==='ok'?'ok':'error');d.textContent=text;el.appendChild(d)}
+function clearMsg(id){document.getElementById(id).innerHTML=''}
+function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function showSection(id){document.querySelectorAll('.section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');if(id==='mine')loadMyListings();if(id==='add'&&!currentUser)msg('addMessage','Please login before publishing a product.')}
+function togglePassword(){const p=document.getElementById('password'),b=document.getElementById('togglePassword');p.type=p.type==='password'?'text':'password';b.textContent=p.type==='password'?'Show':'Hide'}
+function setLanguage(v){
+  language=v; localStorage.setItem('oldElectronicLanguage',v);
+  if(v==='en'){
+    document.cookie='googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    document.cookie='googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain='+location.hostname+';';
+  } else {
+    const cv='/en/'+v;
+    document.cookie='googtrans='+cv+'; path=/;';
+    document.cookie='googtrans='+cv+'; path=/; domain='+location.hostname+';';
+  }
+  location.reload();
+}
+function googleTranslateInit(){
+  new google.translate.TranslateElement({pageLanguage:'en',includedLanguages:'hi,bn,te,mr,ta,ur,gu,kn,ml,pa,es,fr,ar,de,pt',autoDisplay:false},'google_translate_element');
+}
+function restoreLanguageChoice(){
+  const saved=localStorage.getItem('oldElectronicLanguage')||'en';
+  const sel=document.getElementById('languageSelect'); if(sel)sel.value=saved;
+}
+function authUI(){document.getElementById('authStatus').textContent=currentUser?'Logged in: '+currentUser.email:'Not logged in';}
+async function signUp(){clearMsg('authMessage');const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||password.length<6)return msg('authMessage','Enter a valid email and a password with at least 6 characters.');const {error}=await db.auth.signUp({email,password});if(error)msg('authMessage',error.message);else msg('authMessage','Account created. Check your email if confirmation is required.','ok')}
+async function signIn(){clearMsg('authMessage');const email=document.getElementById('email').value.trim(),password=document.getElementById('password').value;if(!email||!password)return msg('authMessage','Enter your email and password.');const {error}=await db.auth.signInWithPassword({email,password});if(error)msg('authMessage',error.message);else msg('authMessage','Login successful.','ok')}
+async function signOut(){const {error}=await db.auth.signOut();if(error)msg('authMessage',error.message);else msg('authMessage','Logged out.','ok')}
+function imageList(value){if(!value)return[];try{const a=JSON.parse(value);if(Array.isArray(a))return a.filter(x=>typeof x==='string')}catch(e){}return [String(value)]}
+function photoMarkup(urls){if(!urls.length)return '<div class="muted">No photo uploaded</div>';return '<div class="photos">'+urls.map(u=>'<img src="'+safe(u)+'" alt="Product photo" loading="lazy">').join('')+'</div>'}
+async function loadListings(){const box=document.getElementById('listings');box.textContent='Loading...';const {data,error}=await db.from('Listing').select('*').eq('status','active').order('created_at',{ascending:false});if(error){box.textContent='Could not load products: '+error.message;return}allListings=data||[];renderListings()}
+function renderListings(){const box=document.getElementById('listings');if(!box)return;const q=document.getElementById('searchInput').value.toLowerCase().trim(),cat=document.getElementById('categoryFilter').value;box.innerHTML='';const rows=allListings.filter(x=>(!cat||x.category===cat)&&[x.title,x.description,x.location,x.category].join(' ').toLowerCase().includes(q));if(!rows.length){box.textContent='No active products found.';return}rows.forEach(x=>{const c=document.createElement('article');c.className='listing';c.innerHTML=photoMarkup(imageList(x.image_url))+'<h3>'+safe(x.title)+'</h3><div class="price">₹'+safe(x.price)+'</div><p>'+safe(x.description)+'</p><p><b>Category:</b> '+safe(x.category)+' · <b>Condition:</b> '+safe(x.condition)+'</p><p><b>Location:</b> '+safe(x.location)+'</p>'+(x.phone?'<p><b>Phone:</b> '+safe(x.phone)+'</p>':'')+'<p class="muted">Posted: '+safe(x.created_at?new Date(x.created_at).toLocaleDateString():'')+'</p>';box.appendChild(c)})}
+function previewPhotos(){newFiles=Array.from(document.getElementById('productPhotos').files||[]);if(newFiles.length>5){msg('addMessage','Please select no more than 5 photos.');newFiles=newFiles.slice(0,5)}const box=document.getElementById('photoPreview');box.innerHTML='';newFiles.forEach((f,i)=>{const wrap=document.createElement('div');wrap.className='preview-item';const im=document.createElement('img');im.className='thumb';im.src=URL.createObjectURL(f);const b=document.createElement('button');b.type='button';b.textContent='×';b.onclick=()=>{newFiles.splice(i,1);renderPreviewFiles()};wrap.append(im,b);box.append(wrap)})}
+function renderPreviewFiles(){const box=document.getElementById('photoPreview');box.innerHTML='';newFiles.forEach((f,i)=>{const w=document.createElement('div');w.className='preview-item';const im=document.createElement('img');im.className='thumb';im.src=URL.createObjectURL(f);const b=document.createElement('button');b.type='button';b.textContent='×';b.onclick=()=>{newFiles.splice(i,1);renderPreviewFiles()};w.append(im,b);box.append(w)})}
+function resetForm(){editingId=null;existingImages=[];newFiles=[];document.getElementById('listingForm').reset();document.getElementById('photoPreview').innerHTML='';document.getElementById('formHeading').textContent='Publish a Product';document.getElementById('publishButton').textContent='Publish Product';document.getElementById('cancelEdit').classList.add('hidden');clearMsg('addMessage')}
+async function uploadPhotos(files){const urls=[];for(const file of files){if(!file.type.startsWith('image/'))throw new Error('Only image files are allowed.');if(file.size>5*1024*1024)throw new Error('Each photo must be 5 MB or smaller.');const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';const path=currentUser.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error}=await db.storage.from(BUCKET).upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from(BUCKET).getPublicUrl(path);urls.push(data.publicUrl)}return urls}
+async function saveListing(e){e.preventDefault();clearMsg('addMessage');if(!currentUser)return msg('addMessage','Please login first.');const title=document.getElementById('productTitle').value.trim(),category=document.getElementById('productCategory').value,price=Number(document.getElementById('productPrice').value),condition=document.getElementById('productCondition').value,location=document.getElementById('productLocation').value.trim(),phone=document.getElementById('productPhone').value.trim(),description=document.getElementById('productDescription').value.trim();if(!title||!location||!description||!Number.isFinite(price)||price<0)return msg('addMessage','Please complete all required fields.');const btn=document.getElementById('publishButton');btn.disabled=true;btn.textContent='Saving...';try{const uploaded=await uploadPhotos(newFiles);const urls=[...existingImages,...uploaded].slice(0,5);const record={title,category,price,condition,location,phone:phone||null,description,image_url:urls.length?JSON.stringify(urls):null,status:'active'};let result;if(editingId){result=await db.from('Listing').update(record).eq('id',editingId).eq('User_id',currentUser.id)}else{record.User_id=currentUser.id;result=await db.from('Listing').insert(record)}if(result.error)throw result.error;msg('addMessage',editingId?'Product updated successfully.':'Product published successfully.','ok');resetForm();await loadListings();await loadMyListings()}catch(err){msg('addMessage','Could not save product: '+(err.message||String(err)))}finally{btn.disabled=false;btn.textContent=editingId?'Save Changes':'Publish Product'}}
+async function loadMyListings(){const active=document.getElementById('activeMine'),sold=document.getElementById('soldMine');if(!currentUser){active.textContent='Please login first.';sold.innerHTML='';return}active.textContent='Loading...';sold.innerHTML='';const {data,error}=await db.from('Listing').select('*').eq('User_id',currentUser.id).order('created_at',{ascending:false});if(error){active.textContent=error.message;return}active.innerHTML='';sold.innerHTML='';const rows=data||[];if(!rows.length){active.textContent='You have not published any products yet.';return}rows.forEach(x=>{const isSold=x.status==='sold',box=isSold?sold:active,c=document.createElement('article');c.className='listing';c.innerHTML=photoMarkup(imageList(x.image_url))+'<span class="badge '+(isSold?'sold':'')+'">'+(isSold?'SOLD':'ACTIVE')+'</span><h3>'+safe(x.title)+'</h3><div class="price">₹'+safe(x.price)+'</div><p>'+safe(x.description)+'</p><p class="muted">'+safe(x.location)+'</p><div class="actions"><button class="secondary editBtn">Edit</button><button class="successbtn statusBtn">'+(isSold?'Mark Available':'Mark Sold')+'</button><button class="danger deleteBtn">Delete</button></div>');c.querySelector('.editBtn').onclick=()=>editListing(x);c.querySelector('.statusBtn').onclick=()=>setStatus(x,isSold?'active':'sold');c.querySelector('.deleteBtn').onclick=()=>deleteListing(x);box.appendChild(c)});if(!active.children.length)active.textContent='No available products.';if(!sold.children.length)sold.textContent='No sold products yet.'}
+function editListing(x){editingId=x.id;existingImages=imageList(x.image_url);newFiles=[];document.getElementById('productTitle').value=x.title||'';document.getElementById('productCategory').value=x.category||'अन्य';document.getElementById('productPrice').value=x.price??'';document.getElementById('productCondition').value=x.condition||'Used';document.getElementById('productLocation').value=x.location||'';document.getElementById('productPhone').value=x.phone||'';document.getElementById('productDescription').value=x.description||'';document.getElementById('formHeading').textContent='Edit Product';document.getElementById('publishButton').textContent='Save Changes';document.getElementById('cancelEdit').classList.remove('hidden');const box=document.getElementById('photoPreview');box.innerHTML='';existingImages.forEach((u,i)=>{const w=document.createElement('div');w.className='preview-item';const im=document.createElement('img');im.className='thumb';im.src=u;const b=document.createElement('button');b.type='button';b.textContent='×';b.title='Remove photo';b.onclick=()=>{existingImages.splice(i,1);editListingPreview()};w.append(im,b);box.append(w)});showSection('add')}
+function editListingPreview(){const box=document.getElementById('photoPreview');box.innerHTML='';existingImages.forEach((u,i)=>{const w=document.createElement('div');w.className='preview-item';const im=document.createElement('img');im.className='thumb';im.src=u;const b=document.createElement('button');b.type='button';b.textContent='×';b.onclick=()=>{existingImages.splice(i,1);editListingPreview()};w.append(im,b);box.append(w)})}
+async function setStatus(x,status){const {error}=await db.from('Listing').update({status}).eq('id',x.id).eq('User_id',currentUser.id);if(error){msg('myListingsMessage',error.message);return}msg('myListingsMessage',status==='sold'?'Marked as sold.':'Product is available again.','ok');await loadMyListings();await loadListings()}
+function storagePathFromUrl(url){try{const u=new URL(url),marker='/storage/v1/object/public/'+BUCKET+'/';const i=u.pathname.indexOf(marker);return i>=0?decodeURIComponent(u.pathname.slice(i+marker.length)):null}catch(e){return null}}
+async function deleteListing(x){if(!confirm('Permanently delete this product and its uploaded photos?'))return;const {error}=await db.from('Listing').delete().eq('id',x.id).eq('User_id',currentUser.id);if(error){msg('myListingsMessage',error.message);return}const paths=imageList(x.image_url).map(storagePathFromUrl).filter(Boolean);if(paths.length)await db.storage.from(BUCKET).remove(paths);msg('myListingsMessage','Product deleted.','ok');await loadMyListings();await loadListings()}
+async function start(){const l=localStorage.getItem('oldElectronicLanguage');if(l){language=l;document.getElementById('languageSelect').value=l}const {data}=await db.auth.getSession();currentUser=data.session?.user||null;authUI();await loadListings();if(currentUser)await loadMyListings()}
+db.auth.onAuthStateChange((_event,session)=>{currentUser=session?.user||null;authUI();if(currentUser)loadMyListings();else{document.getElementById('activeMine').textContent='Please login first.';document.getElementById('soldMine').innerHTML=''}});start();
+</script>
+</body>
+</html>
