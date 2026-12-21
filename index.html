@@ -1,250 +1,99 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>OLD ELECTRONIC WIZARD</title>
+  <meta name="theme-color" content="#101827">
+  <title>OLD ELECTRONIC</title>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial,sans-serif;
+      background:#f3f5f9;
+      color:#172033;
     }
-
-    body {
-      font-family: Arial, sans-serif;
-      background: #f3f5f9;
-      color: #202536;
+    header{
+      background:#101827;
+      color:white;
+      padding:22px 16px;
+      text-align:center;
     }
-
-    header {
-      background: #172554;
-      color: white;
-      padding: 20px 15px;
-      text-align: center;
+    header h1{margin:0;font-size:28px}
+    header p{margin:8px 0 0;color:#cbd5e1}
+    nav{
+      background:#1d2b43;
+      display:flex;
+      justify-content:center;
+      flex-wrap:wrap;
+      gap:8px;
+      padding:12px;
     }
-
-    header h1 {
-      font-size: 27px;
-      margin-bottom: 8px;
+    button,.button{
+      border:0;
+      border-radius:8px;
+      padding:11px 15px;
+      background:#2563eb;
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
     }
-
-    header p {
-      font-size: 14px;
-      color: #dbeafe;
+    button:hover{opacity:.9}
+    .secondary{background:#475569}
+    .danger{background:#dc2626}
+    main{max-width:1050px;margin:22px auto;padding:0 14px}
+    .panel{
+      background:white;
+      padding:18px;
+      border-radius:12px;
+      margin-bottom:18px;
+      box-shadow:0 3px 15px #0000000b;
     }
-
-    .hero {
-      background: linear-gradient(135deg, #1d4ed8, #172554);
-      color: white;
-      text-align: center;
-      padding: 35px 15px;
+    h2{margin-top:0;color:#172033}
+    input,textarea,select{
+      width:100%;
+      padding:12px;
+      margin:7px 0 13px;
+      border:1px solid #cbd5e1;
+      border-radius:8px;
+      font-size:15px;
+      background:white;
     }
-
-    .hero h2 {
-      font-size: 25px;
-      margin-bottom: 10px;
+    textarea{min-height:90px;resize:vertical}
+    label{font-weight:bold;font-size:14px}
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+      gap:14px;
     }
-
-    .hero p {
-      font-size: 15px;
-      line-height: 1.6;
+    .listing{
+      background:white;
+      border:1px solid #e2e8f0;
+      border-radius:12px;
+      padding:15px;
+      overflow-wrap:anywhere;
     }
-
-    .container {
-      width: 94%;
-      max-width: 1100px;
-      margin: 22px auto;
+    .listing h3{margin:0 0 8px}
+    .price{font-size:20px;font-weight:bold;color:#15803d}
+    .muted{color:#64748b;font-size:13px}
+    .hidden{display:none!important}
+    .message{padding:10px;border-radius:8px;margin:10px 0}
+    .error{background:#fee2e2;color:#991b1b}
+    .success{background:#dcfce7;color:#166534}
+    footer{
+      text-align:center;
+      padding:25px;
+      background:#101827;
+      color:#cbd5e1;
+      margin-top:30px;
     }
-
-    .section {
-      background: white;
-      border-radius: 12px;
-      padding: 18px;
-      margin-bottom: 20px;
-      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
-    }
-
-    h2.section-title {
-      font-size: 21px;
-      margin-bottom: 15px;
-      color: #172554;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 15px;
-      margin: 7px 0;
-      background: white;
-    }
-
-    textarea {
-      min-height: 90px;
-      resize: vertical;
-    }
-
-    button {
-      border: none;
-      border-radius: 8px;
-      padding: 12px 17px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .primary-btn {
-      background: #2563eb;
-      color: white;
-      width: 100%;
-      margin-top: 8px;
-    }
-
-    .primary-btn:hover {
-      background: #1d4ed8;
-    }
-
-    .secondary-btn {
-      background: #e5e7eb;
-      color: #111827;
-      margin-top: 8px;
-    }
-
-    .delete-btn {
-      background: #dc2626;
-      color: white;
-      margin-top: 10px;
-      width: 100%;
-    }
-
-    .logout-btn {
-      background: #64748b;
-      color: white;
-      margin-top: 10px;
-      width: 100%;
-    }
-
-    .categories {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 10px;
-    }
-
-    .category-btn {
-      background: #eff6ff;
-      color: #1e40af;
-      border: 1px solid #bfdbfe;
-      padding: 13px 8px;
-      border-radius: 9px;
-    }
-
-    .category-btn.active {
-      background: #2563eb;
-      color: white;
-    }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 15px;
-    }
-
-    .card {
-      background: white;
-      border: 1px solid #e5e7eb;
-      border-radius: 12px;
-      padding: 15px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-    }
-
-    .card h3 {
-      font-size: 18px;
-      color: #172554;
-      margin-bottom: 9px;
-      overflow-wrap: anywhere;
-    }
-
-    .card p {
-      font-size: 14px;
-      line-height: 1.6;
-      margin: 5px 0;
-      overflow-wrap: anywhere;
-    }
-
-    .price {
-      color: #15803d;
-      font-size: 20px !important;
-      font-weight: bold;
-      margin: 10px 0 !important;
-    }
-
-    .badge {
-      display: inline-block;
-      background: #dbeafe;
-      color: #1e40af;
-      padding: 5px 9px;
-      border-radius: 20px;
-      font-size: 12px;
-      margin-bottom: 9px;
-    }
-
-    .message {
-      font-size: 14px;
-      margin-top: 10px;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    .success {
-      color: #15803d;
-    }
-
-    .error {
-      color: #dc2626;
-    }
-
-    .muted {
-      color: #64748b;
-      font-size: 13px;
-      line-height: 1.6;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    footer {
-      text-align: center;
-      background: #172554;
-      color: white;
-      padding: 22px 12px;
-      margin-top: 30px;
-      font-size: 13px;
-      line-height: 1.7;
-    }
-
-    #google_translate_element {
-      margin: 12px auto;
-      text-align: center;
-    }
-
-    @media(max-width: 500px) {
-      header h1 {
-        font-size: 22px;
-      }
-
-      .hero h2 {
-        font-size: 21px;
-      }
-
-      .section {
-        padding: 14px;
-      }
+    @media(max-width:500px){
+      header h1{font-size:23px}
+      nav button{flex:1 1 40%}
+      .panel{padding:14px}
     }
   </style>
 </head>
@@ -252,784 +101,729 @@
 <body>
 
 <header>
-  <h1>⚡ OLD ELECTRONIC WIZARD ⚡</h1>
-  <p>पुराने इलेक्ट्रॉनिक सामान की खरीद और बिक्री का प्लेटफॉर्म</p>
+  <h1>⚡ OLD ELECTRONIC</h1>
+  <p data-i18n="tagline">Buy and sell used electronics easily.</p>
 </header>
 
-<div class="hero">
-  <h2>आपका अपना इलेक्ट्रॉनिक बाज़ार</h2>
-  <p>
-    पुराने मोबाइल, कंप्यूटर, पार्ट्स, टूल्स और इलेक्ट्रॉनिक सामान
-    के विज्ञापन देखें और अपने सामान की लिस्टिंग करें।
-  </p>
-</div>
+<nav>
+  <button onclick="showSection('home')" data-i18n="home">Home</button>
+  <button onclick="showSection('account')" data-i18n="account">Account</button>
+  <button onclick="showSection('add')" data-i18n="sell">Sell Item</button>
+  <button onclick="showSection('mine')" data-i18n="myListings">My Listings</button>
+  <button onclick="showSection('settings')" data-i18n="settings">Settings ⚙️</button>
+</nav>
 
-<div id="google_translate_element"></div>
+<main>
 
-<div class="container">
+  <section id="home" class="section">
+    <div class="panel">
+      <h2 data-i18n="browse">Browse Electronics</h2>
 
-  <!-- ACCOUNT SECTION -->
-  <section class="section">
-    <h2 class="section-title">👤 आपका अकाउंट</h2>
+      <input id="searchInput" type="search"
+        data-i18n-placeholder="searchPlaceholder"
+        placeholder="Search products..."
+        oninput="renderListings()">
 
-    <div id="signedOut">
-      <p class="muted">
-        विज्ञापन डालने और अपने विज्ञापन मैनेज करने के लिए
-        अपना अकाउंट बनाएं या लॉगिन करें।
-      </p>
+      <select id="categoryFilter" onchange="renderListings()">
+        <option value="" data-i18n="allCategories">All Categories</option>
+        <option value="मोबाइल">Mobile</option>
+        <option value="कंप्यूटर">Computer</option>
+        <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
+        <option value="टूल्स व मशीनें">Tools & Machines</option>
+        <option value="अन्य">Other</option>
+      </select>
 
-      <form id="authForm">
-        <input
-          type="email"
-          id="email"
-          placeholder="आपका ईमेल"
-          required
-        >
+      <div id="listingMessage"></div>
+      <div id="listings" class="grid"></div>
+    </div>
+  </section>
 
-        <input
-          type="password"
-          id="password"
-          placeholder="वेबसाइट का पासवर्ड (कम से कम 6 अक्षर)"
-          minlength="6"
-          required
-        >
+  <section id="account" class="section hidden">
+    <div class="panel">
+      <h2 data-i18n="account">Account</h2>
+      <div id="authStatus" class="muted"></div>
 
-        <button class="primary-btn" type="button" id="signupBtn">
-          नया अकाउंट बनाएं
-        </button>
+      <label data-i18n="email">Email</label>
+      <input id="email" type="email" autocomplete="email">
 
-        <button class="secondary-btn" type="submit" style="width:100%">
-          लॉगिन करें
-        </button>
+      <label data-i18n="password">Password</label>
+      <input id="password" type="password" autocomplete="current-password">
+
+      <button onclick="signUp()" data-i18n="signup">Create Account</button>
+      <button onclick="signIn()" data-i18n="login">Login</button>
+      <button class="secondary" onclick="signOut()" data-i18n="logout">Logout</button>
+
+      <div id="authMessage"></div>
+    </div>
+  </section>
+
+  <section id="add" class="section hidden">
+    <div class="panel">
+      <h2 data-i18n="addTitle">Add a Product</h2>
+      <p class="muted" data-i18n="loginFirst">Please login before adding a product.</p>
+
+      <form id="listingForm" onsubmit="addListing(event)">
+        <label data-i18n="productTitle">Product Title</label>
+        <input id="productTitle" maxlength="100" required>
+
+        <label data-i18n="category">Category</label>
+        <select id="productCategory" required>
+          <option value="मोबाइल">Mobile</option>
+          <option value="कंप्यूटर">Computer</option>
+          <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
+          <option value="टूल्स व मशीनें">Tools & Machines</option>
+          <option value="अन्य">Other</option>
+        </select>
+
+        <label data-i18n="price">Price (₹)</label>
+        <input id="productPrice" type="number" min="0" step="0.01" required>
+
+        <label data-i18n="condition">Condition</label>
+        <select id="productCondition" required>
+          <option value="Used">Used</option>
+          <option value="Like New">Like New</option>
+          <option value="Refurbished">Refurbished</option>
+        </select>
+
+        <label data-i18n="location">Location</label>
+        <input id="productLocation" maxlength="100" required>
+
+        <label data-i18n="phone">Contact Phone (optional)</label>
+        <input id="productPhone" type="tel" maxlength="25">
+
+        <label data-i18n="description">Description</label>
+        <textarea id="productDescription" maxlength="1500" required></textarea>
+
+        <button type="submit" data-i18n="publish">Publish Listing</button>
       </form>
 
-      <p id="authMsg" class="message"></p>
+      <div id="addMessage"></div>
+    </div>
+  </section>
 
-      <p class="muted">
-        ध्यान दें: यहाँ अपना ईमेल और इस वेबसाइट के लिए बनाया हुआ
-        अलग पासवर्ड इस्तेमाल करें। Gmail का पासवर्ड कभी न डालें।
+  <section id="mine" class="section hidden">
+    <div class="panel">
+      <h2 data-i18n="myListings">My Listings</h2>
+      <div id="myListingsMessage"></div>
+      <div id="myListings" class="grid"></div>
+    </div>
+  </section>
+
+  <section id="settings" class="section hidden">
+    <div class="panel">
+      <h2 data-i18n="settings">Settings ⚙️</h2>
+      <label data-i18n="chooseLanguage">Choose Language</label>
+
+      <select id="languageSelect" onchange="changeLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी</option>
+        <option value="mr">मराठी</option>
+        <option value="gu">ગુજરાતી</option>
+        <option value="bn">বাংলা</option>
+        <option value="pa">ਪੰਜਾਬੀ</option>
+        <option value="ta">தமிழ்</option>
+        <option value="te">తెలుగు</option>
+      </select>
+
+      <p class="muted" data-i18n="languageNote">
+        English is the default language. Choose a language to translate supported website text.
       </p>
     </div>
-
-    <div id="signedIn" class="hidden">
-      <p>लॉगिन हो गया है।</p>
-      <p id="userEmail" class="muted"></p>
-      <button id="logoutBtn" class="logout-btn">लॉगआउट करें</button>
-    </div>
   </section>
 
-  <!-- CATEGORIES -->
-  <section class="section">
-    <h2 class="section-title">📂 कैटेगरी चुनें</h2>
-
-    <div class="categories" id="categories">
-      <button class="category-btn active" data-category="सभी">सभी सामान</button>
-      <button class="category-btn" data-category="मोबाइल">📱 मोबाइल</button>
-      <button class="category-btn" data-category="कंप्यूटर">💻 कंप्यूटर</button>
-      <button class="category-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">🔌 इलेक्ट्रॉनिक पार्ट्स</button>
-      <button class="category-btn" data-category="टूल्स व मशीनें">🛠️ टूल्स व मशीनें</button>
-      <button class="category-btn" data-category="इन्वर्टर व बैटरी">🔋 इन्वर्टर व बैटरी</button>
-      <button class="category-btn" data-category="अन्य">📦 अन्य</button>
-    </div>
-  </section>
-
-  <!-- SEARCH -->
-  <section class="section">
-    <h2 class="section-title">🔍 सामान खोजें</h2>
-
-    <input
-      type="search"
-      id="q"
-      placeholder="सामान का नाम या कैटेगरी लिखें..."
-    >
-  </section>
-
-  <!-- LISTINGS -->
-  <section class="section">
-    <h2 class="section-title">🛍️ उपलब्ध सामान</h2>
-
-    <p id="loadingMsg" class="muted">विज्ञापन लोड हो रहे हैं...</p>
-
-    <div class="cards" id="cards"></div>
-
-    <p id="empty" class="muted hidden">
-      अभी इस कैटेगरी में कोई विज्ञापन उपलब्ध नहीं है।
-    </p>
-
-    <p id="listMsg" class="message"></p>
-  </section>
-
-  <!-- ADD LISTING -->
-  <section class="section">
-    <h2 class="section-title">➕ अपना सामान बेचने के लिए विज्ञापन डालें</h2>
-
-    <p class="muted">
-      विज्ञापन डालने के लिए पहले लॉगिन करना जरूरी है।
-      अपनी निजी जानकारी, घर का पूरा पता या व्यक्तिगत फोन नंबर
-      सार्वजनिक विज्ञापन में न डालें।
-    </p>
-
-    <form id="sellForm">
-
-      <input
-        type="text"
-        id="name"
-        placeholder="सामान का नाम"
-        maxlength="100"
-        required
-      >
-
-      <select id="cat" required>
-        <option value="">कैटेगरी चुनें</option>
-        <option value="मोबाइल">मोबाइल</option>
-        <option value="कंप्यूटर">कंप्यूटर</option>
-        <option value="इलेक्ट्रॉनिक पार्ट्स">इलेक्ट्रॉनिक पार्ट्स</option>
-        <option value="टूल्स व मशीनें">टूल्स व मशीनें</option>
-        <option value="इन्वर्टर व बैटरी">इन्वर्टर व बैटरी</option>
-        <option value="अन्य">अन्य</option>
-      </select>
-
-      <input
-        type="number"
-        id="amount"
-        placeholder="कीमत (₹)"
-        min="0"
-        step="1"
-        required
-      >
-
-      <select id="condition" required>
-        <option value="">सामान की स्थिति चुनें</option>
-        <option value="नया">नया</option>
-        <option value="अच्छी स्थिति">अच्छी स्थिति</option>
-        <option value="पुराना">पुराना</option>
-        <option value="मरम्मत योग्य">मरम्मत योग्य</option>
-      </select>
-
-      <input
-        type="text"
-        id="place"
-        placeholder="शहर या सामान्य इलाका (पूरा पता नहीं)"
-        maxlength="80"
-      >
-
-      <textarea
-        id="desc"
-        placeholder="सामान की जानकारी लिखें..."
-        maxlength="1000"
-      ></textarea>
-
-      <button class="primary-btn" type="submit">
-        विज्ञापन प्रकाशित करें
-      </button>
-
-      <p id="formMsg" class="message"></p>
-    </form>
-  </section>
-
-  <!-- MY LISTINGS -->
-  <section class="section">
-    <h2 class="section-title">📋 मेरे विज्ञापन</h2>
-
-    <p class="muted">
-      यहाँ आप अपने अकाउंट से डाले गए विज्ञापन देख और डिलीट कर सकते हैं।
-    </p>
-
-    <div id="myCards" class="cards"></div>
-
-    <p id="myEmpty" class="muted">
-      अपने विज्ञापन देखने के लिए लॉगिन करें।
-    </p>
-
-    <p id="myMsg" class="message"></p>
-  </section>
-
-</div>
+</main>
 
 <footer>
-  <h3>OLD ELECTRONIC WIZARD</h3>
-  <p>पुराने इलेक्ट्रॉनिक सामान का ऑनलाइन बाज़ार</p>
-  <p>विज्ञापन ऑनलाइन डेटाबेस में सेव होते हैं।</p>
-  <p>सुरक्षित खरीद-बिक्री करें। किसी अनजान व्यक्ति को OTP या पासवर्ड न दें।</p>
+  <p>⚡ OLD ELECTRONIC</p>
+  <p>Buy • Sell • Reuse Electronics</p>
 </footer>
 
 <script>
-/* =========================================
-   SUPABASE SETTINGS
-   सिर्फ YOUR_SUPABASE_KEY की जगह अपनी
-   Publishable Key डालें।
-========================================= */
-
-const SUPABASE_URL =
-  'https://xsycegpchzfwkigjfnms.supabase.co';
-
-const SUPABASE_PUBLISHABLE_KEY =
-  'sb_publishable_ZhuvtVst7qvabL30tlFsZg_gWHJ9uCF';
+/* SUPABASE CONFIGURATION */
+const SUPABASE_URL = 'https://xsycegpchzfwkigjfnms.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ZhuvtVst7qvabL30tlFsZg_gWHJ9uCF';
 
 const db = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_PUBLISHABLE_KEY
 );
 
-
-/* =========================================
-   WEBSITE VARIABLES
-========================================= */
-
 let currentUser = null;
 let allListings = [];
-let selectedCategory = 'सभी';
+let currentLanguage = 'en';
 
+/* TRANSLATIONS */
+const translations = {
+  en:{
+    tagline:'Buy and sell used electronics easily.',
+    home:'Home',account:'Account',sell:'Sell Item',
+    myListings:'My Listings',settings:'Settings ⚙️',
+    browse:'Browse Electronics',searchPlaceholder:'Search products...',
+    allCategories:'All Categories',email:'Email',password:'Password',
+    signup:'Create Account',login:'Login',logout:'Logout',
+    addTitle:'Add a Product',loginFirst:'Please login before adding a product.',
+    productTitle:'Product Title',category:'Category',price:'Price (₹)',
+    condition:'Condition',location:'Location',phone:'Contact Phone (optional)',
+    description:'Description',publish:'Publish Listing',
+    chooseLanguage:'Choose Language',
+    languageNote:'English is the default language. Choose a language to translate supported website text.',
+    noListings:'No listings found.',loginRequired:'Please login first.',
+    loading:'Loading...',delete:'Delete',used:'Used',
+    likeNew:'Like New',refurbished:'Refurbished',
+    mobile:'Mobile',computer:'Computer',parts:'Electronic Parts',
+    tools:'Tools & Machines',other:'Other',
+    posted:'Posted',created:'Account created. Check your email if confirmation is required.',
+    loginSuccess:'Login successful.',logoutSuccess:'Logged out.',
+    saved:'Listing published successfully.',deleted:'Listing deleted.',
+    authError:'Authentication error',loadError:'Could not load listings.',
+    fillFields:'Please fill all required fields.',
+    deleteConfirm:'Delete this listing?'
+  },
+  hi:{
+    tagline:'पुराने इलेक्ट्रॉनिक्स आसानी से खरीदें और बेचें।',
+    home:'होम',account:'खाता',sell:'सामान बेचें',
+    myListings:'मेरी लिस्टिंग',settings:'सेटिंग ⚙️',
+    browse:'इलेक्ट्रॉनिक्स देखें',searchPlaceholder:'सामान खोजें...',
+    allCategories:'सभी श्रेणियाँ',email:'ईमेल',password:'पासवर्ड',
+    signup:'खाता बनाएँ',login:'लॉगिन',logout:'लॉगआउट',
+    addTitle:'नया सामान जोड़ें',loginFirst:'सामान डालने से पहले लॉगिन करें।',
+    productTitle:'सामान का नाम',category:'श्रेणी',price:'कीमत (₹)',
+    condition:'स्थिति',location:'स्थान',phone:'फोन नंबर (वैकल्पिक)',
+    description:'जानकारी',publish:'लिस्टिंग प्रकाशित करें',
+    chooseLanguage:'भाषा चुनें',
+    languageNote:'अंग्रेज़ी डिफ़ॉल्ट भाषा है। उपलब्ध वेबसाइट टेक्स्ट के अनुवाद के लिए भाषा चुनें।',
+    noListings:'कोई सामान नहीं मिला।',loginRequired:'पहले लॉगिन करें।',
+    loading:'लोड हो रहा है...',delete:'हटाएँ',used:'पुराना',
+    likeNew:'लगभग नया',refurbished:'रिफर्बिश्ड',
+    mobile:'मोबाइल',computer:'कंप्यूटर',parts:'इलेक्ट्रॉनिक पार्ट्स',
+    tools:'टूल्स व मशीनें',other:'अन्य',
+    posted:'पोस्ट किया गया',created:'खाता बन गया। ज़रूरत होने पर ईमेल देखें।',
+    loginSuccess:'लॉगिन सफल हुआ।',logoutSuccess:'लॉगआउट हो गया।',
+    saved:'लिस्टिंग प्रकाशित हो गई।',deleted:'लिस्टिंग हटा दी गई।',
+    authError:'लॉगिन संबंधी त्रुटि',loadError:'लिस्टिंग लोड नहीं हो सकी।',
+    fillFields:'सभी ज़रूरी जानकारी भरें।',
+    deleteConfirm:'क्या यह लिस्टिंग हटानी है?'
+  },
+  mr:{
+    tagline:'जुनी इलेक्ट्रॉनिक वस्तू सहज खरेदी करा आणि विका.',
+    home:'मुख्यपृष्ठ',account:'खाते',sell:'वस्तू विका',
+    myListings:'माझ्या जाहिराती',settings:'सेटिंग्ज ⚙️',
+    browse:'इलेक्ट्रॉनिक्स पहा',searchPlaceholder:'वस्तू शोधा...',
+    allCategories:'सर्व श्रेणी',email:'ईमेल',password:'पासवर्ड',
+    signup:'खाते तयार करा',login:'लॉगिन',logout:'लॉगआउट',
+    addTitle:'वस्तू जोडा',loginFirst:'वस्तू जोडण्यापूर्वी लॉगिन करा.',
+    productTitle:'वस्तूचे नाव',category:'श्रेणी',price:'किंमत (₹)',
+    condition:'स्थिती',location:'ठिकाण',phone:'फोन (ऐच्छिक)',
+    description:'वर्णन',publish:'जाहिरात प्रकाशित करा',
+    chooseLanguage:'भाषा निवडा',
+    languageNote:'इंग्रजी ही मूळ भाषा आहे.',
+    noListings:'कोणतीही जाहिरात आढळली नाही.',
+    loginRequired:'कृपया प्रथम लॉगिन करा.',
+    loading:'लोड होत आहे...',delete:'हटवा',
+    used:'वापरलेले',likeNew:'नव्यासारखे',refurbished:'दुरुस्त केलेले',
+    mobile:'मोबाइल',computer:'संगणक',parts:'इलेक्ट्रॉनिक भाग',
+    tools:'साधने आणि मशीन',other:'इतर',
+    posted:'प्रकाशित',created:'खाते तयार झाले.',
+    loginSuccess:'लॉगिन यशस्वी.',logoutSuccess:'लॉगआउट झाले.',
+    saved:'जाहिरात प्रकाशित झाली.',deleted:'जाहिरात हटवली.',
+    authError:'प्रमाणीकरण त्रुटी',loadError:'जाहिराती लोड होऊ शकल्या नाहीत.',
+    fillFields:'सर्व आवश्यक माहिती भरा.',
+    deleteConfirm:'ही जाहिरात हटवायची का?'
+  },
+  gu:{
+    tagline:'જૂના ઇલેક્ટ્રોનિક્સ સરળતાથી ખરીદો અને વેચો.',
+    home:'હોમ',account:'ખાતું',sell:'વસ્તુ વેચો',
+    myListings:'મારી જાહેરાતો',settings:'સેટિંગ્સ ⚙️',
+    browse:'ઇલેક્ટ્રોનિક્સ જુઓ',searchPlaceholder:'વસ્તુ શોધો...',
+    allCategories:'બધી શ્રેણીઓ',email:'ઈમેલ',password:'પાસવર્ડ',
+    signup:'ખાતું બનાવો',login:'લૉગિન',logout:'લૉગઆઉટ',
+    addTitle:'વસ્તુ ઉમેરો',loginFirst:'વસ્તુ ઉમેરતા પહેલાં લૉગિન કરો.',
+    productTitle:'વસ્તુનું નામ',category:'શ્રેણી',price:'કિંમત (₹)',
+    condition:'સ્થિતિ',location:'સ્થળ',phone:'ફોન (વૈકલ્પિક)',
+    description:'વર્ણન',publish:'જાહેરાત પ્રકાશિત કરો',
+    chooseLanguage:'ભાષા પસંદ કરો',
+    languageNote:'અંગ્રેજી મૂળ ભાષા છે.',
+    noListings:'કોઈ જાહેરાત મળી નથી.',
+    loginRequired:'પહેલાં લૉગિન કરો.',
+    loading:'લોડ થઈ રહ્યું છે...',delete:'કાઢી નાખો',
+    used:'વપરાયેલ',likeNew:'નવા જેવું',refurbished:'રિફર્બિશ્ડ',
+    mobile:'મોબાઇલ',computer:'કમ્પ્યુટર',parts:'ઇલેક્ટ્રોનિક ભાગો',
+    tools:'સાધનો અને મશીનો',other:'અન્ય',
+    posted:'પ્રકાશિત',created:'ખાતું બની ગયું.',
+    loginSuccess:'લૉગિન સફળ.',logoutSuccess:'લૉગઆઉટ થયું.',
+    saved:'જાહેરાત પ્રકાશિત થઈ.',deleted:'જાહેરાત કાઢી નાખી.',
+    authError:'પ્રમાણીકરણ ભૂલ',loadError:'જાહેરાતો લોડ થઈ શકી નથી.',
+    fillFields:'બધી જરૂરી માહિતી ભરો.',
+    deleteConfirm:'શું આ જાહેરાત કાઢી નાખવી છે?'
+  },
+  bn:{
+    tagline:'সহজেই পুরোনো ইলেকট্রনিক্স কিনুন ও বিক্রি করুন।',
+    home:'হোম',account:'অ্যাকাউন্ট',sell:'বিক্রি করুন',
+    myListings:'আমার বিজ্ঞাপন',settings:'সেটিংস ⚙️',
+    browse:'ইলেকট্রনিক্স দেখুন',searchPlaceholder:'পণ্য খুঁজুন...',
+    allCategories:'সব বিভাগ',email:'ইমেল',password:'পাসওয়ার্ড',
+    signup:'অ্যাকাউন্ট তৈরি করুন',login:'লগইন',logout:'লগআউট',
+    addTitle:'পণ্য যোগ করুন',loginFirst:'পণ্য যোগ করার আগে লগইন করুন।',
+    productTitle:'পণ্যের নাম',category:'বিভাগ',price:'দাম (₹)',
+    condition:'অবস্থা',location:'অবস্থান',phone:'ফোন (ঐচ্ছিক)',
+    description:'বিবরণ',publish:'বিজ্ঞাপন প্রকাশ করুন',
+    chooseLanguage:'ভাষা নির্বাচন করুন',
+    languageNote:'ইংরেজি ডিফল্ট ভাষা।',
+    noListings:'কোনো বিজ্ঞাপন পাওয়া যায়নি।',
+    loginRequired:'আগে লগইন করুন।',loading:'লোড হচ্ছে...',
+    delete:'মুছুন',used:'ব্যবহৃত',likeNew:'নতুনের মতো',
+    refurbished:'মেরামত করা',mobile:'মোবাইল',computer:'কম্পিউটার',
+    parts:'ইলেকট্রনিক যন্ত্রাংশ',tools:'সরঞ্জাম ও মেশিন',other:'অন্যান্য',
+    posted:'প্রকাশিত',created:'অ্যাকাউন্ট তৈরি হয়েছে।',
+    loginSuccess:'লগইন সফল।',logoutSuccess:'লগআউট হয়েছে।',
+    saved:'বিজ্ঞাপন প্রকাশিত হয়েছে।',deleted:'বিজ্ঞাপন মুছে ফেলা হয়েছে।',
+    authError:'লগইন ত্রুটি',loadError:'বিজ্ঞাপন লোড করা যায়নি।',
+    fillFields:'সব প্রয়োজনীয় তথ্য পূরণ করুন।',
+    deleteConfirm:'এই বিজ্ঞাপনটি মুছে ফেলবেন?'
+  },
+  pa:{
+    tagline:'ਪੁਰਾਣੇ ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਮਾਨ ਨੂੰ ਆਸਾਨੀ ਨਾਲ ਖਰੀਦੋ ਅਤੇ ਵੇਚੋ।',
+    home:'ਮੁੱਖ ਪੰਨਾ',account:'ਖਾਤਾ',sell:'ਸਮਾਨ ਵੇਚੋ',
+    myListings:'ਮੇਰੀਆਂ ਸੂਚੀਆਂ',settings:'ਸੈਟਿੰਗਾਂ ⚙️',
+    browse:'ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਮਾਨ ਵੇਖੋ',searchPlaceholder:'ਸਮਾਨ ਖੋਜੋ...',
+    allCategories:'ਸਾਰੀਆਂ ਸ਼੍ਰੇਣੀਆਂ',email:'ਈਮੇਲ',password:'ਪਾਸਵਰਡ',
+    signup:'ਖਾਤਾ ਬਣਾਓ',login:'ਲਾਗਇਨ',logout:'ਲਾਗਆਉਟ',
+    addTitle:'ਸਮਾਨ ਜੋੜੋ',loginFirst:'ਸਮਾਨ ਜੋੜਨ ਤੋਂ ਪਹਿਲਾਂ ਲਾਗਇਨ ਕਰੋ।',
+    productTitle:'ਸਮਾਨ ਦਾ ਨਾਮ',category:'ਸ਼੍ਰੇਣੀ',price:'ਕੀਮਤ (₹)',
+    condition:'ਹਾਲਤ',location:'ਟਿਕਾਣਾ',phone:'ਫ਼ੋਨ (ਵਿਕਲਪਿਕ)',
+    description:'ਵੇਰਵਾ',publish:'ਸੂਚੀ ਪ੍ਰਕਾਸ਼ਿਤ ਕਰੋ',
+    chooseLanguage:'ਭਾਸ਼ਾ ਚੁਣੋ',
+    languageNote:'ਅੰਗਰੇਜ਼ੀ ਮੂਲ ਭਾਸ਼ਾ ਹੈ।',
+    noListings:'ਕੋਈ ਸੂਚੀ ਨਹੀਂ ਮਿਲੀ।',
+    loginRequired:'ਪਹਿਲਾਂ ਲਾਗਇਨ ਕਰੋ।',loading:'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ...',
+    delete:'ਮਿਟਾਓ',used:'ਵਰਤਿਆ ਹੋਇਆ',likeNew:'ਨਵੇਂ ਵਰਗਾ',
+    refurbished:'ਮੁਰੰਮਤ ਕੀਤਾ',mobile:'ਮੋਬਾਈਲ',computer:'ਕੰਪਿਊਟਰ',
+    parts:'ਇਲੈਕਟ੍ਰਾਨਿਕ ਪੁਰਜ਼ੇ',tools:'ਔਜ਼ਾਰ ਅਤੇ ਮਸ਼ੀਨਾਂ',other:'ਹੋਰ',
+    posted:'ਪ੍ਰਕਾਸ਼ਿਤ',created:'ਖਾਤਾ ਬਣ ਗਿਆ।',
+    loginSuccess:'ਲਾਗਇਨ ਸਫਲ।',logoutSuccess:'ਲਾਗਆਉਟ ਹੋ ਗਿਆ।',
+    saved:'ਸੂਚੀ ਪ੍ਰਕਾਸ਼ਿਤ ਹੋ ਗਈ।',deleted:'ਸੂਚੀ ਮਿਟਾ ਦਿੱਤੀ ਗਈ।',
+    authError:'ਲਾਗਇਨ ਗਲਤੀ',loadError:'ਸੂਚੀਆਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ।',
+    fillFields:'ਸਾਰੀ ਲੋੜੀਂਦੀ ਜਾਣਕਾਰੀ ਭਰੋ।',
+    deleteConfirm:'ਕੀ ਇਹ ਸੂਚੀ ਮਿਟਾਉਣੀ ਹੈ?'
+  },
+  ta:{
+    tagline:'பழைய மின்னணு பொருட்களை எளிதாக வாங்கவும் விற்கவும்.',
+    home:'முகப்பு',account:'கணக்கு',sell:'விற்கவும்',
+    myListings:'எனது பட்டியல்கள்',settings:'அமைப்புகள் ⚙️',
+    browse:'மின்னணு பொருட்கள்',searchPlaceholder:'பொருட்களைத் தேடுங்கள்...',
+    allCategories:'அனைத்து வகைகள்',email:'மின்னஞ்சல்',password:'கடவுச்சொல்',
+    signup:'கணக்கை உருவாக்கு',login:'உள்நுழை',logout:'வெளியேறு',
+    addTitle:'பொருளைச் சேர்க்கவும்',loginFirst:'முதலில் உள்நுழையவும்.',
+    productTitle:'பொருளின் பெயர்',category:'வகை',price:'விலை (₹)',
+    condition:'நிலை',location:'இடம்',phone:'தொலைபேசி (விருப்பம்)',
+    description:'விளக்கம்',publish:'பட்டியலை வெளியிடு',
+    chooseLanguage:'மொழியைத் தேர்ந்தெடுக்கவும்',
+    languageNote:'ஆங்கிலம் இயல்புநிலை மொழி.',
+    noListings:'பட்டியல்கள் எதுவும் இல்லை.',
+    loginRequired:'முதலில் உள்நுழையவும்.',loading:'ஏற்றப்படுகிறது...',
+    delete:'நீக்கு',used:'பயன்படுத்தப்பட்டது',likeNew:'புதியது போன்றது',
+    refurbished:'புதுப்பிக்கப்பட்டது',mobile:'மொபைல்',computer:'கணினி',
+    parts:'மின்னணு பாகங்கள்',tools:'கருவிகள் மற்றும் இயந்திரங்கள்',other:'மற்றவை',
+    posted:'வெளியிடப்பட்டது',created:'கணக்கு உருவாக்கப்பட்டது.',
+    loginSuccess:'உள்நுழைவு வெற்றிகரமானது.',logoutSuccess:'வெளியேறிவிட்டீர்கள்.',
+    saved:'பட்டியல் வெளியிடப்பட்டது.',deleted:'பட்டியல் நீக்கப்பட்டது.',
+    authError:'அங்கீகாரப் பிழை',loadError:'பட்டியல்களை ஏற்ற முடியவில்லை.',
+    fillFields:'தேவையான அனைத்து விவரங்களையும் நிரப்பவும்.',
+    deleteConfirm:'இந்த பட்டியலை நீக்கவா?'
+  },
+  te:{
+    tagline:'పాత ఎలక్ట్రానిక్ వస్తువులను సులభంగా కొనండి మరియు అమ్మండి.',
+    home:'హోమ్',account:'ఖాతా',sell:'వస్తువు అమ్మండి',
+    myListings:'నా ప్రకటనలు',settings:'సెట్టింగులు ⚙️',
+    browse:'ఎలక్ట్రానిక్స్ చూడండి',searchPlaceholder:'వస్తువులను వెతకండి...',
+    allCategories:'అన్ని విభాగాలు',email:'ఈమెయిల్',password:'పాస్‌వర్డ్',
+    signup:'ఖాతా సృష్టించండి',login:'లాగిన్',logout:'లాగౌట్',
+    addTitle:'వస్తువును జోడించండి',loginFirst:'ముందుగా లాగిన్ చేయండి.',
+    productTitle:'వస్తువు పేరు',category:'విభాగం',price:'ధర (₹)',
+    condition:'స్థితి',location:'ప్రాంతం',phone:'ఫోన్ (ఐచ్ఛికం)',
+    description:'వివరణ',publish:'ప్రకటన ప్రచురించండి',
+    chooseLanguage:'భాషను ఎంచుకోండి',
+    languageNote:'ఇంగ్లీష్ డిఫాల్ట్ భాష.',
+    noListings:'ప్రకటనలు కనుగొనబడలేదు.',
+    loginRequired:'ముందుగా లాగిన్ చేయండి.',loading:'లోడ్ అవుతోంది...',
+    delete:'తొలగించు',used:'ఉపయోగించినది',likeNew:'కొత్తదానిలా',
+    refurbished:'మరమ్మతు చేసినది',mobile:'మొబైల్',computer:'కంప్యూటర్',
+    parts:'ఎలక్ట్రానిక్ భాగాలు',tools:'పరికరాలు మరియు యంత్రాలు',other:'ఇతర',
+    posted:'ప్రచురించబడింది',created:'ఖాతా సృష్టించబడింది.',
+    loginSuccess:'లాగిన్ విజయవంతం.',logoutSuccess:'లాగౌట్ అయ్యారు.',
+    saved:'ప్రకటన ప్రచురించబడింది.',deleted:'ప్రకటన తొలగించబడింది.',
+    authError:'ప్రామాణీకరణ లోపం',loadError:'ప్రకటనలను లోడ్ చేయలేకపోయాము.',
+    fillFields:'అవసరమైన వివరాలన్నీ నమోదు చేయండి.',
+    deleteConfirm:'ఈ ప్రకటనను తొలగించాలా?'
+  }
+};
 
-/* =========================================
-   HTML SAFETY
-========================================= */
+function t(key){
+  return translations[currentLanguage]?.[key] || translations.en[key] || key;
+}
 
-function escapeHTML(value) {
-  return String(value ?? '').replace(/[&<>"']/g, function(char) {
-    const replacements = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#039;'
-    };
+function escapeHTML(value){
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
 
-    return replacements[char];
+function changeLanguage(language){
+  if(!translations[language]) return;
+  currentLanguage = language;
+  localStorage.setItem('oldElectronicLanguage',language);
+  document.documentElement.lang = language;
+  applyTranslations();
+  renderListings();
+  renderMyListings();
+}
+
+function applyTranslations(){
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key = el.dataset.i18n;
+    el.textContent = t(key);
   });
+
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>{
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+
+  document.getElementById('languageSelect').value = currentLanguage;
 }
 
-function showMessage(elementId, message, type) {
-  const element = document.getElementById(elementId);
+function showSection(id){
+  document.querySelectorAll('.section').forEach(section=>{
+    section.classList.add('hidden');
+  });
+  document.getElementById(id).classList.remove('hidden');
 
-  element.textContent = message;
-  element.className = 'message ' + (type || '');
+  if(id === 'mine') loadMyListings();
 }
 
+function showMessage(id,message,type='error'){
+  const el = document.getElementById(id);
+  el.innerHTML = '';
+  const box = document.createElement('div');
+  box.className = 'message ' + type;
+  box.textContent = message;
+  el.appendChild(box);
+}
 
-/* =========================================
-   ACCOUNT SIGNUP
-========================================= */
+function clearMessage(id){
+  document.getElementById(id).innerHTML = '';
+}
 
-document.getElementById('signupBtn').addEventListener('click', async function() {
+function categoryLabel(category){
+  const value = String(category || '').toLowerCase();
+
+  if(value.includes('मोबाइल') || value.includes('mobile')) return t('mobile');
+  if(value.includes('कंप्यूटर') || value.includes('computer') || value.includes('laptop')) return t('computer');
+  if(value.includes('पार्ट्स') || value.includes('parts')) return t('parts');
+  if(value.includes('टूल्स') || value.includes('मशीन') || value.includes('tools')) return t('tools');
+
+  return t('other');
+}
+
+function conditionLabel(condition){
+  const value = String(condition || '').toLowerCase();
+  if(value === 'used') return t('used');
+  if(value === 'like new') return t('likeNew');
+  if(value === 'refurbished') return t('refurbished');
+  return escapeHTML(condition || '');
+}
+
+/* AUTHENTICATION */
+async function signUp(){
+  clearMessage('authMessage');
 
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
 
-  if (!email || !password) {
-    showMessage('authMsg', 'ईमेल और पासवर्ड भरें।', 'error');
+  if(!email || password.length < 6){
+    showMessage('authMessage','Enter a valid email and password of at least 6 characters.');
     return;
   }
 
-  if (password.length < 6) {
-    showMessage('authMsg', 'पासवर्ड कम से कम 6 अक्षर का होना चाहिए।', 'error');
-    return;
+  const {error} = await db.auth.signUp({email,password});
+
+  if(error){
+    showMessage('authMessage',error.message);
+  }else{
+    showMessage('authMessage',t('created'),'success');
   }
+}
 
-  showMessage('authMsg', 'अकाउंट बनाया जा रहा है...', '');
-
-  const { data, error } = await db.auth.signUp({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    showMessage('authMsg', error.message, 'error');
-    return;
-  }
-
-  if (data.session) {
-    showMessage('authMsg', 'अकाउंट बन गया और लॉगिन हो गया!', 'success');
-  } else {
-    showMessage(
-      'authMsg',
-      'अकाउंट बन गया! अगर ईमेल कन्फर्मेशन चालू है, तो अपने ईमेल में आए लिंक से अकाउंट कन्फर्म करें।',
-      'success'
-    );
-  }
-});
-
-
-/* =========================================
-   ACCOUNT LOGIN
-========================================= */
-
-document.getElementById('authForm').addEventListener('submit', async function(event) {
-
-  event.preventDefault();
+async function signIn(){
+  clearMessage('authMessage');
 
   const email = document.getElementById('email').value.trim();
   const password = document.getElementById('password').value;
 
-  if (!email || !password) {
-    showMessage('authMsg', 'ईमेल और पासवर्ड भरें।', 'error');
-    return;
-  }
+  const {error} = await db.auth.signInWithPassword({email,password});
 
-  showMessage('authMsg', 'लॉगिन हो रहा है...', '');
-
-  const { data, error } = await db.auth.signInWithPassword({
-    email: email,
-    password: password
-  });
-
-  if (error) {
-    showMessage('authMsg', error.message, 'error');
-    return;
-  }
-
-  currentUser = data.user;
-
-  showMessage('authMsg', 'लॉगिन सफल हुआ!', 'success');
-
-  updateAccountScreen();
-  await loadListings();
-  await loadMyListings();
-});
-
-
-/* =========================================
-   LOGOUT
-========================================= */
-
-document.getElementById('logoutBtn').addEventListener('click', async function() {
-
-  const { error } = await db.auth.signOut();
-
-  if (error) {
-    alert(error.message);
-    return;
-  }
-
-  currentUser = null;
-
-  updateAccountScreen();
-  await loadMyListings();
-});
-
-
-/* =========================================
-   ACCOUNT SCREEN
-========================================= */
-
-function updateAccountScreen() {
-
-  const signedOut = document.getElementById('signedOut');
-  const signedIn = document.getElementById('signedIn');
-
-  if (currentUser) {
-
-    signedOut.classList.add('hidden');
-    signedIn.classList.remove('hidden');
-
-    document.getElementById('userEmail').textContent =
-      'लॉगिन ईमेल: ' + currentUser.email;
-
-  } else {
-
-    signedIn.classList.add('hidden');
-    signedOut.classList.remove('hidden');
-
+  if(error){
+    showMessage('authMessage',error.message);
+  }else{
+    showMessage('authMessage',t('loginSuccess'),'success');
   }
 }
 
+async function signOut(){
+  const {error} = await db.auth.signOut();
 
-/* =========================================
-   LOAD ALL PUBLIC LISTINGS
-========================================= */
+  if(error){
+    showMessage('authMessage',error.message);
+  }else{
+    showMessage('authMessage',t('logoutSuccess'),'success');
+  }
+}
 
-async function loadListings() {
+function updateAuthUI(){
+  const status = document.getElementById('authStatus');
 
-  document.getElementById('loadingMsg').classList.remove('hidden');
+  if(currentUser){
+    status.textContent = 'Logged in: ' + currentUser.email;
+  }else{
+    status.textContent = 'Not logged in';
+  }
+}
 
-  const { data, error } = await db
+/* LOAD PUBLIC LISTINGS */
+async function loadListings(){
+  const container = document.getElementById('listings');
+  container.textContent = t('loading');
+
+  const {data,error} = await db
     .from('Listing')
     .select('*')
-    .eq('status', 'active')
-    .order('created_at', { ascending: false });
+    .eq('status','active')
+    .order('created_at',{ascending:false});
 
-  document.getElementById('loadingMsg').classList.add('hidden');
-
-  if (error) {
-
-    showMessage(
-      'listMsg',
-      'विज्ञापन लोड नहीं हुए: ' + error.message,
-      'error'
-    );
-
+  if(error){
+    container.textContent = t('loadError') + ' ' + error.message;
     return;
   }
 
   allListings = data || [];
-
   renderListings();
 }
 
+function renderListings(){
+  const container = document.getElementById('listings');
+  const search = document.getElementById('searchInput').value.toLowerCase().trim();
+  const category = document.getElementById('categoryFilter').value;
 
-/* =========================================
-   DISPLAY LISTINGS
-========================================= */
+  container.innerHTML = '';
 
-function renderListings() {
-
-  const cards = document.getElementById('cards');
-  const empty = document.getElementById('empty');
-
-  const searchText =
-    document.getElementById('q').value.trim().toLowerCase();
-
-  cards.innerHTML = '';
-
-  const filtered = allListings.filter(function(item) {
-
-    const categoryMatch =
-      selectedCategory === 'सभी' ||
-      item.category === selectedCategory;
-
-    const searchableText = [
-      item.title,
-      item.category,
-      item.description,
-      item.location,
-      item.condition
+  const filtered = allListings.filter(item=>{
+    const text = [
+      item.title,item.description,item.location,item.category
     ].join(' ').toLowerCase();
 
-    const searchMatch =
-      searchableText.includes(searchText);
+    const matchesSearch = text.includes(search);
 
-    return categoryMatch && searchMatch;
+    const matchesCategory = !category ||
+      String(item.category || '').toLowerCase() === category.toLowerCase() ||
+      categoryLabel(item.category) === categoryLabel(category);
+
+    return matchesSearch && matchesCategory;
   });
 
-  if (filtered.length === 0) {
-    empty.classList.remove('hidden');
+  if(filtered.length === 0){
+    container.textContent = t('noListings');
     return;
   }
 
-  empty.classList.add('hidden');
-
-  filtered.forEach(function(item) {
-
-    const card = document.createElement('div');
-
-    card.className = 'card';
+  filtered.forEach(item=>{
+    const card = document.createElement('article');
+    card.className = 'listing';
 
     card.innerHTML = `
-      <span class="badge">${escapeHTML(item.category)}</span>
-
       <h3>${escapeHTML(item.title)}</h3>
-
-      <p class="price">₹${Number(item.price || 0).toLocaleString('en-IN')}</p>
-
-      <p><b>स्थिति:</b> ${escapeHTML(item.condition || 'जानकारी उपलब्ध नहीं')}</p>
-
-      <p><b>इलाका:</b> ${escapeHTML(item.location || 'उल्लेख नहीं किया गया')}</p>
-
-      <p>${escapeHTML(item.description || 'कोई अतिरिक्त जानकारी नहीं।')}</p>
+      <p class="price">₹${escapeHTML(item.price)}</p>
+      <p>${escapeHTML(item.description)}</p>
+      <p><strong>${escapeHTML(t('category'))}:</strong>
+        ${escapeHTML(categoryLabel(item.category))}</p>
+      <p><strong>${escapeHTML(t('condition'))}:</strong>
+        ${conditionLabel(item.condition)}</p>
+      <p><strong>${escapeHTML(t('location'))}:</strong>
+        ${escapeHTML(item.location)}</p>
+      ${item.phone ? `<p><strong>${escapeHTML(t('phone'))}:</strong> ${escapeHTML(item.phone)}</p>` : ''}
+      <p class="muted">${escapeHTML(t('posted'))}: ${escapeHTML(item.created_at ? new Date(item.created_at).toLocaleDateString() : '')}</p>
     `;
 
-    cards.appendChild(card);
+    container.appendChild(card);
   });
 }
 
-
-/* =========================================
-   SEARCH
-========================================= */
-
-document.getElementById('q').addEventListener('input', renderListings);
-
-
-/* =========================================
-   CATEGORY BUTTONS
-========================================= */
-
-document.querySelectorAll('.category-btn').forEach(function(button) {
-
-  button.addEventListener('click', function() {
-
-    document.querySelectorAll('.category-btn').forEach(function(btn) {
-      btn.classList.remove('active');
-    });
-
-    button.classList.add('active');
-
-    selectedCategory = button.dataset.category;
-
-    renderListings();
-  });
-});
-
-
-/* =========================================
-   ADD NEW LISTING
-========================================= */
-
-document.getElementById('sellForm').addEventListener('submit', async function(event) {
-
+/* ADD LISTING */
+async function addListing(event){
   event.preventDefault();
+  clearMessage('addMessage');
 
-  if (!currentUser) {
-    showMessage(
-      'formMsg',
-      'विज्ञापन डालने से पहले लॉगिन करें।',
-      'error'
-    );
-
+  if(!currentUser){
+    showMessage('addMessage',t('loginRequired'));
     return;
   }
 
-  const title = document.getElementById('name').value.trim();
-  const category = document.getElementById('cat').value;
-  const price = Number(document.getElementById('amount').value);
-  const condition = document.getElementById('condition').value;
-  const location = document.getElementById('place').value.trim();
-  const description = document.getElementById('desc').value.trim();
+  const title = document.getElementById('productTitle').value.trim();
+  const category = document.getElementById('productCategory').value;
+  const price = Number(document.getElementById('productPrice').value);
+  const condition = document.getElementById('productCondition').value;
+  const location = document.getElementById('productLocation').value.trim();
+  const phone = document.getElementById('productPhone').value.trim();
+  const description = document.getElementById('productDescription').value.trim();
 
-  if (!title || !category || !condition || !Number.isFinite(price) || price < 0) {
-
-    showMessage(
-      'formMsg',
-      'कृपया सभी जरूरी जानकारी सही भरें।',
-      'error'
-    );
-
+  if(!title || !location || !description || !Number.isFinite(price) || price < 0){
+    showMessage('addMessage',t('fillFields'));
     return;
   }
 
-  showMessage('formMsg', 'विज्ञापन सेव हो रहा है...', '');
+  const button = document.querySelector('#listingForm button[type="submit"]');
+  button.disabled = true;
 
-  const listing = {
-    title: title,
-    category: category,
-    price: price,
-    condition: condition,
-    location: location || null,
-    description: description || null,
-    image_url: null,
-    phone: null,
-    status: 'active',
-    User_id: currentUser.id
-  };
+  const {error} = await db.from('Listing').insert({
+    title,
+    category,
+    price,
+    condition,
+    location,
+    description,
+    image_url:null,
+    phone:phone || null,
+    status:'active',
+    User_id:currentUser.id
+  });
 
-  const { error } = await db
-    .from('Listing')
-    .insert([listing]);
+  button.disabled = false;
 
-  if (error) {
-
-    showMessage(
-      'formMsg',
-      'विज्ञापन सेव नहीं हुआ: ' + error.message,
-      'error'
-    );
-
+  if(error){
+    showMessage('addMessage',error.message);
     return;
   }
 
-  document.getElementById('sellForm').reset();
-
-  showMessage(
-    'formMsg',
-    'आपका विज्ञापन सफलतापूर्वक प्रकाशित हो गया!',
-    'success'
-  );
-
+  document.getElementById('listingForm').reset();
+  showMessage('addMessage',t('saved'),'success');
   await loadListings();
-  await loadMyListings();
+}
 
-});
+/* MY LISTINGS */
+async function loadMyListings(){
+  const container = document.getElementById('myListings');
+  container.textContent = t('loading');
 
-
-/* =========================================
-   LOAD MY LISTINGS
-========================================= */
-
-async function loadMyListings() {
-
-  const myCards = document.getElementById('myCards');
-  const myEmpty = document.getElementById('myEmpty');
-
-  myCards.innerHTML = '';
-
-  if (!currentUser) {
-
-    myEmpty.textContent = 'अपने विज्ञापन देखने के लिए लॉगिन करें।';
-    myEmpty.classList.remove('hidden');
-
+  if(!currentUser){
+    container.textContent = t('loginRequired');
     return;
   }
 
-  showMessage('myMsg', 'आपके विज्ञापन लोड हो रहे हैं...', '');
-
-  const { data, error } = await db
+  const {data,error} = await db
     .from('Listing')
     .select('*')
-    .eq('User_id', currentUser.id)
-    .order('created_at', { ascending: false });
+    .eq('User_id',currentUser.id)
+    .order('created_at',{ascending:false});
 
-  if (error) {
-
-    showMessage(
-      'myMsg',
-      'विज्ञापन लोड नहीं हुए: ' + error.message,
-      'error'
-    );
-
+  if(error){
+    container.textContent = error.message;
     return;
   }
 
-  const myListings = data || [];
+  renderMyListings(data || []);
+}
 
-  if (myListings.length === 0) {
+function renderMyListings(data){
+  const container = document.getElementById('myListings');
+  if(!container) return;
 
-    myEmpty.textContent = 'आपने अभी कोई विज्ञापन नहीं डाला है।';
-    myEmpty.classList.remove('hidden');
+  if(data === undefined) return;
 
-    showMessage('myMsg', '', '');
+  container.innerHTML = '';
 
+  if(!currentUser){
+    container.textContent = t('loginRequired');
     return;
   }
 
-  myEmpty.classList.add('hidden');
+  if(data.length === 0){
+    container.textContent = t('noListings');
+    return;
+  }
 
-  showMessage('myMsg', '', '');
-
-  myListings.forEach(function(item) {
-
-    const card = document.createElement('div');
-
-    card.className = 'card';
+  data.forEach(item=>{
+    const card = document.createElement('article');
+    card.className = 'listing';
 
     card.innerHTML = `
-      <span class="badge">${escapeHTML(item.category)}</span>
-
       <h3>${escapeHTML(item.title)}</h3>
-
-      <p class="price">₹${Number(item.price || 0).toLocaleString('en-IN')}</p>
-
-      <p><b>स्थिति:</b> ${escapeHTML(item.condition || '')}</p>
-
-      <p><b>इलाका:</b> ${escapeHTML(item.location || 'उल्लेख नहीं किया गया')}</p>
-
-      <p>${escapeHTML(item.description || '')}</p>
-
-      <button class="delete-btn" type="button">
-        यह विज्ञापन डिलीट करें
+      <p class="price">₹${escapeHTML(item.price)}</p>
+      <p>${escapeHTML(item.description)}</p>
+      <p>${escapeHTML(item.location)}</p>
+      <button class="danger" data-delete-id="${escapeHTML(item.id)}">
+        ${escapeHTML(t('delete'))}
       </button>
     `;
 
-    const deleteButton = card.querySelector('.delete-btn');
-
-    deleteButton.addEventListener('click', function() {
+    card.querySelector('button').addEventListener('click',()=>{
       deleteListing(item.id);
     });
 
-    myCards.appendChild(card);
-
+    container.appendChild(card);
   });
-
 }
 
+async function deleteListing(id){
+  if(!currentUser || !confirm(t('deleteConfirm'))) return;
 
-/* =========================================
-   DELETE OWN LISTING
-========================================= */
-
-async function deleteListing(id) {
-
-  if (!currentUser) {
-    alert('पहले लॉगिन करें।');
-    return;
-  }
-
-  const confirmed = confirm(
-    'क्या आप सच में यह विज्ञापन डिलीट करना चाहते हैं?'
-  );
-
-  if (!confirmed) {
-    return;
-  }
-
-  showMessage('myMsg', 'विज्ञापन डिलीट हो रहा है...', '');
-
-  const { error } = await db
+  const {error} = await db
     .from('Listing')
     .delete()
-    .eq('id', id)
-    .eq('User_id', currentUser.id);
+    .eq('id',id)
+    .eq('User_id',currentUser.id);
 
-  if (error) {
-
-    showMessage(
-      'myMsg',
-      'विज्ञापन डिलीट नहीं हुआ: ' + error.message,
-      'error'
-    );
-
+  if(error){
+    showMessage('myListingsMessage',error.message);
     return;
   }
 
-  showMessage(
-    'myMsg',
-    'विज्ञापन डिलीट हो गया।',
-    'success'
-  );
-
-  await loadListings();
+  showMessage('myListingsMessage',t('deleted'),'success');
   await loadMyListings();
-
+  await loadListings();
 }
 
-
-/* =========================================
-   CHECK EXISTING LOGIN SESSION
-========================================= */
-
-async function initializeWebsite() {
-
-  const { data, error } = await db.auth.getSession();
-
-  if (error) {
-    showMessage('authMsg', error.message, 'error');
+/* START WEBSITE */
+async function startApp(){
+  const savedLanguage = localStorage.getItem('oldElectronicLanguage');
+  if(savedLanguage && translations[savedLanguage]){
+    currentLanguage = savedLanguage;
   }
 
-  currentUser = data.session
-    ? data.session.user
-    : null;
+  applyTranslations();
 
-  updateAccountScreen();
+  const {data} = await db.auth.getSession();
+  currentUser = data.session?.user || null;
+  updateAuthUI();
 
   await loadListings();
-  await loadMyListings();
-
+  if(currentUser) await loadMyListings();
 }
-/* =========================================
-   AUTH STATE CHANGES
-========================================= */
 
-db.auth.onAuthStateChange(function(event, session) {
+db.auth.onAuthStateChange((_event,session)=>{
+  currentUser = session?.user || null;
+  updateAuthUI();
 
-  currentUser = session ? session.user : null;
-
-  updateAccountScreen();
-
-  setTimeout(function() {
+  if(currentUser){
     loadMyListings();
-  }, 0);
-
+  }else{
+    document.getElementById('myListings').textContent = t('loginRequired');
+  }
 });
 
-
-/* =========================================
-   START WEBSITE
-========================================= */
-
-initializeWebsite();
-
+startApp();
 </script>
 
 </body>
 </html>
-
-
