@@ -7,12 +7,14 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  font-family:Arial,sans-serif;
  background:#101827;
  color:#f8fafc;
 }
+
 header{
  background:#17243a;
  padding:18px;
@@ -22,28 +24,44 @@ header{
  flex-wrap:wrap;
  gap:12px;
 }
-.logo{font-size:23px;font-weight:bold;color:#38bdf8}
+
+.logo{
+ font-size:23px;
+ font-weight:bold;
+ color:#38bdf8;
+}
+
 select,input,textarea,button{
  padding:12px;
  border-radius:8px;
  border:1px solid #475569;
  font-size:15px;
 }
+
 input,textarea,select{
  background:#1e293b;
  color:white;
  width:100%;
  margin:6px 0;
 }
+
 button{
  background:#0284c7;
  color:white;
  border:0;
  cursor:pointer;
  font-weight:bold;
+ margin:4px;
 }
+
 button:hover{background:#0369a1}
-.container{max-width:1100px;margin:auto;padding:18px}
+
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:18px;
+}
+
 .card{
  background:#1e293b;
  border:1px solid #334155;
@@ -51,25 +69,60 @@ button:hover{background:#0369a1}
  padding:18px;
  margin:15px 0;
 }
+
 .grid{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
  gap:15px;
 }
+
 .product{
  background:#1e293b;
  padding:15px;
  border-radius:12px;
  border:1px solid #334155;
 }
-.price{color:#38bdf8;font-size:20px;font-weight:bold}
-.hidden{display:none}
-.small{font-size:13px;color:#cbd5e1}
-nav{display:flex;gap:10px;flex-wrap:wrap}
+
+.price{
+ color:#38bdf8;
+ font-size:20px;
+ font-weight:bold;
+}
+
+.hidden{display:none !important}
+
+.small{
+ font-size:13px;
+ color:#cbd5e1;
+}
+
+nav{
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+}
+
 nav button{padding:10px}
+
 h2{color:#38bdf8}
-#message{padding:10px;color:#facc15}
-footer{text-align:center;padding:25px;color:#94a3b8}
+
+#message{
+ padding:10px;
+ color:#facc15;
+}
+
+footer{
+ text-align:center;
+ padding:25px;
+ color:#94a3b8;
+}
+
+.profile-email{
+ color:#38bdf8;
+ font-weight:bold;
+ overflow-wrap:anywhere;
+}
+
 </style>
 </head>
 
@@ -102,22 +155,70 @@ footer{text-align:center;padding:25px;color:#94a3b8}
 
 <div id="message"></div>
 
+<!-- LOGIN SECTION -->
+
 <section class="card" id="account">
+
  <h2>Login / Create Account</h2>
 
- <input id="email" type="email" placeholder="Email address">
- <input id="password" type="password" placeholder="Password">
+ <input
+  id="email"
+  type="email"
+  placeholder="Email address"
+  autocomplete="email"
+ >
+
+ <input
+  id="password"
+  type="password"
+  placeholder="Password"
+  autocomplete="current-password"
+ >
 
  <label>
-  <input type="checkbox" id="showPassword" onchange="togglePassword()">
+  <input
+   type="checkbox"
+   id="showPassword"
+   onchange="togglePassword()"
+   style="width:auto"
+  >
   Show password
  </label>
 
  <br><br>
+
  <button onclick="signup()">Create Account</button>
+
  <button onclick="login()">Login</button>
- <button onclick="logout()" id="logoutBtn" class="hidden">Logout</button>
+
 </section>
+
+
+<!-- PROFILE SECTION -->
+
+<section class="card hidden" id="profile">
+
+ <h2>My Profile</h2>
+
+ <p>Welcome to OLD ELECTRONIC!</p>
+
+ <p>
+  Email:
+  <span id="profileEmail" class="profile-email"></span>
+ </p>
+
+ <button onclick="showSection('mine')">
+  My Products
+ </button>
+
+ <button onclick="logout()">
+  Logout
+ </button>
+
+</section>
+
+
+<!-- NAVIGATION -->
 
 <nav>
  <button onclick="showSection('market')">Marketplace</button>
@@ -125,11 +226,20 @@ footer{text-align:center;padding:25px;color:#94a3b8}
  <button onclick="showSection('mine')">My Products</button>
 </nav>
 
+
+<!-- MARKETPLACE -->
+
 <section id="market">
+
  <div class="card">
+
   <h2>Explore Electronics</h2>
 
-  <input id="search" placeholder="Search products..." oninput="filterProducts()">
+  <input
+   id="search"
+   placeholder="Search products..."
+   oninput="filterProducts()"
+  >
 
   <select id="category" onchange="filterProducts()">
    <option value="">All Categories</option>
@@ -139,17 +249,29 @@ footer{text-align:center;padding:25px;color:#94a3b8}
    <option value="टूल्स व मशीनें">Tools & Machines</option>
    <option value="अन्य">Other</option>
   </select>
+
  </div>
 
  <div id="products" class="grid"></div>
+
 </section>
 
+
+<!-- SELL PRODUCT -->
+
 <section id="sell" class="hidden">
+
  <div class="card">
+
   <h2>Sell Your Product</h2>
 
   <input id="title" placeholder="Product title">
-  <textarea id="description" placeholder="Product description"></textarea>
+
+  <textarea
+   id="description"
+   placeholder="Product description"
+  ></textarea>
+
   <input id="price" type="number" placeholder="Price">
 
   <select id="newCategory">
@@ -167,17 +289,28 @@ footer{text-align:center;padding:25px;color:#94a3b8}
   </select>
 
   <input id="location" placeholder="Your city / location">
+
   <input id="phone" placeholder="Contact phone number">
 
   <button onclick="addListing()">Publish Listing</button>
+
  </div>
+
 </section>
 
+
+<!-- MY PRODUCTS -->
+
 <section id="mine" class="hidden">
+
  <div class="card">
+
   <h2>My Products</h2>
+
   <div id="myProducts"></div>
+
  </div>
+
 </section>
 
 </div>
@@ -186,188 +319,512 @@ footer{text-align:center;padding:25px;color:#94a3b8}
  OLD ELECTRONIC — Electronics Marketplace
 </footer>
 
+
 <script>
+
 let allProducts = [];
+let loggedIn = false;
+
 
 function showMessage(text){
  document.getElementById("message").textContent = text;
 }
 
+
 function togglePassword(){
+
  const p = document.getElementById("password");
+
  p.type = document.getElementById("showPassword").checked
- ? "text" : "password";
+ ? "text"
+ : "password";
+
 }
 
-function showSection(id){
- ["market","sell","mine"].forEach(x=>{
-  document.getElementById(x).classList.add("hidden");
- });
- document.getElementById(id).classList.remove("hidden");
 
- if(id==="mine") loadMyProducts();
- if(id==="market") loadProducts();
+// LOGIN / PROFILE DISPLAY
+
+function setLoginState(isLoggedIn,email=""){
+
+ loggedIn = isLoggedIn;
+
+ const account = document.getElementById("account");
+ const profile = document.getElementById("profile");
+
+ if(isLoggedIn){
+
+  account.classList.add("hidden");
+  profile.classList.remove("hidden");
+
+  document.getElementById("profileEmail").textContent = email || "";
+
+ }else{
+
+  account.classList.remove("hidden");
+  profile.classList.add("hidden");
+
+  document.getElementById("profileEmail").textContent = "";
+
+  document.getElementById("password").value = "";
+  document.getElementById("showPassword").checked = false;
+
+  togglePassword();
+
+ }
+
 }
 
-async function api(url,method="GET",data=null){
- const options={method,headers:{"Content-Type":"application/json"}};
- if(data) options.body=JSON.stringify(data);
 
- const response=await fetch(url,options);
- const result=await response.json();
+// RESTORE LOGIN AFTER PAGE RELOAD
 
- if(!response.ok) throw new Error(result.error || "Request failed");
- return result;
-}
+async function restoreLoginState(){
 
-async function signup(){
- try{
-  await api("/api/signup","POST",{
-   email:document.getElementById("email").value,
-   password:document.getElementById("password").value
-  });
-  showMessage("Account request successful. Check your email if confirmation is required.");
- }catch(e){showMessage(e.message);}
-}
+ const savedEmail = localStorage.getItem("oldElectronicEmail");
 
-async function login(){
- try{
-  await api("/api/login","POST",{
-   email:document.getElementById("email").value,
-   password:document.getElementById("password").value
-  });
-  showMessage("Login successful.");
-  document.getElementById("logoutBtn").classList.remove("hidden");
-  loadMyProducts();
- }catch(e){showMessage(e.message);}
-}
-
-async function logout(){
- try{
-  await api("/api/logout","POST");
-  showMessage("You are logged out.");
-  document.getElementById("logoutBtn").classList.add("hidden");
- }catch(e){showMessage(e.message);}
-}
-
-async function loadProducts(){
- try{
-  allProducts=await api("/api/listings");
-  filterProducts();
- }catch(e){showMessage(e.message);}
-}
-
-function filterProducts(){
- const search=document.getElementById("search").value.toLowerCase();
- const category=document.getElementById("category").value;
-
- const filtered=allProducts.filter(p=>
-  (p.title || "").toLowerCase().includes(search) &&
-  (!category || p.category===category)
- );
-
- const box=document.getElementById("products");
- box.innerHTML="";
-
- filtered.forEach(p=>{
-  const item=document.createElement("div");
-  item.className="product";
-
-  const title=document.createElement("h3");
-  title.textContent=p.title || "Untitled product";
-
-  const desc=document.createElement("p");
-  desc.textContent=p.description || "";
-
-  const price=document.createElement("div");
-  price.className="price";
-  price.textContent="₹"+p.price;
-
-  const location=document.createElement("p");
-  location.className="small";
-  location.textContent=p.location || "";
-
-  item.append(title,desc,price,location);
-  box.appendChild(item);
- });
-}
-
-async function addListing(){
- try{
-  await api("/api/add-listing","POST",{
-   title:document.getElementById("title").value,
-   description:document.getElementById("description").value,
-   price:document.getElementById("price").value,
-   category:document.getElementById("newCategory").value,
-   condition:document.getElementById("condition").value,
-   location:document.getElementById("location").value,
-   phone:document.getElementById("phone").value
-  });
-
-  showMessage("Product published successfully.");
-  showSection("market");
- }catch(e){showMessage(e.message);}
-}
-
-async function loadMyProducts(){
- try{
-  const products=await api("/api/my-listings");
-  const box=document.getElementById("myProducts");
-  box.innerHTML="";
-
-  products.forEach(p=>{
-   const item=document.createElement("div");
-   item.className="product";
-
-   const title=document.createElement("h3");
-   title.textContent=p.title || "Untitled product";
-
-   const status=document.createElement("p");
-   status.textContent="Status: "+p.status;
-
-   const toggle=document.createElement("button");
-   toggle.textContent=p.status==="sold"?"Mark Available":"Mark Sold";
-   toggle.onclick=()=>updateStatus(p.id,p.status==="sold"?"active":"sold");
-
-   const del=document.createElement("button");
-   del.textContent="Delete";
-   del.onclick=()=>deleteListing(p.id);
-
-   item.append(title,status,toggle,del);
-   box.appendChild(item);
-  });
- }catch(e){showMessage(e.message);}
-}
-
-async function updateStatus(id,status){
- try{
-  await api("/api/update-status/"+encodeURIComponent(id),"POST",{status});
-  showMessage("Product status updated.");
-  loadMyProducts();
- }catch(e){showMessage(e.message);}
-}
-
-async function deleteListing(id){
- if(!confirm("Are you sure you want to delete this product?")) return;
-
- try{
-  await api("/api/delete-listing/"+encodeURIComponent(id),"DELETE");
-  showMessage("Product deleted.");
-  loadMyProducts();
- }catch(e){showMessage(e.message);}
-}
-
-function changeLanguage(){
- const language=document.getElementById("language").value;
- if(language==="en"){
-  location.reload();
+ if(!savedEmail){
+  setLoginState(false);
   return;
  }
 
- showMessage("Translation option selected. Translation service setup is still required.");
+ try{
+
+  await api("/api/my-listings");
+
+  setLoginState(true,savedEmail);
+
+ }catch(e){
+
+  localStorage.removeItem("oldElectronicEmail");
+
+  setLoginState(false);
+
+ }
+
 }
 
+
+// SECTION DISPLAY
+
+function showSection(id){
+
+ if((id==="sell" || id==="mine") && !loggedIn){
+
+  showMessage("Please login first.");
+
+  document.getElementById("account").classList.remove("hidden");
+
+  return;
+
+ }
+
+ ["market","sell","mine"].forEach(x=>{
+  document.getElementById(x).classList.add("hidden");
+ });
+
+ document.getElementById(id).classList.remove("hidden");
+
+ if(id==="mine") loadMyProducts();
+
+ if(id==="market") loadProducts();
+
+}
+
+
+// API FUNCTION
+
+async function api(url,method="GET",data=null){
+
+ const options={
+  method,
+  headers:{"Content-Type":"application/json"}
+ };
+
+ if(data){
+  options.body=JSON.stringify(data);
+ }
+
+ const response=await fetch(url,options);
+
+ const result=await response.json();
+
+ if(!response.ok){
+
+  throw new Error(result.error || "Request failed");
+
+ }
+
+ return result;
+
+}
+
+
+// CREATE ACCOUNT
+
+async function signup(){
+
+ try{
+
+  await api("/api/signup","POST",{
+
+   email:document.getElementById("email").value,
+
+   password:document.getElementById("password").value
+
+  });
+
+  showMessage(
+   "Account request successful. Check your email for confirmation."
+  );
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// LOGIN
+
+async function login(){
+
+ try{
+
+  const email = document.getElementById("email").value.trim();
+
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+
+   showMessage("Please enter email and password.");
+
+   return;
+
+  }
+
+  await api("/api/login","POST",{
+   email,
+   password
+  });
+
+  localStorage.setItem("oldElectronicEmail",email);
+
+  setLoginState(true,email);
+
+  showMessage("Login successful. Welcome to OLD ELECTRONIC!");
+
+  loadMyProducts();
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// LOGOUT
+
+async function logout(){
+
+ try{
+
+  await api("/api/logout","POST");
+
+  localStorage.removeItem("oldElectronicEmail");
+
+  setLoginState(false);
+
+  showMessage("You are logged out.");
+
+  showSection("market");
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// LOAD MARKETPLACE PRODUCTS
+
+async function loadProducts(){
+
+ try{
+
+  allProducts=await api("/api/listings");
+
+  filterProducts();
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// FILTER PRODUCTS
+
+function filterProducts(){
+
+ const search=document.getElementById("search").value.toLowerCase();
+
+ const category=document.getElementById("category").value;
+
+ const filtered=allProducts.filter(p=>
+
+  (p.title || "").toLowerCase().includes(search) &&
+
+  (!category || p.category===category)
+
+ );
+
+ const box=document.getElementById("products");
+
+ box.innerHTML="";
+
+ filtered.forEach(p=>{
+
+  const item=document.createElement("div");
+
+  item.className="product";
+
+  const title=document.createElement("h3");
+
+  title.textContent=p.title || "Untitled product";
+
+  const desc=document.createElement("p");
+
+  desc.textContent=p.description || "";
+
+  const price=document.createElement("div");
+
+  price.className="price";
+
+  price.textContent="₹"+p.price;
+
+  const location=document.createElement("p");
+
+  location.className="small";
+
+  location.textContent=p.location || "";
+
+  item.append(title,desc,price,location);
+
+  box.appendChild(item);
+
+ });
+
+}
+
+
+// ADD LISTING
+
+async function addListing(){
+
+ if(!loggedIn){
+
+  showMessage("Please login first.");
+
+  return;
+
+ }
+
+ try{
+
+  await api("/api/add-listing","POST",{
+
+   title:document.getElementById("title").value,
+
+   description:document.getElementById("description").value,
+
+   price:document.getElementById("price").value,
+
+   category:document.getElementById("newCategory").value,
+
+   condition:document.getElementById("condition").value,
+
+   location:document.getElementById("location").value,
+
+   phone:document.getElementById("phone").value
+
+  });
+
+  showMessage("Product published successfully.");
+
+  document.getElementById("title").value="";
+  document.getElementById("description").value="";
+  document.getElementById("price").value="";
+
+  showSection("market");
+
+  loadProducts();
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// LOAD MY PRODUCTS
+
+async function loadMyProducts(){
+
+ try{
+
+  const products=await api("/api/my-listings");
+
+  const box=document.getElementById("myProducts");
+
+  box.innerHTML="";
+
+  products.forEach(p=>{
+
+   const item=document.createElement("div");
+
+   item.className="product";
+
+   const title=document.createElement("h3");
+
+   title.textContent=p.title || "Untitled product";
+
+   const status=document.createElement("p");
+
+   status.textContent="Status: "+p.status;
+
+   const toggle=document.createElement("button");
+
+   toggle.textContent=p.status==="sold"
+   ? "Mark Available"
+   : "Mark Sold";
+
+   toggle.onclick=()=>updateStatus(
+    p.id,
+    p.status==="sold"?"active":"sold"
+   );
+
+   const del=document.createElement("button");
+
+   del.textContent="Delete";
+
+   del.onclick=()=>deleteListing(p.id);
+
+   item.append(title,status,toggle,del);
+
+   box.appendChild(item);
+
+  });
+
+  if(products.length===0){
+
+   box.textContent="You have not published any products yet.";
+
+  }
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// UPDATE PRODUCT STATUS
+
+async function updateStatus(id,status){
+
+ try{
+
+  await api(
+   "/api/update-status/"+encodeURIComponent(id),
+   "POST",
+   {status}
+  );
+
+  showMessage("Product status updated.");
+
+  loadMyProducts();
+
+  loadProducts();
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// DELETE PRODUCT
+
+async function deleteListing(id){
+
+ if(!confirm("Are you sure you want to delete this product?")){
+
+  return;
+
+ }
+
+ try{
+
+  await api(
+   "/api/delete-listing/"+encodeURIComponent(id),
+   "DELETE"
+  );
+
+  showMessage("Product deleted.");
+
+  loadMyProducts();
+
+  loadProducts();
+
+ }catch(e){
+
+  showMessage(e.message);
+
+ }
+
+}
+
+
+// LANGUAGE
+
+function changeLanguage(){
+
+ const language=document.getElementById("language").value;
+
+ if(language==="en"){
+
+  location.reload();
+
+  return;
+
+ }
+
+ showMessage(
+  "Translation service is not connected yet. English is currently available."
+ );
+
+}
+
+
+// PAGE START
+
 loadProducts();
+
+restoreLoginState();
+
 </script>
 
 </body>
