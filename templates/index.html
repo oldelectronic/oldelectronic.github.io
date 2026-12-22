@@ -446,13 +446,28 @@ async function showMyListings(){
  }catch(e){message(e.message)}
 }
 async function changeStatus(id,status){
- try{await api("/api/update-status/"+encodeURIComponent(id),{method:"POST",body:JSON.stringify({status})});showMyListings()}
- catch(e){alert(e.message)}
+ try{
+  await api("/api/update-status/"+encodeURIComponent(id),{
+   method:"PATCH",
+   body:JSON.stringify({status})
+  });
+  showMyListings();
+ }catch(e){
+  alert(e.message);
+ }
 }
+
 async function deleteListing(id){
  if(!confirm("Delete this listing?"))return;
- try{await api("/api/delete-listing/"+encodeURIComponent(id),{method:"DELETE"});showMyListings();loadListings()}
- catch(e){alert(e.message)}
+ try{
+  await api("/api/delete-listing/"+encodeURIComponent(id),{
+   method:"DELETE"
+  });
+  showMyListings();
+  loadListings();
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 async function addToCart(id){
