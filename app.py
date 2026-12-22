@@ -2,70 +2,62 @@ import os
 import uuid
 import json
 import requests
+
 from flask import Flask, request, jsonify, session, render_template
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
-
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "change-this-secret")
+
+app.config["MAX_CONTENT_LENGTH"] = 60 * 1024 * 1024
 
 SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
 SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 BUCKET = "marketplace-images"
 
-MAX_CONTENT_LENGTH = 55 * 1024 * 1024
-app.config["MAX_CONTENT_LENGTH"] = MAX_CONTENT_LENGTH
-
 IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp", "gif"}
 VIDEO_EXTENSIONS = {"mp4", "webm", "mov"}
+PDF_EXTENSIONS = {"pdf"}
 
-def headers(token=None):
-    token = token or SUPABASE_KEY
+
+def auth_headers(token=None):
     return {
         "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {token}",
+        "Authorization": f"Bearer {token or SUPABASE_KEY}",
         "Content-Type": "application/json"
     }
 
-def current_user():
+
+def user():
     return session.get("user")
 
-def storage_upload(file, folder):
-    user = current_user()
-    if not user:
-        return None, "Please login first"
 
-    filename = secure_filename(file.filename or "")
-    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+def login_required():
+    if not user():
+        return jsonify({"error": "Please login first"}), 401
+    return None
 
-    if not ext:
-        return None, "Invalid file"
 
-    unique_name = f"{uuid.uuid4().hex}.{ext}"
-    path = f"{user['id']}/{folder}/{unique_name}"
+def db_request(method, table, token=None, params=None, data=None, extra=None):
+    headers = auth_headers(token)
+    if extra:
+        headers.update(extra)
 
-    token = session.get("access_token")
-    url = f"{SUPABASE_URL}/storage/v1/object/{BUCKET}/{path}"
-
-    upload_headers = {
-        "apikey": SUPABASE_KEY,
-        "Authorization": f"Bearer {token}",
-        "Content-Type": file.mimetype or "application/octet-stream",
-        "x-upsert": "false"
-    }
-
-    response = requests.post(
-        url,
-        headers=upload_headers,
-        data=file.read(),
-        timeout=120
+    response = requests.request(
+        method,
+        f"{SUPABASE_URL}/rest/v1/{table}",
+        headers=headers,
+        params=params,
+        json=data,
+        timeout=45
     )
 
-    if response.status_code not in (200, 201):
-        return None, response.text
+    try:
+        result = response.json()
+    except Exception:
+        result = {}
 
-    public_url = f"{SUPABASE_URL}/storage/v1/object/public/{BUCKET}/{path}"
-    return public_url, None
+    return result, response.status_code
 
 
 @app.route("/")
@@ -73,13 +65,15 @@ def home():
     return render_template("index.html")
 
 
+# ---------------- AUTH ----------------
+
 @app.route("/api/signup", methods=["POST"])
 def signup():
     data = request.json or {}
 
     response = requests.post(
         f"{SUPABASE_URL}/auth/v1/signup",
-        headers=headers(),
+        headers=auth_headers(),
         json={
             "email": data.get("email"),
             "password": data.get("password")
@@ -96,7 +90,7 @@ def login():
 
     response = requests.post(
         f"{SUPABASE_URL}/auth/v1/token?grant_type=password",
-        headers=headers(),
+        headers=auth_headers(),
         json={
             "email": data.get("email"),
             "password": data.get("password")
@@ -121,247 +115,488 @@ def logout():
 
 @app.route("/api/session")
 def get_session():
-    user = current_user()
     return jsonify({
-        "logged_in": bool(user),
-        "user": user
+        "logged_in": bool(user()),
+        "user": user()
     })
 
 
+# ---------------- PRODUCTS ----------------
+
 @app.route("/api/listings")
 def listings():
-    url = f'{SUPABASE_URL}/rest/v1/Listing'
     params = {
         "select": "*",
         "status": "eq.active",
         "order": "created_at.desc"
     }
 
-    response = requests.get(
-        url,
-        headers=headers(),
-        params=params,
-        timeout=30
+    search = request.args.get("search", "").strip()
+    category = request.args.get("category", "").strip()
+
+    if category:
+        params["category"] = f"eq.{category}"
+
+    result, status = db_request(
+        "GET", "Listing", params=params
     )
 
-    return jsonify(response.json()), response.status_code
+    if status >= 400:
+        return jsonify(result), status
+
+    if search:
+        search_lower = search.lower()
+        result = [
+            item for item in result
+            if search_lower in (
+                str(item.get("title", "")) + " " +
+                str(item.get("description", ""))
+            ).lower()
+        ]
+
+    return jsonify(result)
 
 
 @app.route("/api/my-listings")
 def my_listings():
-    user = current_user()
-    if not user:
-        return jsonify({"error": "Please login"}), 401
+    error = login_required()
+    if error:
+        return error
 
-    response = requests.get(
-        f'{SUPABASE_URL}/rest/v1/Listing',
-        headers=headers(session.get("access_token")),
+    result, status = db_request(
+        "GET",
+        "Listing",
+        token=session.get("access_token"),
         params={
             "select": "*",
-            "User_id": f"eq.{user['id']}",
+            "User_id": f"eq.{user()['id']}",
             "order": "created_at.desc"
-        },
-        timeout=30
+        }
     )
 
-    return jsonify(response.json()), response.status_code
+    return jsonify(result), status
+
+
+# ---------------- FILE UPLOAD ----------------
+
+def upload_file(file, folder, allowed, max_size):
+    if not file or not file.filename:
+        return None, "File missing"
+
+    filename = secure_filename(file.filename)
+    ext = filename.rsplit(".", 1)[-1].lower() if "." in filename else ""
+
+    if ext not in allowed:
+        return None, "Unsupported file format"
+
+    file.seek(0, os.SEEK_END)
+    size = file.tell()
+    file.seek(0)
+
+    if size > max_size:
+        return None, "File size limit exceeded"
+
+    uid = user()["id"]
+    path = f"{uid}/{folder}/{uuid.uuid4().hex}.{ext}"
+
+    response = requests.post(
+        f"{SUPABASE_URL}/storage/v1/object/{BUCKET}/{path}",
+        headers={
+            "apikey": SUPABASE_KEY,
+            "Authorization": f"Bearer {session.get('access_token')}",
+            "Content-Type": file.mimetype or "application/octet-stream",
+            "x-upsert": "false"
+        },
+        data=file.read(),
+        timeout=120
+    )
+
+    if response.status_code not in (200, 201):
+        return None, response.text
+
+    public_url = (
+        f"{SUPABASE_URL}/storage/v1/object/public/{BUCKET}/{path}"
+    )
+
+    return public_url, None
 
 
 @app.route("/api/upload-images", methods=["POST"])
 def upload_images():
-    if not current_user():
-        return jsonify({"error": "Please login"}), 401
+    error = login_required()
+    if error:
+        return error
 
     files = request.files.getlist("images")
 
     if not files or len(files) > 5:
         return jsonify({"error": "Select 1 to 5 photos"}), 400
 
-    uploaded = []
+    urls = []
 
     for file in files:
-        if not file.filename:
-            continue
-
-        ext = file.filename.rsplit(".", 1)[-1].lower()
-
-        if ext not in IMAGE_EXTENSIONS:
-            return jsonify({"error": "Unsupported photo format"}), 400
-
-        file.seek(0, os.SEEK_END)
-        size = file.tell()
-        file.seek(0)
-
-        if size > 5 * 1024 * 1024:
-            return jsonify({"error": "Each photo must be under 5 MB"}), 400
-
-        image_url, error = storage_upload(file, "listings")
+        url, error = upload_file(
+            file, "listings", IMAGE_EXTENSIONS, 5 * 1024 * 1024
+        )
 
         if error:
             return jsonify({"error": error}), 400
 
-        uploaded.append(image_url)
+        urls.append(url)
 
-    return jsonify({"images": uploaded})
+    return jsonify({"images": urls})
 
 
 @app.route("/api/upload-video", methods=["POST"])
 def upload_video():
-    if not current_user():
-        return jsonify({"error": "Please login"}), 401
+    error = login_required()
+    if error:
+        return error
 
-    file = request.files.get("video")
-
-    if not file or not file.filename:
-        return jsonify({"error": "Select a video"}), 400
-
-    ext = file.filename.rsplit(".", 1)[-1].lower()
-
-    if ext not in VIDEO_EXTENSIONS:
-        return jsonify({"error": "Only MP4, WebM and MOV videos are allowed"}), 400
-
-    file.seek(0, os.SEEK_END)
-    size = file.tell()
-    file.seek(0)
-
-    if size > 25 * 1024 * 1024:
-        return jsonify({"error": "Video must be under 25 MB"}), 400
-
-    video_url, error = storage_upload(file, "videos")
+    url, error = upload_file(
+        request.files.get("video"),
+        "videos",
+        VIDEO_EXTENSIONS,
+        25 * 1024 * 1024
+    )
 
     if error:
         return jsonify({"error": error}), 400
 
-    return jsonify({"video_url": video_url})
+    return jsonify({"video_url": url})
 
+
+@app.route("/api/upload-pdf", methods=["POST"])
+def upload_pdf():
+    error = login_required()
+    if error:
+        return error
+
+    url, error = upload_file(
+        request.files.get("document"),
+        "documents",
+        PDF_EXTENSIONS,
+        10 * 1024 * 1024
+    )
+
+    if error:
+        return jsonify({"error": error}), 400
+
+    return jsonify({"document_url": url})
+
+
+# ---------------- ADD / EDIT PRODUCT ----------------
 
 @app.route("/api/add-listing", methods=["POST"])
 def add_listing():
-    user = current_user()
-
-    if not user:
-        return jsonify({"error": "Please login"}), 401
+    error = login_required()
+    if error:
+        return error
 
     data = request.json or {}
-
-    images = data.get("images", [])
-
-    if not isinstance(images, list):
-        images = []
 
     payload = {
         "title": data.get("title", ""),
         "description": data.get("description", ""),
         "price": data.get("price", 0),
-        "category": data.get("category", ""),
-        "image_url": json.dumps(images),
+        "category": data.get("category", "अन्य"),
+        "image_url": json.dumps(data.get("images", [])),
         "video_url": data.get("video_url"),
-        "User_id": user["id"],
+        "document_urls": data.get("document_urls"),
+        "User_id": user()["id"],
         "phone": data.get("phone", ""),
         "location": data.get("location", ""),
         "condition": data.get("condition", ""),
         "status": "active"
     }
 
-    response = requests.post(
-        f'{SUPABASE_URL}/rest/v1/Listing',
-        headers={
-            **headers(session.get("access_token")),
-            "Prefer": "return=representation"
-        },
-        json=payload,
-        timeout=30
+    result, status = db_request(
+        "POST",
+        "Listing",
+        token=session.get("access_token"),
+        data=payload,
+        extra={"Prefer": "return=representation"}
     )
 
-    return jsonify(response.json()), response.status_code
+    return jsonify(result), status
 
 
 @app.route("/api/update-listing/<listing_id>", methods=["PATCH"])
 def update_listing(listing_id):
-    user = current_user()
-
-    if not user:
-        return jsonify({"error": "Please login"}), 401
+    error = login_required()
+    if error:
+        return error
 
     data = request.json or {}
 
     allowed = [
         "title", "description", "price", "category",
-        "image_url", "video_url", "phone", "location", "condition"
+        "image_url", "video_url", "document_urls",
+        "phone", "location", "condition"
     ]
 
     payload = {key: data[key] for key in allowed if key in data}
 
-    response = requests.patch(
-        f'{SUPABASE_URL}/rest/v1/Listing',
-        headers={
-            **headers(session.get("access_token")),
-            "Prefer": "return=representation"
-        },
+    result, status = db_request(
+        "PATCH",
+        "Listing",
+        token=session.get("access_token"),
         params={
             "id": f"eq.{listing_id}",
-            "User_id": f"eq.{user['id']}"
+            "User_id": f"eq.{user()['id']}"
         },
-        json=payload,
-        timeout=30
+        data=payload,
+        extra={"Prefer": "return=representation"}
     )
 
-    return jsonify(response.json()), response.status_code
+    return jsonify(result), status
 
 
 @app.route("/api/update-status/<listing_id>", methods=["PATCH"])
 def update_status(listing_id):
-    user = current_user()
+    error = login_required()
+    if error:
+        return error
 
-    if not user:
-        return jsonify({"error": "Please login"}), 401
+    status_value = (request.json or {}).get("status")
 
-    data = request.json or {}
-    status = data.get("status")
-
-    if status not in ("active", "sold"):
+    if status_value not in ("active", "sold"):
         return jsonify({"error": "Invalid status"}), 400
 
-    response = requests.patch(
-        f'{SUPABASE_URL}/rest/v1/Listing',
-        headers={
-            **headers(session.get("access_token")),
-            "Prefer": "return=representation"
-        },
+    result, status = db_request(
+        "PATCH",
+        "Listing",
+        token=session.get("access_token"),
         params={
             "id": f"eq.{listing_id}",
-            "User_id": f"eq.{user['id']}"
+            "User_id": f"eq.{user()['id']}"
         },
-        json={"status": status},
-        timeout=30
+        data={"status": status_value}
     )
 
-    return jsonify(response.json()), response.status_code
+    return jsonify(result), status
 
 
 @app.route("/api/delete-listing/<listing_id>", methods=["DELETE"])
 def delete_listing(listing_id):
-    user = current_user()
+    error = login_required()
+    if error:
+        return error
 
-    if not user:
-        return jsonify({"error": "Please login"}), 401
-
-    response = requests.delete(
-        f'{SUPABASE_URL}/rest/v1/Listing',
-        headers=headers(session.get("access_token")),
+    result, status = db_request(
+        "DELETE",
+        "Listing",
+        token=session.get("access_token"),
         params={
             "id": f"eq.{listing_id}",
-            "User_id": f"eq.{user['id']}"
-        },
-        timeout=30
+            "User_id": f"eq.{user()['id']}"
+        }
     )
 
-    return jsonify({"success": response.status_code in (200, 204)}), response.status_code
+    return jsonify({"success": status in (200, 204)}), status
+
+
+# ---------------- CART ----------------
+
+@app.route("/api/cart", methods=["GET"])
+def get_cart():
+    error = login_required()
+    if error:
+        return error
+
+    result, status = db_request(
+        "GET",
+        "Cart",
+        token=session.get("access_token"),
+        params={
+            "select": "*",
+            "user_id": f"eq.{user()['id']}"
+        }
+    )
+
+    return jsonify(result), status
+
+
+@app.route("/api/cart", methods=["POST"])
+def add_cart():
+    error = login_required()
+    if error:
+        return error
+
+    data = request.json or {}
+
+    result, status = db_request(
+        "POST",
+        "Cart",
+        token=session.get("access_token"),
+        data={
+            "user_id": user()["id"],
+            "listing_id": data.get("listing_id"),
+            "quantity": data.get("quantity", 1)
+        },
+        extra={"Prefer": "return=representation"}
+    )
+
+    return jsonify(result), status
+
+
+@app.route("/api/cart/<item_id>", methods=["DELETE"])
+def remove_cart(item_id):
+    error = login_required()
+    if error:
+        return error
+
+    result, status = db_request(
+        "DELETE",
+        "Cart",
+        token=session.get("access_token"),
+        params={
+            "id": f"eq.{item_id}",
+            "user_id": f"eq.{user()['id']}"
+        }
+    )
+
+    return jsonify({"success": status in (200, 204)}), status
+
+
+# ---------------- ORDERS ----------------
+
+@app.route("/api/orders", methods=["GET"])
+def get_orders():
+    error = login_required()
+    if error:
+        return error
+
+    result, status = db_request(
+        "GET",
+        "Orders",
+        token=session.get("access_token"),
+        params={
+            "select": "*",
+            "buyer_id": f"eq.{user()['id']}",
+            "order": "created_at.desc"
+        }
+    )
+
+    return jsonify(result), status
+
+
+@app.route("/api/orders", methods=["POST"])
+def create_order():
+    error = login_required()
+    if error:
+        return error
+
+    data = request.json or {}
+
+    result, status = db_request(
+        "POST",
+        "Orders",
+        token=session.get("access_token"),
+        data={
+            "buyer_id": user()["id"],
+            "listing_id": data.get("listing_id"),
+            "quantity": data.get("quantity", 1),
+            "total_price": data.get("total_price"),
+            "delivery_address": data.get("delivery_address", ""),
+            "status": "pending"
+        },
+        extra={"Prefer": "return=representation"}
+    )
+
+    return jsonify(result), status
+
+
+# ---------------- WISHLIST ----------------
+
+@app.route("/api/wishlist", methods=["GET"])
+def get_wishlist():
+    error = login_required()
+    if error:
+        return error
+
+    result, status = db_request(
+        "GET",
+        "Wishlist",
+        token=session.get("access_token"),
+        params={"select": "*", "user_id": f"eq.{user()['id']}"}
+    )
+
+    return jsonify(result), status
+
+
+@app.route("/api/wishlist", methods=["POST"])
+def add_wishlist():
+    error = login_required()
+    if error:
+        return error
+
+    data = request.json or {}
+
+    result, status = db_request(
+        "POST",
+        "Wishlist",
+        token=session.get("access_token"),
+        data={
+            "user_id": user()["id"],
+            "listing_id": data.get("listing_id")
+        },
+        extra={"Prefer": "return=representation"}
+    )
+
+    return jsonify(result), status
+
+
+# ---------------- REVIEWS ----------------
+
+@app.route("/api/reviews", methods=["GET"])
+def get_reviews():
+    listing_id = request.args.get("listing_id")
+
+    result, status = db_request(
+        "GET",
+        "Reviews",
+        params={
+            "select": "*",
+            "listing_id": f"eq.{listing_id}",
+            "order": "created_at.desc"
+        }
+    )
+
+    return jsonify(result), status
+
+
+@app.route("/api/reviews", methods=["POST"])
+def add_review():
+    error = login_required()
+    if error:
+        return error
+
+    data = request.json or {}
+    rating = data.get("rating")
+
+    if not isinstance(rating, int) or rating < 1 or rating > 5:
+        return jsonify({"error": "Rating must be from 1 to 5"}), 400
+
+    result, status = db_request(
+        "POST",
+        "Reviews",
+        token=session.get("access_token"),
+        data={
+            "user_id": user()["id"],
+            "listing_id": data.get("listing_id"),
+            "rating": rating,
+            "comment": data.get("comment", "")
+        },
+        extra={"Prefer": "return=representation"}
+    )
+
+    return jsonify(result), status
 
 
 @app.errorhandler(413)
-def too_large(error):
-    return jsonify({"error": "Upload is too large"}), 413
+def file_too_large(error):
+    return jsonify({"error": "Uploaded file is too large"}), 413
 
 
 if __name__ == "__main__":
