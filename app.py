@@ -963,3 +963,171 @@ def internal_error(error):
 
 if __name__ == "__main__":
     app.run()
+# ==========================================
+# OLD ELECTRONIC - PROFILE API
+# ==========================================
+
+from flask import request, jsonify, session
+import uuid
+
+
+@app.route("/api/profile", methods=["GET"])
+@login_required
+def get_my_profile():
+    try:
+        user = session.get("user") or {}
+        user_id = user.get("id")
+
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        result = db_request(
+            "GET",
+            "Profiles",
+            token=session.get("access_token"),
+            params={"user_id": f"eq.{user_id}", "select": "*"}
+        )
+
+        if isinstance(result, list) and result:
+            return jsonify(result[0])
+
+        return jsonify({
+            "user_id": user_id,
+            "display_name": "",
+            "phone": "",
+            "location": "",
+            "avatar_url": ""
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/profile", methods=["POST", "PATCH"])
+@login_required
+def save_my_profile():
+    try:
+        user = session.get("user") or {}
+        user_id = user.get("id")
+
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        data = request.get_json(silent=True) or {}
+
+        payload = {
+            "user_id": user_id,
+            "display_name": str(data.get("display_name", "")).strip(),
+            "phone": str(data.get("phone", "")).strip(),
+            "location": str(data.get("location", "")).strip(),
+            "updated_at": "now()"
+        }
+
+        result = db_request(
+            "POST",
+            "Profiles",
+            token=session.get("access_token"),
+            params={"on_conflict": "user_id"},
+            data=payload,
+            extra={"Prefer": "resolution=merge-duplicates,return=representation"}
+        )
+
+        return jsonify({
+            "success": True,
+            "profile": result
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/upload-profile-photo", methods=["POST"])
+@login_required
+def upload_profile_photo():
+    try:
+        user = session.get("user") or {}
+        user_id = user.get("id")
+
+        if not user_id:
+            return jsonify({"error": "User not logged in"}), 401
+
+        photo = request.files.get("photo")
+
+        if not photo or not photo.filename:
+            return jsonify({"error": "Please select a photo"}), 400
+
+        allowed = {"jpg", "jpeg", "png", "webp", "gif"}
+        extension = photo.filename.rsplit(".", 1)[-1].lower()
+
+        if extension not in allowed:
+            return jsonify({"error": "Only image files are allowed"}), 400
+
+        filename = f"{uuid.uuid4()}.{extension}"
+
+        upload_result = upload_file(
+            photo,
+            "profiles",
+            filename
+        )
+
+        photo_url = (
+            upload_result.get("url")
+            or upload_result.get("image_url")
+            or upload_result.get("file_url")
+        )
+
+        if not photo_url:
+            return jsonify({"error": "Photo upload failed"}), 500
+
+        result = db_request(
+            "POST",
+            "Profiles",
+            token=session.get("access_token"),
+            params={"on_conflict": "user_id"},
+            data={
+                "user_id": user_id,
+                "avatar_url": photo_url
+            },
+            extra={"Prefer": "resolution=merge-duplicates,return=representation"}
+        )
+
+        return jsonify({
+            "success": True,
+            "avatar_url": photo_url,
+            "profile": result
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/seller/<user_id>", methods=["GET"])
+def get_seller_profile(user_id):
+    try:
+        profile = db_request(
+            "GET",
+            "Profiles",
+            params={
+                "user_id": f"eq.{user_id}",
+                "select": "*"
+            }
+        )
+
+        seller_listings = db_request(
+            "GET",
+            "Listing",
+            params={
+                "User_id": f"eq.{user_id}",
+                "status": "eq.active",
+                "select": "*",
+                "order": "created_at.desc"
+            }
+        )
+
+        return jsonify({
+            "profile": profile[0] if isinstance(profile, list) and profile else {},
+            "listings": seller_listings if isinstance(seller_listings, list) else []
+        })
+
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
