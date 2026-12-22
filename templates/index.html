@@ -3,509 +3,496 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OLD ELECTRONIC | Marketplace</title>
+<meta name="theme-color" content="#101827">
+<title>OLD ELECTRONIC | Electronics Marketplace</title>
 
 <style>
+:root {
+  --bg:#f3f5f9;
+  --dark:#101827;
+  --primary:#176b87;
+  --accent:#f4a340;
+  --white:#fff;
+  --muted:#697586;
+  --border:#e4e8ef;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f4f6f8;color:#20242b}
-header{background:#111827;color:white;padding:17px;text-align:center}
-header h1{margin:0;font-size:25px;letter-spacing:1px}
-header p{margin:6px 0 0;color:#cbd5e1;font-size:13px}
-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:12px;background:white}
-button{border:0;border-radius:7px;padding:10px 14px;background:#2563eb;color:white;cursor:pointer}
-button.secondary{background:#475569}
-button.danger{background:#dc2626}
-button.green{background:#15803d}
-input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:7px;margin:6px 0 12px;font-size:15px}
-.container{max-width:1100px;margin:auto;padding:15px}
-.panel{background:white;padding:16px;border-radius:10px;margin:15px 0;box-shadow:0 2px 8px #0000000c}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.card{background:white;border-radius:10px;overflow:hidden;box-shadow:0 2px 8px #00000012}
-.card img{width:100%;height:170px;object-fit:cover;background:#e2e8f0}
-.card video{width:100%;max-height:180px;background:#111}
-.cardbody{padding:12px}
-.price{font-size:19px;font-weight:bold;color:#15803d}
-.small{font-size:13px;color:#64748b}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--dark)}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;border:0;border-radius:9px;padding:11px 15px}
+.top{background:var(--dark);color:white;padding:15px}
+.top-inner{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:800;letter-spacing:.5px}
+.logo span{color:var(--accent)}
+.nav{display:flex;gap:7px;flex-wrap:wrap}
+.nav button{background:#263449;color:white}
+.hero{background:linear-gradient(120deg,#102b42,#176b87);color:white;padding:35px 18px}
+.hero-inner{max-width:1100px;margin:auto}
+.hero h1{font-size:clamp(27px,5vw,43px);margin:0 0 10px}
+.hero p{color:#dceaf0;line-height:1.5}
+.search{display:flex;gap:8px;max-width:650px;margin-top:20px}
+.search input{flex:1;min-width:0;padding:14px;border:0;border-radius:9px}
+.search button,.primary{background:var(--accent);color:#17202c;font-weight:bold}
+.container{max-width:1100px;margin:24px auto;padding:0 15px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.filters select{padding:10px;border:1px solid var(--border);border-radius:8px;background:white}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:15px}
+.card{background:white;border:1px solid var(--border);border-radius:13px;overflow:hidden}
+.card img{width:100%;height:175px;object-fit:cover;background:#e8edf2}
+.card-body{padding:13px}
+.card h3{margin:5px 0 8px;font-size:17px}
+.price{font-size:20px;font-weight:800;color:var(--primary)}
+.muted{color:var(--muted);font-size:13px}
+.card-actions{display:flex;gap:7px;margin-top:12px}
+.card-actions button{flex:1;background:#eaf2f5;color:#174b60}
+.card-actions .primary{background:var(--accent);color:#17202c}
+.panel{background:white;border:1px solid var(--border);border-radius:13px;padding:18px;margin:18px 0}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid var(--border);border-radius:8px;background:white}
+.field textarea{min-height:85px}
 .hidden{display:none!important}
-.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:12px;z-index:10;overflow:auto}
-.modalbox{background:white;padding:18px;border-radius:12px;width:100%;max-width:520px;max-height:95vh;overflow:auto}
-.close{float:right;background:#64748b}
-#message{padding:10px;margin:10px 0;border-radius:7px;display:none}
-#message.error{display:block;background:#fee2e2;color:#991b1b}
-#message.ok{display:block;background:#dcfce7;color:#166534}
-.detailsmedia img{width:100%;max-height:350px;object-fit:contain}
-.detailsmedia video{width:100%;max-height:350px}
-label{font-size:14px;font-weight:bold}
-@media(max-width:500px){header h1{font-size:21px}.container{padding:10px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card img{height:125px}.cardbody{padding:9px}.cardbody button{padding:8px;font-size:12px}}
+.modal{position:fixed;inset:0;background:#0009;display:flex;align-items:center;justify-content:center;padding:15px;z-index:10}
+.modal-box{background:white;border-radius:14px;padding:20px;width:min(440px,100%);max-height:90vh;overflow:auto}
+.modal-box h2{margin-top:0}
+.modal-box input{width:100%;padding:12px;margin:7px 0;border:1px solid var(--border);border-radius:8px}
+.close{float:right;background:#edf0f4}
+.notice{padding:12px;border-radius:9px;background:#eaf4f7;margin:12px 0}
+footer{margin-top:45px;background:var(--dark);color:white;padding:25px;text-align:center}
+@media(max-width:600px){
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .search{flex-direction:column}
+ .nav{width:100%}
+ .nav button{flex:1}
+}
 </style>
 </head>
 
 <body>
 
-<header>
-<h1>OLD ELECTRONIC</h1>
-<p>Buy and sell used electronics</p>
+<header class="top">
+ <div class="top-inner">
+  <div class="logo">OLD <span>ELECTRONIC</span></div>
+  <nav class="nav">
+   <button onclick="showHome()">Home</button>
+   <button onclick="showMyListings()">My Listings</button>
+   <button onclick="showCart()">Cart</button>
+   <button onclick="showWishlist()">Wishlist</button>
+   <button onclick="openAuth()">Account</button>
+  </nav>
+ </div>
 </header>
 
-<nav>
-<button onclick="showHome()">Home</button>
-<button onclick="openAdd()">+ Add Listing</button>
-<button onclick="showMine()">My Listings</button>
-<button id="loginButton" onclick="openAuth()">Login / Signup</button>
-<button id="logoutButton" class="danger hidden" onclick="logout()">Logout</button>
-</nav>
+<section class="hero">
+ <div class="hero-inner">
+  <h1>Buy. Sell. Reuse Electronics.</h1>
+  <p>Discover electronics, components, tools and machines in one marketplace.</p>
+  <div class="search">
+   <input id="searchInput" placeholder="Search electronics..." oninput="renderListings()">
+   <button onclick="renderListings()">Search</button>
+  </div>
+ </div>
+</section>
 
-<div class="container">
+<main class="container">
 
-<div id="message"></div>
+ <div class="section-head">
+  <h2>Explore Marketplace</h2>
+  <button class="primary" onclick="openSell()">＋ Sell an Item</button>
+ </div>
 
-<div class="panel">
-<input id="search" placeholder="Search electronics..." oninput="renderListings()">
+ <div class="filters">
+  <select id="categoryFilter" onchange="renderListings()">
+   <option value="">All Categories</option>
+   <option value="मोबाइल">Mobile</option>
+   <option value="कंप्यूटर">Computer</option>
+   <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
+   <option value="टूल्स व मशीनें">Tools & Machines</option>
+   <option value="अन्य">Other</option>
+  </select>
 
-<select id="categoryFilter" onchange="renderListings()">
-<option value="">All Categories</option>
-<option value="मोबाइल">Mobile</option>
-<option value="कंप्यूटर">Computer</option>
-<option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
-<option value="टूल्स व मशीनें">Tools & Machines</option>
-<option value="अन्य">Other</option>
-</select>
+  <select id="sortFilter" onchange="renderListings()">
+   <option value="new">Newest First</option>
+   <option value="low">Price: Low to High</option>
+   <option value="high">Price: High to Low</option>
+  </select>
+ </div>
 
-<select id="sortFilter" onchange="renderListings()">
-<option value="new">Newest first</option>
-<option value="low">Price: Low to High</option>
-<option value="high">Price: High to Low</option>
-</select>
-</div>
+ <div id="message" class="notice hidden"></div>
+ <div id="listingGrid" class="grid"></div>
 
-<h2 id="pageTitle">Available Listings</h2>
-<div id="listings" class="grid"></div>
+ <section id="sellPanel" class="panel hidden">
+  <div class="section-head">
+   <h2>List Your Product</h2>
+   <button class="close" onclick="hideSell()">Close</button>
+  </div>
 
-</div>
+  <div class="form-grid">
+   <label class="field">Product Title
+    <input id="title" placeholder="Product name">
+   </label>
 
-<!-- AUTH MODAL -->
+   <label class="field">Price (₹)
+    <input id="price" type="number" min="0" placeholder="Price">
+   </label>
+
+   <label class="field">Category
+    <select id="category">
+     <option value="मोबाइल">Mobile</option>
+     <option value="कंप्यूटर">Computer</option>
+     <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
+     <option value="टूल्स व मशीनें">Tools & Machines</option>
+     <option value="अन्य">Other</option>
+    </select>
+   </label>
+
+   <label class="field">Condition
+    <select id="condition">
+     <option value="Used">Used</option>
+     <option value="Like New">Like New</option>
+     <option value="New">New</option>
+     <option value="For Parts">For Parts</option>
+    </select>
+   </label>
+
+   <label class="field">Phone Number
+    <input id="phone" type="tel" placeholder="Contact number">
+   </label>
+
+   <label class="field">Location
+    <input id="location" placeholder="City / Area">
+   </label>
+
+   <label class="field full">Description
+    <textarea id="description" placeholder="Product details, specifications and condition"></textarea>
+   </label>
+
+   <label class="field full">Product Photos (up to 5)
+    <input id="images" type="file" accept="image/*" multiple>
+   </label>
+
+   <label class="field full">Product Video
+    <input id="video" type="file" accept="video/*">
+   </label>
+
+   <label class="field full">PDF Documents
+    <input id="documents" type="file" accept="application/pdf" multiple>
+   </label>
+  </div>
+
+  <p class="muted">Photos: max 5 files, 5 MB each. Video: max 25 MB. PDF: max 10 MB each. Storage limits may also apply.</p>
+  <button class="primary" id="publishBtn" onclick="publishListing()">Publish Listing</button>
+ </section>
+
+ <section id="myPanel" class="panel hidden">
+  <h2>My Listings</h2>
+  <div id="myGrid" class="grid"></div>
+ </section>
+
+ <section id="cartPanel" class="panel hidden">
+  <h2>My Cart</h2>
+  <div id="cartContent"></div>
+ </section>
+
+ <section id="wishlistPanel" class="panel hidden">
+  <h2>My Wishlist</h2>
+  <div id="wishlistContent"></div>
+ </section>
+
+</main>
+
 <div id="authModal" class="modal hidden">
-<div class="modalbox">
-<button class="close" onclick="closeModal('authModal')">Close</button>
-<h2>Login / Signup</h2>
-
-<label>Email</label>
-<input id="authEmail" type="email" placeholder="Your email">
-
-<label>Password</label>
-<div style="display:flex;gap:6px">
-<input id="authPassword" type="password" placeholder="Password">
-<button class="secondary" onclick="togglePassword()">Show</button>
+ <div class="modal-box">
+  <button class="close" onclick="closeAuth()">Close</button>
+  <h2>Account</h2>
+  <input id="email" type="email" placeholder="Email address">
+  <input id="password" type="password" placeholder="Password">
+  <button class="primary" style="width:100%;margin-top:8px" onclick="login()">Login</button>
+  <button style="width:100%;margin-top:8px;background:#eaf2f5" onclick="signup()">Create Account</button>
+  <button style="width:100%;margin-top:8px;background:#eee" onclick="logout()">Logout</button>
+  <p id="authMessage" class="muted"></p>
+ </div>
 </div>
 
-<button onclick="login()">Login</button>
-<button class="green" onclick="signup()">Create Account</button>
-</div>
-</div>
-
-<!-- ADD LISTING MODAL -->
-<div id="addModal" class="modal hidden">
-<div class="modalbox">
-<button class="close" onclick="closeModal('addModal')">Close</button>
-<h2>Add Listing</h2>
-
-<label>Product title</label>
-<input id="title" placeholder="Example: Used laptop">
-
-<label>Description</label>
-<textarea id="description" rows="3" placeholder="Describe the product"></textarea>
-
-<label>Price (₹)</label>
-<input id="price" type="number" min="0" placeholder="Price">
-
-<label>Category</label>
-<select id="category">
-<option value="मोबाइल">Mobile</option>
-<option value="कंप्यूटर">Computer</option>
-<option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
-<option value="टूल्स व मशीनें">Tools & Machines</option>
-<option value="अन्य">Other</option>
-</select>
-
-<label>Condition</label>
-<select id="condition">
-<option value="Used">Used</option>
-<option value="Like New">Like New</option>
-<option value="New">New</option>
-<option value="For Parts">For Parts</option>
-</select>
-
-<label>Phone number</label>
-<input id="phone" type="tel" placeholder="Contact number">
-
-<label>Location</label>
-<input id="location" placeholder="City / Area">
-
-<label>Product photos (maximum 5, each under 5 MB)</label>
-
-<input id="images" type="file" accept="image/*" multiple>
-<label>Product video (MP4, WebM or MOV, maximum 25 MB)</label>
-<input id="video" type="file" accept="video/*">
-
-<p class="small">Video upload is optional. Upload time depends on your internet connection.</p>
-
-<button id="submitButton" onclick="addListing()">Publish Listing</button>
-</div>
-</div>
-
-<!-- DETAILS MODAL -->
-<div id="detailsModal" class="modal hidden">
-<div class="modalbox">
-<button class="close" onclick="closeModal('detailsModal')">Close</button>
-<div id="detailsContent"></div>
-</div>
-</div>
+<footer>
+ <div class="logo">OLD <span>ELECTRONIC</span></div>
+ <p>Buy • Sell • Repair • Reuse</p>
+ <p class="muted">A marketplace for electronic products and equipment.</p>
+</footer>
 
 <script>
-let allListings=[];
-let myMode=false;
-let currentUser=null;
+let listings = [];
+let myListings = [];
+let cartItems = [];
+let wishlistItems = [];
+let accessToken = localStorage.getItem("oe_token") || "";
 
-function msg(text,type="ok"){
- const box=document.getElementById("message");
- box.textContent=text;
- box.className=type;
- box.style.display="block";
- window.scrollTo({top:0,behavior:"smooth"});
+const $ = id => document.getElementById(id);
+
+function message(text){
+ $("message").textContent=text;
+ $("message").classList.remove("hidden");
 }
-
-function clearMsg(){
- const box=document.getElementById("message");
- box.style.display="none";
- box.className="";
+function clearMessage(){
+ $("message").classList.add("hidden");
 }
-
-function closeModal(id){
- document.getElementById(id).classList.add("hidden");
+function headers(){
+ const h={"Content-Type":"application/json"};
+ if(accessToken) h.Authorization="Bearer "+accessToken;
+ return h;
 }
-
-function openAuth(){
- document.getElementById("authModal").classList.remove("hidden");
-}
-
-function openAdd(){
- if(!currentUser){openAuth();msg("Please login first","error");return;}
- document.getElementById("addModal").classList.remove("hidden");
-}
-
-function togglePassword(){
- const p=document.getElementById("authPassword");
- p.type=p.type==="password"?"text":"password";
-}
-
 async function api(url,options={}){
  const response=await fetch(url,{
   ...options,
-  headers:{
-   ...(options.headers||{})
-  }
+  headers:{...headers(),...(options.headers||{})}
  });
- let data;
- try{data=await response.json();}catch(e){data={};}
- if(!response.ok){
-  throw new Error(data.msg||data.error||data.message||JSON.stringify(data));
- }
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok) throw new Error(data.error||data.message||"Request failed");
  return data;
 }
-
-async function checkSession(){
- try{
-  const data=await api("/api/session");
-  currentUser=data.user||null;
-  updateNav();
- }catch(e){
-  currentUser=null;
-  updateNav();
- }
+function getArray(data){
+ if(Array.isArray(data)) return data;
+ return data.listings||data.data||data.items||[];
 }
-
-function updateNav(){
- document.getElementById("loginButton").classList.toggle("hidden",!!currentUser);
- document.getElementById("logoutButton").classList.toggle("hidden",!currentUser);
+function showHome(){
+ ["myPanel","cartPanel","wishlistPanel","sellPanel"].forEach(id=>$(id).classList.add("hidden"));
+ $("listingGrid").parentElement.classList.remove("hidden");
+ loadListings();
 }
+function hideSections(){
+ ["sellPanel","myPanel","cartPanel","wishlistPanel"].forEach(id=>$(id).classList.add("hidden"));
+}
+function openSell(){
+ if(!accessToken){openAuth();return}
+ hideSections();
+ $("sellPanel").classList.remove("hidden");
+ window.scrollTo({top:$("sellPanel").offsetTop-20,behavior:"smooth"});
+}
+function hideSell(){$("sellPanel").classList.add("hidden")}
+function openAuth(){$("authModal").classList.remove("hidden")}
+function closeAuth(){$("authModal").classList.add("hidden")}
 
 async function signup(){
- clearMsg();
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
-
- if(!email||!password){msg("Enter email and password","error");return;}
-
  try{
-  const result=await api("/api/signup",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({email,password})
-  });
-  msg("Account created. If email confirmation is enabled, confirm your email before login.");
- }catch(e){msg(e.message,"error");}
+  const data=await api("/api/signup",{method:"POST",body:JSON.stringify({
+   email:$("email").value,password:$("password").value
+  })});
+  $("authMessage").textContent=data.message||"Account created. You can now log in.";
+ }catch(e){$("authMessage").textContent=e.message}
 }
-
 async function login(){
- clearMsg();
- const email=document.getElementById("authEmail").value.trim();
- const password=document.getElementById("authPassword").value;
-
- if(!email||!password){msg("Enter email and password","error");return;}
-
  try{
-  await api("/api/login",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({email,password})
-  });
-  closeModal("authModal");
-  await checkSession();
-  msg("Login successful");
-  showHome();
- }catch(e){msg(e.message,"error");}
+  const data=await api("/api/login",{method:"POST",body:JSON.stringify({
+   email:$("email").value,password:$("password").value
+  })});
+  accessToken=data.access_token||data.session?.access_token||data.token||"";
+  if(!accessToken) throw new Error("Login response did not contain an access token.");
+  localStorage.setItem("oe_token",accessToken);
+  $("authMessage").textContent="Login successful.";
+  closeAuth();
+  loadListings();
+ }catch(e){$("authMessage").textContent=e.message}
 }
-
 async function logout(){
- try{
-  await api("/api/logout",{method:"POST"});
-  currentUser=null;
-  updateNav();
-  showHome();
-  msg("Logged out");
- }catch(e){msg(e.message,"error");}
-}
-
-async function showHome(){
- myMode=false;
- document.getElementById("pageTitle").textContent="Available Listings";
- await loadListings();
-}
-
-async function showMine(){
- if(!currentUser){openAuth();msg("Please login first","error");return;}
- myMode=true;
- document.getElementById("pageTitle").textContent="My Listings";
- try{
-  allListings=await api("/api/my-listings");
-  renderListings();
- }catch(e){msg(e.message,"error");}
+ try{await api("/api/logout",{method:"POST"})}catch(e){}
+ accessToken="";
+ localStorage.removeItem("oe_token");
+ closeAuth();
+ message("You have logged out.");
 }
 
 async function loadListings(){
+ clearMessage();
  try{
-  allListings=await api("/api/listings");
+  const data=await api("/api/listings");
+  listings=getArray(data);
   renderListings();
- }catch(e){msg("Could not load listings: "+e.message,"error");}
+ }catch(e){
+  $("listingGrid").innerHTML="";
+  message("Could not load products: "+e.message);
+ }
 }
-
-function parseImages(value){
- if(Array.isArray(value))return value;
- if(!value)return [];
- try{
-  const parsed=JSON.parse(value);
-  return Array.isArray(parsed)?parsed:[];
- }catch(e){return value.startsWith("http")?[value]:[];}
+function renderListings(){
+ const q=$("searchInput").value.toLowerCase();
+ const cat=$("categoryFilter").value;
+ let items=listings.filter(x=>
+  (!cat||x.category===cat)&&
+  ((x.title||"").toLowerCase().includes(q)||
+   (x.description||"").toLowerCase().includes(q))
+ );
+ const sort=$("sortFilter").value;
+ if(sort==="low")items.sort((a,b)=>Number(a.price)-Number(b.price));
+ if(sort==="high")items.sort((a,b)=>Number(b.price)-Number(a.price));
+ if(sort==="new")items.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
+ $("listingGrid").innerHTML=items.length?items.map(cardHTML).join(""):"<p>No products found.</p>";
 }
-
+function imageFor(item){
+ let images=[];
+ try{images=Array.isArray(item.image_url)?item.image_url:JSON.parse(item.image_url||"[]")}catch(e){}
+ return images[0]||"";
+}
+function cardHTML(item){
+ const img=imageFor(item);
+ return `<article class="card">
+  <img src="${escapeHTML(img||"https://placehold.co/500x350?text=OLD+ELECTRONIC")}" alt="Product" loading="lazy">
+  <div class="card-body">
+   <div class="muted">${escapeHTML(item.category||"Electronics")}</div>
+   <h3>${escapeHTML(item.title||"Product")}</h3>
+   <div class="price">₹${Number(item.price||0).toLocaleString("en-IN")}</div>
+   <p class="muted">${escapeHTML(item.location||"")}</p>
+   <p>${escapeHTML((item.description||"").slice(0,90))}</p>
+   <div class="card-actions">
+    <button class="primary" onclick="addToCart('${escapeHTML(item.id)}')">Add to Cart</button>
+    <button onclick="addWishlist('${escapeHTML(item.id)}')">♡</button>
+   </div>
+  </div>
+ </article>`;
+}
 function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
+ return String(value).replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
 
-function renderListings(){
- const search=document.getElementById("search").value.toLowerCase();
- const category=document.getElementById("categoryFilter").value;
- const sort=document.getElementById("sortFilter").value;
-
- let list=allListings.filter(item=>{
-  const text=(item.title+" "+item.description+" "+item.location).toLowerCase();
-  return text.includes(search)&&(!category||item.category===category);
+async function uploadFile(file,endpoint){
+ const form=new FormData();
+ if(endpoint==="/api/upload-images")form.append("images",file);
+ else if(endpoint==="/api/upload-video")form.append("video",file);
+ else form.append("documents",file);
+ const response=await fetch(endpoint,{
+  method:"POST",
+  headers:accessToken?{Authorization:"Bearer "+accessToken}:{},
+  body:form
  });
-
- if(sort==="low")list.sort((a,b)=>Number(a.price)-Number(b.price));
- if(sort==="high")list.sort((a,b)=>Number(b.price)-Number(a.price));
-
- const area=document.getElementById("listings");
- area.innerHTML="";
-
- if(!list.length){
-  area.innerHTML="<p>No listings found.</p>";
-  return;
- }
-
- list.forEach(item=>{
-  const images=parseImages(item.image_url);
-  const photo=images.length?images[0]:"";
-  const card=document.createElement("div");
-  card.className="card";
-
-  card.innerHTML=`
-   ${photo?`<img src="${escapeHTML(photo)}" alt="Product photo">`:
-   `<div style="height:170px;display:grid;place-items:center;background:#e2e8f0">No Photo</div>`}
-   <div class="cardbody">
-    <h3>${escapeHTML(item.title)}</h3>
-    <div class="price">₹${escapeHTML(item.price)}</div>
-    <p class="small">${escapeHTML(item.category)} · ${escapeHTML(item.condition||"")}</p>
-    <p class="small">${escapeHTML(item.location||"")}</p>
-    ${item.video_url?'<p class="small">Video available</p>':''}
-    ${myMode?`<p><b>Status:</b> ${escapeHTML(item.status)}</p>
-     <button class="green" onclick="changeStatus('${item.id}','${item.status==="sold"?"active":"sold"}')">${item.status==="sold"?"Mark Available":"Mark Sold"}</button>
-     <button class="danger" onclick="deleteListing('${item.id}')">Delete</button>`:""}
-    <button onclick="showDetails('${item.id}')">View Details</button>
-   </div>`;
-
-  area.appendChild(card);
- });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"Upload failed");
+ return data;
 }
-
-function showDetails(id){
- const item=allListings.find(x=>String(x.id)===String(id));
- if(!item)return;
-
- const images=parseImages(item.image_url);
-
- let media=images.map(url=>
-  `<img src="${escapeHTML(url)}" alt="Product photo">`
- ).join("");
-
- if(item.video_url){
-  media+=`<video controls playsinline preload="metadata">
-   <source src="${escapeHTML(item.video_url)}">
-   Your browser does not support video.
-  </video>`;
- }
-
- document.getElementById("detailsContent").innerHTML=`
-  <h2>${escapeHTML(item.title)}</h2>
-  <div class="detailsmedia">${media||"No media available"}</div>
-  <h2 class="price">₹${escapeHTML(item.price)}</h2>
-  <p>${escapeHTML(item.description)}</p>
-  <p><b>Category:</b> ${escapeHTML(item.category)}</p>
-  <p><b>Condition:</b> ${escapeHTML(item.condition||"")}</p>
-  <p><b>Location:</b> ${escapeHTML(item.location||"")}</p>
-  <p><b>Phone:</b> ${escapeHTML(item.phone||"Not provided")}</p>
-  <p><b>Status:</b> ${escapeHTML(item.status)}</p>
- `;
- document.getElementById("detailsModal").classList.remove("hidden");
+function uploadedUrl(data){
+ return data.url||data.video_url||data.image_url||data.document_url||"";
 }
-
-async function addListing(){
- clearMsg();
-
- if(!currentUser){msg("Please login first","error");return;}
-
- const title=document.getElementById("title").value.trim();
- const description=document.getElementById("description").value.trim();
- const price=document.getElementById("price").value;
- const imageFiles=document.getElementById("images").files;
- const videoFile=document.getElementById("video").files[0];
-
- if(!title||!price){msg("Enter product title and price","error");return;}
- if(Number(price)<0){msg("Price cannot be negative","error");return;}
- if(imageFiles.length>5){msg("Maximum 5 photos allowed","error");return;}
-
- const button=document.getElementById("submitButton");
- button.disabled=true;
- button.textContent="Uploading...";
-
+async function publishListing(){
+ if(!accessToken){openAuth();return}
+ const btn=$("publishBtn");
+ btn.disabled=true;btn.textContent="Publishing...";
  try{
-  let imageUrls=[];
+  const title=$("title").value.trim();
+  const price=Number($("price").value);
+  if(!title||!Number.isFinite(price)||price<0)throw new Error("Enter a product title and valid price.");
 
-  if(imageFiles.length){
-   const form=new FormData();
-   for(const file of imageFiles)form.append("images",file);
+  const imageFiles=[...$("images").files];
+  if(imageFiles.length>5)throw new Error("You can upload up to 5 photos.");
+  for(const f of imageFiles)if(f.size>5*1024*1024)throw new Error("Each photo must be 5 MB or smaller.");
 
-   const result=await api("/api/upload-images",{
-    method:"POST",
-    body:form
-   });
-   imageUrls=result.images||[];
+  const imageUrls=[];
+  for(const f of imageFiles){
+   const d=await uploadFile(f,"/api/upload-images");
+   const u=uploadedUrl(d);
+   if(u)imageUrls.push(u);
   }
 
-  let videoUrl=null;
-
-  if(videoFile){
-   if(videoFile.size>25*1024*1024){
-    throw new Error("Video must be under 25 MB");
-   }
-
-   const form=new FormData();
-   form.append("video",videoFile);
-
-   const result=await api("/api/upload-video",{
-    method:"POST",
-    body:form
-   });
-   videoUrl=result.video_url;
+  let videoUrl="";
+  const video=$("video").files[0];
+  if(video){
+   if(video.size>25*1024*1024)throw new Error("Video must be 25 MB or smaller.");
+   const d=await uploadFile(video,"/api/upload-video");
+   videoUrl=uploadedUrl(d);
   }
 
-  await api("/api/add-listing",{
-   method:"POST",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({
-    title,
-    description,
-    price:Number(price),
-    category:document.getElementById("category").value,
-    condition:document.getElementById("condition").value,
-    phone:document.getElementById("phone").value,
-    location:document.getElementById("location").value,
-    images:imageUrls,
-    video_url:videoUrl
-   })
-  });
+  const documentUrls=[];
+  for(const f of $("documents").files){
+   if(f.size>10*1024*1024)throw new Error("Each PDF must be 10 MB or smaller.");
+   const d=await uploadFile(f,"/api/upload-pdf");
+   const u=uploadedUrl(d);
+   if(u)documentUrls.push(u);
+  }
 
-  closeModal("addModal");
-  document.getElementById("title").value="";
-  document.getElementById("description").value="";
-  document.getElementById("price").value="";
-  document.getElementById("phone").value="";
-  document.getElementById("location").value="";
-  document.getElementById("images").value="";
-  document.getElementById("video").value="";
+  await api("/api/add-listing",{method:"POST",body:JSON.stringify({
+   title,price,category:$("category").value,
+   condition:$("condition").value,
+   description:$("description").value,
+   phone:$("phone").value,
+   location:$("location").value,
+   image_url:imageUrls,
+   video_url:videoUrl,
+   document_urls:documentUrls
+  })});
 
-  msg("Listing published successfully");
-  showHome();
-
- }catch(e){
-  msg("Upload failed: "+e.message,"error");
- }finally{
-  button.disabled=false;
-  button.textContent="Publish Listing";
- }
+  alert("Your listing has been submitted.");
+  $("sellPanel").classList.add("hidden");
+  ["title","price","description","phone","location","images","video","documents"].forEach(id=>$(id).value="");
+  await loadListings();
+ }catch(e){alert(e.message)}
+ finally{btn.disabled=false;btn.textContent="Publish Listing"}
 }
 
+async function showMyListings(){
+ if(!accessToken){openAuth();return}
+ hideSections();$("myPanel").classList.remove("hidden");
+ try{
+  const data=await api("/api/my-listings");
+  myListings=getArray(data);
+  $("myGrid").innerHTML=myListings.length?myListings.map(x=>
+   `<div class="card"><div class="card-body">
+    <h3>${escapeHTML(x.title)}</h3>
+    <p class="price">₹${Number(x.price||0).toLocaleString("en-IN")}</p>
+    <p class="muted">Status: ${escapeHTML(x.status||"active")}</p>
+    <button onclick="changeStatus('${escapeHTML(x.id)}','${x.status==="sold"?"active":"sold"}')">${x.status==="sold"?"Mark Available":"Mark Sold"}</button>
+    <button onclick="deleteListing('${escapeHTML(x.id)}')">Delete</button>
+   </div></div>`).join(""):"<p>You have no listings yet.</p>";
+ }catch(e){message(e.message)}
+}
 async function changeStatus(id,status){
- try{
-  await api("/api/update-status/"+id,{
-   method:"PATCH",
-   headers:{"Content-Type":"application/json"},
-   body:JSON.stringify({status})
-  });
-  msg("Listing status updated");
-  showMine();
- }catch(e){msg(e.message,"error");}
+ try{await api("/api/update-status/"+encodeURIComponent(id),{method:"POST",body:JSON.stringify({status})});showMyListings()}
+ catch(e){alert(e.message)}
 }
-
 async function deleteListing(id){
- if(!confirm("Are you sure you want to delete this listing?"))return;
+ if(!confirm("Delete this listing?"))return;
+ try{await api("/api/delete-listing/"+encodeURIComponent(id),{method:"DELETE"});showMyListings();loadListings()}
+ catch(e){alert(e.message)}
+}
 
+async function addToCart(id){
+ if(!accessToken){openAuth();return}
  try{
-  await api("/api/delete-listing/"+id,{method:"DELETE"});
-  msg("Listing deleted");
-  showMine();
- }catch(e){msg(e.message,"error");}
+  await api("/api/cart",{method:"POST",body:JSON.stringify({listing_id:id,quantity:1})});
+  alert("Added to cart.");
+ }catch(e){alert("Cart: "+e.message)}
+}
+async function showCart(){
+ if(!accessToken){openAuth();return}
+ hideSections();$("cartPanel").classList.remove("hidden");
+ try{
+  const data=await api("/api/cart");
+  cartItems=getArray(data);
+  $("cartContent").innerHTML=cartItems.length?
+   cartItems.map(x=>`<p>Product ID: ${escapeHTML(x.listing_id)} | Quantity: ${x.quantity}</p>`).join(""):
+   "<p>Your cart is empty.</p>";
+ }catch(e){$("cartContent").textContent=e.message}
+}
+async function addWishlist(id){
+ if(!accessToken){openAuth();return}
+ try{
+  await api("/api/wishlist",{method:"POST",body:JSON.stringify({listing_id:id})});
+  alert("Added to wishlist.");
+ }catch(e){alert(e.message)}
+}
+async function showWishlist(){
+ if(!accessToken){openAuth();return}
+ hideSections();$("wishlistPanel").classList.remove("hidden");
+ try{
+  const data=await api("/api/wishlist");
+  wishlistItems=getArray(data);
+  $("wishlistContent").innerHTML=wishlistItems.length?
+   wishlistItems.map(x=>`<p>Product ID: ${escapeHTML(x.listing_id)}</p>`).join(""):
+   "<p>Your wishlist is empty.</p>";
+ }catch(e){$("wishlistContent").textContent=e.message}
 }
 
-async function start(){
- await checkSession();
- await showHome();
-}
-
-start();
+loadListings();
 </script>
-
 </body>
 </html>
