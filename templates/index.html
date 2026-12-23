@@ -154,7 +154,6 @@ button{cursor:pointer}
 
 <body>
 
-<!-- LOGIN AND SIGNUP -->
 <section id="authScreen" class="auth-screen">
  <div class="auth-box">
   <div class="logo">OLD <span>ELECTRONIC</span></div>
@@ -200,7 +199,6 @@ button{cursor:pointer}
  </div>
 </section>
 
-<!-- MAIN WEBSITE -->
 <div id="appScreen" class="hidden">
 
  <header class="header">
@@ -376,10 +374,8 @@ button{cursor:pointer}
     <div id="reviewsContent" class="empty">Your reviews will appear here.</div>
    </section>
 
-   <!-- SETTINGS -->
    <section class="page hidden" id="page-settings">
     <h1 class="page-title">Settings</h1>
-
     <div class="panel">
      <h2>Language Settings</h2>
      <label class="setting-label" for="languageSelect">Choose Your Preferred Language</label>
@@ -481,97 +477,8 @@ button{cursor:pointer}
 
 </div>
 
-<script>
-const authScreen=document.getElementById("authScreen");
-const appScreen=document.getElementById("appScreen");
-const loginForm=document.getElementById("loginForm");
-const signupForm=document.getElementById("signupForm");
-const authMessage=document.getElementById("authMessage");
-
-document.getElementById("showSignup").onclick=()=>{
- loginForm.classList.add("hidden");
- signupForm.classList.remove("hidden");
- authMessage.textContent="";
-};
-
-document.getElementById("showLogin").onclick=()=>{
- signupForm.classList.add("hidden");
- loginForm.classList.remove("hidden");
- authMessage.textContent="";
-};
-
-function showApp(){
- authScreen.classList.add("hidden");
- appScreen.classList.remove("hidden");
- showPage("home");
-}
-
-function showLogin(){
- appScreen.classList.add("hidden");
- authScreen.classList.remove("hidden");
-}
-
-function showPage(name){
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- const page=document.getElementById("page-"+name);
- if(page)page.classList.remove("hidden");
-
- document.querySelectorAll(".nav-btn").forEach(b=>{
-  b.classList.toggle("active",b.dataset.page===name);
- });
-
- document.getElementById("sidebar").classList.remove("open");
-}
-
-document.querySelectorAll("[data-page]").forEach(button=>{
- button.addEventListener("click",()=>{
-  showPage(button.dataset.page);
- });
-});
-
-document.getElementById("menuButton").onclick=()=>{
- document.getElementById("sidebar").classList.toggle("open");
-};
-
-document.querySelectorAll("[data-category]").forEach(button=>{
- button.addEventListener("click",()=>{
-  showPage("home");
-  document.getElementById("searchInput").value=button.dataset.category;
- });
-});
-
-// Save language preference for the next development step.
-const languageSelect=document.getElementById("languageSelect");
-languageSelect.value=localStorage.getItem("oldElectronicLanguage")||"en";
-languageSelect.addEventListener("change",()=>{
- localStorage.setItem("oldElectronicLanguage",languageSelect.value);
- alert("Language preference saved. Translation support will be connected in the next development step.");
-});
-
-document.getElementById("logoutButton").onclick=()=>{
- showLogin();
-};
-
-// Backend integration will be added in the next development files.
-document.getElementById("loginButton").onclick=()=>{
- authMessage.textContent="Login connection will be added in the backend integration step.";
-};
-
-document.getElementById("signupButton").onclick=()=>{
- authMessage.textContent="Signup connection will be added in the backend integration step.";
-};
-
-document.getElementById("publishButton").onclick=()=>{
- document.getElementById("sellMessage").textContent=
- "Product publishing connection will be added in the next step.";
-};
-
-document.getElementById("saveProfileButton").onclick=()=>{
- alert("Profile saving will be connected in the next step.");
-};
-
-showLogin();
-</script>
+<!-- External JavaScript -->
+<script src="/static/script.js"></script>
 
 </body>
 </html>
