@@ -1,19 +1,18 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OLD ELECTRONIC | Marketplace</title>
 <meta name="theme-color" content="#101827">
+<title>OLD ELECTRONIC | Marketplace</title>
 
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#f3f5f9;color:#182235}
 button,input,select,textarea{font:inherit}
-button{cursor:pointer;border:0}
+button{cursor:pointer}
 .hidden{display:none!important}
 
-/* LOGIN */
 .auth-screen{
  min-height:100vh;display:flex;align-items:center;
  justify-content:center;padding:20px;
@@ -21,7 +20,8 @@ button{cursor:pointer;border:0}
 }
 .auth-box{
  background:white;width:100%;max-width:420px;
- padding:30px;border-radius:18px;box-shadow:0 15px 45px #0004
+ padding:30px;border-radius:18px;
+ box-shadow:0 15px 45px #0004
 }
 .logo{text-align:center;font-size:28px;font-weight:900;color:#1475d4}
 .logo span{color:#f39c12}
@@ -31,18 +31,16 @@ button{cursor:pointer;border:0}
 .field label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
 .field input{
  width:100%;padding:13px;border:1px solid #d8deea;
- border-radius:9px;outline:none
+ border-radius:9px
 }
-.field input:focus{border-color:#1475d4}
 .primary{
  background:#1475d4;color:white;padding:13px;
- border-radius:9px;width:100%;font-weight:bold
+ border-radius:9px;width:100%;font-weight:bold;border:0
 }
 .auth-switch{text-align:center;margin-top:18px;font-size:14px}
-.auth-switch button{background:none;color:#1475d4;font-weight:bold}
+.auth-switch button{background:none;color:#1475d4;font-weight:bold;border:0}
 .auth-message{text-align:center;margin-top:12px;color:#d33;font-size:14px}
 
-/* APP HEADER */
 .header{
  height:68px;background:#101827;color:white;
  display:flex;align-items:center;justify-content:space-between;
@@ -51,10 +49,9 @@ button{cursor:pointer;border:0}
 .header-logo{font-size:23px;font-weight:900}
 .header-logo span{color:#f39c12}
 .header-right{display:flex;align-items:center;gap:12px}
-.header button{background:#26364e;color:white;padding:10px 13px;border-radius:8px}
+.header button{background:#26364e;color:white;padding:10px 13px;border-radius:8px;border:0}
 .menu-btn{display:none}
 
-/* LAYOUT */
 .layout{display:flex;min-height:calc(100vh - 68px)}
 .sidebar{
  width:245px;background:white;padding:20px 13px;
@@ -64,7 +61,7 @@ button{cursor:pointer;border:0}
 .nav-btn{
  width:100%;text-align:left;padding:13px 14px;
  margin:3px 0;background:white;color:#344054;
- border-radius:9px;font-weight:600
+ border-radius:9px;font-weight:600;border:0
 }
 .nav-btn:hover,.nav-btn.active{background:#eaf3ff;color:#1475d4}
 .main{padding:25px;width:100%;min-width:0}
@@ -74,7 +71,7 @@ button{cursor:pointer;border:0}
  flex:1;min-width:0;padding:13px;border:1px solid #dce2eb;
  border-radius:9px
 }
-.blue-btn{background:#1475d4;color:white;padding:12px 18px;border-radius:9px}
+.blue-btn{background:#1475d4;color:white;padding:12px 18px;border-radius:9px;border:0}
 .hero{
  background:linear-gradient(110deg,#163b68,#1475d4);
  color:white;padding:28px;border-radius:15px;margin-bottom:25px
@@ -99,9 +96,8 @@ button{cursor:pointer;border:0}
 .price{font-size:19px;color:#1475d4;font-weight:bold;margin:8px 0}
 .muted{color:#778196;font-size:13px}
 .card-actions{display:flex;gap:8px;margin-top:12px}
-.card-actions button{flex:1;padding:9px;border-radius:7px;background:#eaf3ff;color:#1475d4}
+.card-actions button{flex:1;padding:9px;border-radius:7px;background:#eaf3ff;color:#1475d4;border:0}
 
-/* PAGE PANELS */
 .panel{
  background:white;padding:22px;border-radius:13px;
  border:1px solid #e8ebf1;max-width:900px
@@ -117,9 +113,14 @@ button{cursor:pointer;border:0}
  background:white;padding:35px;text-align:center;
  border-radius:12px;color:#778196
 }
+.setting-label{display:block;font-weight:bold;margin-bottom:10px}
+.language-select{
+ width:100%;padding:13px;border:1px solid #dce2eb;
+ border-radius:9px;background:white
+}
+.setting-note{font-size:13px;color:#778196;margin-top:12px;line-height:1.5}
 .mobile-bottom{display:none}
 
-/* RESPONSIVE */
 @media(max-width:760px){
  .header{padding:0 13px}
  .header-logo{font-size:19px}
@@ -145,7 +146,7 @@ button{cursor:pointer;border:0}
   background:white;border-top:1px solid #e5e9f0;
   justify-content:space-around;padding:9px 2px;z-index:15
  }
- .mobile-bottom button{background:white;color:#526078;font-size:11px}
+ .mobile-bottom button{background:white;color:#526078;font-size:11px;border:0}
  .mobile-bottom span{display:block;font-size:19px;margin-bottom:3px}
 }
 </style>
@@ -153,7 +154,7 @@ button{cursor:pointer;border:0}
 
 <body>
 
-<!-- LOGIN SCREEN -->
+<!-- LOGIN AND SIGNUP -->
 <section id="authScreen" class="auth-screen">
  <div class="auth-box">
   <div class="logo">OLD <span>ELECTRONIC</span></div>
@@ -163,14 +164,14 @@ button{cursor:pointer;border:0}
    <h2>Welcome Back</h2>
    <div class="field">
     <label>Email Address</label>
-    <input id="loginEmail" type="email" placeholder="अपना ईमेल लिखें">
+    <input id="loginEmail" type="email" placeholder="Enter your email">
    </div>
    <div class="field">
     <label>Password</label>
-    <input id="loginPassword" type="password" placeholder="पासवर्ड लिखें">
+    <input id="loginPassword" type="password" placeholder="Enter your password">
    </div>
    <button class="primary" id="loginButton">LOGIN</button>
-   <p class="auth-switch">नया अकाउंट है?
+   <p class="auth-switch">Don't have an account?
     <button id="showSignup">Sign Up</button>
    </p>
   </div>
@@ -178,22 +179,23 @@ button{cursor:pointer;border:0}
   <div id="signupForm" class="hidden">
    <h2>Create Account</h2>
    <div class="field">
-    <label>पूरा नाम</label>
-    <input id="signupName" type="text" placeholder="अपना नाम">
+    <label>Full Name</label>
+    <input id="signupName" type="text" placeholder="Enter your full name">
    </div>
    <div class="field">
     <label>Email Address</label>
-    <input id="signupEmail" type="email" placeholder="अपना ईमेल">
+    <input id="signupEmail" type="email" placeholder="Enter your email">
    </div>
    <div class="field">
     <label>Password</label>
-    <input id="signupPassword" type="password" placeholder="नया पासवर्ड">
+    <input id="signupPassword" type="password" placeholder="Create a password">
    </div>
    <button class="primary" id="signupButton">CREATE ACCOUNT</button>
-   <p class="auth-switch">पहले से अकाउंट है?
+   <p class="auth-switch">Already have an account?
     <button id="showLogin">Login</button>
    </p>
   </div>
+
   <p id="authMessage" class="auth-message"></p>
  </div>
 </section>
@@ -205,14 +207,13 @@ button{cursor:pointer;border:0}
   <button class="menu-btn" id="menuButton">☰</button>
   <div class="header-logo">OLD <span>ELECTRONIC</span></div>
   <div class="header-right">
-   <button data-page="sell">＋ Sell Product</button>
+   <button data-page="sell">+ Sell Product</button>
    <button id="logoutButton">Logout</button>
   </div>
  </header>
 
  <div class="layout">
 
-  <!-- SIDEBAR -->
   <aside class="sidebar" id="sidebar">
    <p class="side-title">MAIN MENU</p>
    <button class="nav-btn active" data-page="home">🏠 Home</button>
@@ -236,83 +237,75 @@ button{cursor:pointer;border:0}
    <button class="nav-btn" data-page="settings">⚙️ Settings</button>
   </aside>
 
-  <!-- CONTENT -->
   <main class="main">
 
-   <!-- HOME -->
    <section class="page" id="page-home">
     <h1 class="page-title">Explore Electronics</h1>
     <div class="search-row">
-     <input id="searchInput" type="search" placeholder="मोबाइल, कंप्यूटर या कोई सामान खोजें...">
+     <input id="searchInput" type="search" placeholder="Search products...">
      <button class="blue-btn" id="searchButton">Search</button>
     </div>
 
     <div class="hero">
-     <h2>Buy & Sell Old Electronics</h2>
-     <p>पुराने और नए इलेक्ट्रॉनिक सामान खरीदें और बेचें।</p>
+     <h2>Buy & Sell Electronics</h2>
+     <p>Discover electronics, find great deals and sell your products.</p>
      <button class="blue-btn" data-page="sell">Sell Your Product</button>
     </div>
 
-    <div class="section-head">
-     <h2>Popular Categories</h2>
-    </div>
+    <div class="section-head"><h2>Popular Categories</h2></div>
     <div class="grid">
-     <div class="card card-body"><h3>📱 मोबाइल</h3><button class="blue-btn" data-category="मोबाइल">Explore</button></div>
-     <div class="card card-body"><h3>💻 कंप्यूटर</h3><button class="blue-btn" data-category="कंप्यूटर">Explore</button></div>
-     <div class="card card-body"><h3>🔌 इलेक्ट्रॉनिक पार्ट्स</h3><button class="blue-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">Explore</button></div>
-     <div class="card card-body"><h3>🛠️ टूल्स व मशीनें</h3><button class="blue-btn" data-category="टूल्स व मशीनें">Explore</button></div>
-     <div class="card card-body"><h3>📦 अन्य</h3><button class="blue-btn" data-category="अन्य">Explore</button></div>
+     <div class="card card-body"><h3>📱 Mobile Phones</h3><button class="blue-btn" data-category="मोबाइल">Explore</button></div>
+     <div class="card card-body"><h3>💻 Computers</h3><button class="blue-btn" data-category="कंप्यूटर">Explore</button></div>
+     <div class="card card-body"><h3>🔌 Electronic Parts</h3><button class="blue-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">Explore</button></div>
+     <div class="card card-body"><h3>🛠️ Tools & Machines</h3><button class="blue-btn" data-category="टूल्स व मशीनें">Explore</button></div>
+     <div class="card card-body"><h3>📦 Others</h3><button class="blue-btn" data-category="अन्य">Explore</button></div>
     </div>
 
-    <div class="section-head">
-     <h2>Latest Products</h2>
-    </div>
+    <div class="section-head"><h2>Latest Products</h2></div>
     <div id="productGrid" class="grid">
-     <div class="empty">प्रोडक्ट लिस्टिंग यहाँ दिखाई देंगी।</div>
+     <div class="empty">Products will appear here.</div>
     </div>
    </section>
 
-   <!-- CATEGORIES -->
    <section class="page hidden" id="page-categories">
     <h1 class="page-title">Categories</h1>
     <div class="panel">
-     <h2>सामान की कैटेगरी चुनें</h2>
+     <h2>Browse Categories</h2>
      <div class="grid">
-      <button class="nav-btn" data-category="मोबाइल">📱 मोबाइल</button>
-      <button class="nav-btn" data-category="कंप्यूटर">💻 कंप्यूटर</button>
-      <button class="nav-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">🔌 इलेक्ट्रॉनिक पार्ट्स</button>
-      <button class="nav-btn" data-category="टूल्स व मशीनें">🛠️ टूल्स व मशीनें</button>
-      <button class="nav-btn" data-category="अन्य">📦 अन्य</button>
+      <button class="nav-btn" data-category="मोबाइल">📱 Mobile Phones</button>
+      <button class="nav-btn" data-category="कंप्यूटर">💻 Computers</button>
+      <button class="nav-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">🔌 Electronic Parts</button>
+      <button class="nav-btn" data-category="टूल्स व मशीनें">🛠️ Tools & Machines</button>
+      <button class="nav-btn" data-category="अन्य">📦 Others</button>
      </div>
     </div>
    </section>
 
-   <!-- SELL -->
    <section class="page hidden" id="page-sell">
     <h1 class="page-title">Sell Your Product</h1>
     <div class="panel">
-     <h2>प्रोडक्ट की जानकारी</h2>
+     <h2>Product Information</h2>
      <div class="form-grid">
-      <input id="productTitle" placeholder="प्रोडक्ट का नाम">
-      <input id="productPrice" type="number" placeholder="कीमत ₹">
+      <input id="productTitle" placeholder="Product Name">
+      <input id="productPrice" type="number" placeholder="Price">
       <select id="productCategory">
-       <option value="">कैटेगरी चुनें</option>
-       <option>मोबाइल</option>
-       <option>कंप्यूटर</option>
-       <option>इलेक्ट्रॉनिक पार्ट्स</option>
-       <option>टूल्स व मशीनें</option>
-       <option>अन्य</option>
+       <option value="">Select Category</option>
+       <option value="मोबाइल">Mobile Phones</option>
+       <option value="कंप्यूटर">Computers</option>
+       <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
+       <option value="टूल्स व मशीनें">Tools & Machines</option>
+       <option value="अन्य">Others</option>
       </select>
       <select id="productCondition">
-       <option value="">कंडीशन चुनें</option>
-       <option>नया</option>
-       <option>अच्छी स्थिति</option>
-       <option>पुराना</option>
-       <option>मरम्मत की जरूरत</option>
+       <option value="">Select Condition</option>
+       <option>New</option>
+       <option>Good Condition</option>
+       <option>Used</option>
+       <option>Needs Repair</option>
       </select>
-      <input id="productLocation" placeholder="आपका शहर / लोकेशन">
-      <input id="productPhone" type="tel" placeholder="फोन नंबर">
-      <textarea id="productDescription" placeholder="प्रोडक्ट का पूरा विवरण"></textarea>
+      <input id="productLocation" placeholder="City / Location">
+      <input id="productPhone" type="tel" placeholder="Phone Number">
+      <textarea id="productDescription" placeholder="Product Description"></textarea>
       <div class="full">
        <label>Product Photos</label>
        <input id="productImages" type="file" accept="image/*" multiple>
@@ -331,23 +324,21 @@ button{cursor:pointer;border:0}
     </div>
    </section>
 
-   <!-- MY LISTINGS -->
    <section class="page hidden" id="page-listings">
     <h1 class="page-title">My Listings</h1>
     <div id="myListingsGrid" class="grid">
-     <div class="empty">आपकी लिस्टिंग यहाँ दिखाई देंगी।</div>
+     <div class="empty">Your listings will appear here.</div>
     </div>
    </section>
 
-   <!-- PROFILE -->
    <section class="page hidden" id="page-profile">
     <h1 class="page-title">My Profile</h1>
     <div class="panel">
      <h2>Profile Information</h2>
      <div class="form-grid">
-      <input id="profileName" placeholder="आपका नाम">
-      <input id="profilePhone" placeholder="फोन नंबर">
-      <input id="profileLocation" placeholder="लोकेशन">
+      <input id="profileName" placeholder="Full Name">
+      <input id="profilePhone" placeholder="Phone Number">
+      <input id="profileLocation" placeholder="Location">
       <div class="full">
        <label>Profile Photo</label>
        <input id="profilePhoto" type="file" accept="image/*">
@@ -357,62 +348,123 @@ button{cursor:pointer;border:0}
     </div>
    </section>
 
-   <!-- CART -->
    <section class="page hidden" id="page-cart">
-    <h1 class="page-title">My Cart</h1>
-    <div id="cartContent" class="empty">आपका Cart यहाँ दिखाई देगा।</div>
+    <h1 class="page-title">My Shopping Cart</h1>
+    <div id="cartContent" class="empty">Your cart is empty.</div>
    </section>
 
-   <!-- WISHLIST -->
    <section class="page hidden" id="page-wishlist">
     <h1 class="page-title">My Wishlist</h1>
-    <div id="wishlistContent" class="empty">आपकी Wishlist यहाँ दिखाई देगी।</div>
+    <div id="wishlistContent" class="empty">Your wishlist is empty.</div>
    </section>
 
-   <!-- ORDERS -->
    <section class="page hidden" id="page-orders">
     <h1 class="page-title">My Orders</h1>
-    <div id="ordersContent" class="empty">आपके Orders यहाँ दिखाई देंगे।</div>
+    <div id="ordersContent" class="empty">Your orders will appear here.</div>
    </section>
 
-   <!-- CHAT -->
    <section class="page hidden" id="page-chat">
-    <h1 class="page-title">Messages / Chat</h1>
+    <h1 class="page-title">Messages & Chat</h1>
     <div class="panel">
      <h2>Your Conversations</h2>
-     <div id="chatContent" class="empty">आपकी बातचीत यहाँ दिखाई देगी।</div>
+     <div id="chatContent" class="empty">Your conversations will appear here.</div>
     </div>
    </section>
 
-   <!-- REVIEWS -->
    <section class="page hidden" id="page-reviews">
     <h1 class="page-title">Reviews & Ratings</h1>
-    <div id="reviewsContent" class="empty">Reviews यहाँ दिखाई देंगे।</div>
+    <div id="reviewsContent" class="empty">Your reviews will appear here.</div>
    </section>
 
    <!-- SETTINGS -->
    <section class="page hidden" id="page-settings">
     <h1 class="page-title">Settings</h1>
+
     <div class="panel">
      <h2>Language Settings</h2>
-     <select id="languageSelect" style="padding:12px;width:100%;border:1px solid #ddd;border-radius:8px">
-      <option value="hi">हिन्दी</option>
-      <option value="en">English</option>
-      <option value="mr">मराठी</option>
-      <option value="gu">ગુજરાતી</option>
-      <option value="bn">বাংলা</option>
-      <option value="ta">தமிழ்</option>
-      <option value="te">తెలుగు</option>
-      <option value="kn">ಕನ್ನಡ</option>
-      <option value="ml">മലയാളം</option>
-      <option value="pa">ਪੰਜਾਬੀ</option>
-      <option value="ur">اردو</option>
-      <option value="fr">Français</option>
-      <option value="es">Español</option>
-      <option value="ar">العربية</option>
-      <option value="ne">नेपाली</option>
-      <option value="de">Deutsch</option>
+     <label class="setting-label" for="languageSelect">Choose Your Preferred Language</label>
+
+     <select id="languageSelect" class="language-select">
+      <option value="en" selected>English</option>
+      <option value="af">Afrikaans</option>
+      <option value="sq">Albanian</option>
+      <option value="am">Amharic</option>
+      <option value="ar">Arabic</option>
+      <option value="hy">Armenian</option>
+      <option value="az">Azerbaijani</option>
+      <option value="eu">Basque</option>
+      <option value="be">Belarusian</option>
+      <option value="bn">Bengali</option>
+      <option value="bs">Bosnian</option>
+      <option value="bg">Bulgarian</option>
+      <option value="my">Burmese</option>
+      <option value="ca">Catalan</option>
+      <option value="zh-CN">Chinese (Simplified)</option>
+      <option value="zh-TW">Chinese (Traditional)</option>
+      <option value="hr">Croatian</option>
+      <option value="cs">Czech</option>
+      <option value="da">Danish</option>
+      <option value="nl">Dutch</option>
+      <option value="et">Estonian</option>
+      <option value="tl">Filipino</option>
+      <option value="fi">Finnish</option>
+      <option value="fr">French</option>
+      <option value="gl">Galician</option>
+      <option value="ka">Georgian</option>
+      <option value="de">German</option>
+      <option value="el">Greek</option>
+      <option value="gu">Gujarati</option>
+      <option value="he">Hebrew</option>
+      <option value="hi">Hindi</option>
+      <option value="hu">Hungarian</option>
+      <option value="is">Icelandic</option>
+      <option value="id">Indonesian</option>
+      <option value="ga">Irish</option>
+      <option value="it">Italian</option>
+      <option value="ja">Japanese</option>
+      <option value="jv">Javanese</option>
+      <option value="kn">Kannada</option>
+      <option value="kk">Kazakh</option>
+      <option value="km">Khmer</option>
+      <option value="ko">Korean</option>
+      <option value="lo">Lao</option>
+      <option value="lv">Latvian</option>
+      <option value="lt">Lithuanian</option>
+      <option value="mk">Macedonian</option>
+      <option value="ms">Malay</option>
+      <option value="ml">Malayalam</option>
+      <option value="mr">Marathi</option>
+      <option value="mn">Mongolian</option>
+      <option value="ne">Nepali</option>
+      <option value="no">Norwegian</option>
+      <option value="fa">Persian</option>
+      <option value="pl">Polish</option>
+      <option value="pt">Portuguese</option>
+      <option value="pa">Punjabi</option>
+      <option value="ro">Romanian</option>
+      <option value="ru">Russian</option>
+      <option value="sr">Serbian</option>
+      <option value="si">Sinhala</option>
+      <option value="sk">Slovak</option>
+      <option value="sl">Slovenian</option>
+      <option value="es">Spanish</option>
+      <option value="sw">Swahili</option>
+      <option value="sv">Swedish</option>
+      <option value="ta">Tamil</option>
+      <option value="te">Telugu</option>
+      <option value="th">Thai</option>
+      <option value="tr">Turkish</option>
+      <option value="uk">Ukrainian</option>
+      <option value="ur">Urdu</option>
+      <option value="uz">Uzbek</option>
+      <option value="vi">Vietnamese</option>
+      <option value="cy">Welsh</option>
+      <option value="zu">Zulu</option>
      </select>
+
+     <p class="setting-note">
+      English is the default display language. Language translation will be connected in the next development step.
+     </p>
     </div>
    </section>
 
@@ -467,6 +519,7 @@ function showPage(name){
  document.querySelectorAll(".nav-btn").forEach(b=>{
   b.classList.toggle("active",b.dataset.page===name);
  });
+
  document.getElementById("sidebar").classList.remove("open");
 }
 
@@ -487,30 +540,36 @@ document.querySelectorAll("[data-category]").forEach(button=>{
  });
 });
 
+// Save language preference for the next development step.
+const languageSelect=document.getElementById("languageSelect");
+languageSelect.value=localStorage.getItem("oldElectronicLanguage")||"en";
+languageSelect.addEventListener("change",()=>{
+ localStorage.setItem("oldElectronicLanguage",languageSelect.value);
+ alert("Language preference saved. Translation support will be connected in the next development step.");
+});
+
 document.getElementById("logoutButton").onclick=()=>{
  showLogin();
- authMessage.textContent="अगली फाइल में सुरक्षित Logout जोड़ा जाएगा।";
 };
 
-// अभी backend से login और session जोड़ना बाकी है।
+// Backend integration will be added in the next development files.
 document.getElementById("loginButton").onclick=()=>{
- authMessage.textContent="Login API अगली फाइल में जोड़ी जाएगी।";
+ authMessage.textContent="Login connection will be added in the backend integration step.";
 };
 
 document.getElementById("signupButton").onclick=()=>{
- authMessage.textContent="Signup API अगली फाइल में जोड़ी जाएगी।";
+ authMessage.textContent="Signup connection will be added in the backend integration step.";
 };
 
 document.getElementById("publishButton").onclick=()=>{
  document.getElementById("sellMessage").textContent=
- "Listing API अगली फाइल में जोड़ी जाएगी।";
+ "Product publishing connection will be added in the next step.";
 };
 
 document.getElementById("saveProfileButton").onclick=()=>{
- alert("Profile API अगली फाइल में जोड़ी जाएगी।");
+ alert("Profile saving will be connected in the next step.");
 };
 
-// अभी login screen से आगे नहीं जाने देंगे जब तक असली session check न जुड़ जाए।
 showLogin();
 </script>
 
