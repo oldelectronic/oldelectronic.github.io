@@ -1,921 +1,517 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OLD ELECTRONIC | Marketplace</title>
 <meta name="theme-color" content="#101827">
-<title>OLD ELECTRONIC | Electronics Marketplace</title>
 
 <style>
-:root{
-  --bg:#f3f5f9;
-  --card:#fff;
-  --text:#172033;
-  --muted:#687386;
-  --primary:#1769e0;
-  --dark:#101827;
-  --border:#e2e7ef;
-  --green:#12834b;
-  --red:#d83b43;
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f5f9;color:#182235}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+.hidden{display:none!important}
+
+/* LOGIN */
+.auth-screen{
+ min-height:100vh;display:flex;align-items:center;
+ justify-content:center;padding:20px;
+ background:linear-gradient(135deg,#101827,#183b63)
 }
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--bg);
-  color:var(--text);
+.auth-box{
+ background:white;width:100%;max-width:420px;
+ padding:30px;border-radius:18px;box-shadow:0 15px 45px #0004
 }
-button,input,textarea,select{font:inherit}
-button{cursor:pointer}
-.top{
-  background:var(--dark);
-  color:white;
-  padding:14px 4%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  flex-wrap:wrap;
-  position:sticky;
-  top:0;
-  z-index:20;
+.logo{text-align:center;font-size:28px;font-weight:900;color:#1475d4}
+.logo span{color:#f39c12}
+.tagline{text-align:center;color:#667085;margin:10px 0 25px}
+.auth-box h2{text-align:center;margin-bottom:20px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:14px;font-weight:bold;margin-bottom:7px}
+.field input{
+ width:100%;padding:13px;border:1px solid #d8deea;
+ border-radius:9px;outline:none
 }
-.logo{
-  font-size:21px;
-  font-weight:900;
-  letter-spacing:.5px;
+.field input:focus{border-color:#1475d4}
+.primary{
+ background:#1475d4;color:white;padding:13px;
+ border-radius:9px;width:100%;font-weight:bold
 }
-.logo span{color:#59a3ff}
-.nav{
-  display:flex;
-  gap:7px;
-  flex-wrap:wrap;
+.auth-switch{text-align:center;margin-top:18px;font-size:14px}
+.auth-switch button{background:none;color:#1475d4;font-weight:bold}
+.auth-message{text-align:center;margin-top:12px;color:#d33;font-size:14px}
+
+/* APP HEADER */
+.header{
+ height:68px;background:#101827;color:white;
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 22px;position:sticky;top:0;z-index:10
 }
-.nav button{
-  background:transparent;
-  border:1px solid #42506a;
-  color:white;
-  border-radius:8px;
-  padding:9px 12px;
+.header-logo{font-size:23px;font-weight:900}
+.header-logo span{color:#f39c12}
+.header-right{display:flex;align-items:center;gap:12px}
+.header button{background:#26364e;color:white;padding:10px 13px;border-radius:8px}
+.menu-btn{display:none}
+
+/* LAYOUT */
+.layout{display:flex;min-height:calc(100vh - 68px)}
+.sidebar{
+ width:245px;background:white;padding:20px 13px;
+ border-right:1px solid #e5e9f0;flex-shrink:0
 }
-.nav button:hover{background:#263751}
-.container{
-  max-width:1200px;
-  margin:auto;
-  padding:18px;
+.side-title{font-size:12px;color:#8993a4;padding:12px}
+.nav-btn{
+ width:100%;text-align:left;padding:13px 14px;
+ margin:3px 0;background:white;color:#344054;
+ border-radius:9px;font-weight:600
 }
+.nav-btn:hover,.nav-btn.active{background:#eaf3ff;color:#1475d4}
+.main{padding:25px;width:100%;min-width:0}
+.page-title{font-size:25px;margin-bottom:18px}
+.search-row{display:flex;gap:10px;margin-bottom:20px}
+.search-row input{
+ flex:1;min-width:0;padding:13px;border:1px solid #dce2eb;
+ border-radius:9px
+}
+.blue-btn{background:#1475d4;color:white;padding:12px 18px;border-radius:9px}
 .hero{
-  background:linear-gradient(120deg,#10213d,#1769e0);
-  color:white;
-  padding:32px 24px;
-  border-radius:17px;
-  margin:12px 0 20px;
+ background:linear-gradient(110deg,#163b68,#1475d4);
+ color:white;padding:28px;border-radius:15px;margin-bottom:25px
 }
-.hero h1{font-size:30px;margin:0 0 10px}
-.hero p{margin:0;color:#e1eaff}
-.searchbar{
-  display:flex;
-  gap:8px;
-  margin:18px 0;
-}
-.searchbar input{flex:1}
-input,textarea,select{
-  width:100%;
-  padding:12px;
-  border:1px solid var(--border);
-  border-radius:9px;
-  background:white;
-  color:var(--text);
-}
-textarea{min-height:95px;resize:vertical}
-.btn{
-  border:0;
-  padding:11px 15px;
-  border-radius:9px;
-  background:var(--primary);
-  color:white;
-  font-weight:700;
-}
-.btn.secondary{background:#e9eff9;color:#174a91}
-.btn.green{background:var(--green)}
-.btn.red{background:var(--red)}
-.btn.dark{background:var(--dark)}
-.btn.small{padding:8px 10px;font-size:13px}
-.section-title{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:10px;
-  margin:22px 0 12px;
-}
-.section-title h2{margin:0;font-size:21px}
-.categories{
-  display:flex;
-  gap:8px;
-  overflow-x:auto;
-  padding:5px 0 12px;
-}
-.category{
-  border:1px solid var(--border);
-  background:white;
-  border-radius:30px;
-  padding:10px 15px;
-  white-space:nowrap;
-}
-.category.active{
-  background:var(--dark);
-  color:white;
-}
+.hero h2{font-size:25px;margin-bottom:9px}
+.hero p{line-height:1.6;margin-bottom:15px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0}
 .grid{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:15px;
+ display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+ gap:17px
 }
 .card{
-  background:var(--card);
-  border:1px solid var(--border);
-  border-radius:13px;
-  overflow:hidden;
-  box-shadow:0 3px 12px #18243a08;
+ background:white;border:1px solid #e8ebf1;border-radius:12px;
+ overflow:hidden;box-shadow:0 3px 12px #172b4d0b
 }
 .product-image{
-  height:175px;
-  background:#e9edf4;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  overflow:hidden;
+ height:155px;background:#e9eef5;display:flex;
+ align-items:center;justify-content:center;color:#8993a4;font-size:40px
 }
-.product-image img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-}
-.no-image{font-size:42px}
-.card-body{padding:13px}
-.card h3{font-size:16px;margin:0 0 8px}
-.price{font-size:20px;font-weight:800;color:var(--primary)}
-.meta{font-size:12px;color:var(--muted);margin:7px 0}
-.card-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
-.card-actions button{flex:1}
+.card-body{padding:14px}
+.card-body h3{font-size:16px;margin-bottom:8px}
+.price{font-size:19px;color:#1475d4;font-weight:bold;margin:8px 0}
+.muted{color:#778196;font-size:13px}
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.card-actions button{flex:1;padding:9px;border-radius:7px;background:#eaf3ff;color:#1475d4}
+
+/* PAGE PANELS */
 .panel{
-  background:white;
-  padding:18px;
-  border:1px solid var(--border);
-  border-radius:13px;
-  margin:18px 0;
+ background:white;padding:22px;border-radius:13px;
+ border:1px solid #e8ebf1;max-width:900px
 }
-.form-grid{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:12px;
+.panel h2{margin-bottom:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid input,.form-grid select,.form-grid textarea{
+ width:100%;padding:12px;border:1px solid #dce2eb;border-radius:8px
 }
-.field{margin-bottom:12px}
-.field label{
-  display:block;
-  font-size:13px;
-  font-weight:700;
-  margin-bottom:6px;
-}
-.full{grid-column:1/-1}
-.hidden{display:none!important}
-.notice{
-  padding:12px;
-  background:#edf5ff;
-  color:#174a91;
-  border-radius:9px;
-  margin:12px 0;
-}
+.form-grid textarea{min-height:100px;grid-column:1/-1}
+.form-grid .full{grid-column:1/-1}
 .empty{
-  text-align:center;
-  color:var(--muted);
-  padding:30px 10px;
-  background:white;
-  border-radius:12px;
+ background:white;padding:35px;text-align:center;
+ border-radius:12px;color:#778196
 }
-.modal{
-  position:fixed;
-  inset:0;
-  background:#0009;
-  z-index:50;
-  display:none;
-  align-items:center;
-  justify-content:center;
-  padding:15px;
-}
-.modal.show{display:flex}
-.modal-box{
-  width:min(520px,100%);
-  max-height:90vh;
-  overflow:auto;
-  background:white;
-  border-radius:15px;
-  padding:20px;
-}
-.modal-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:15px;
-}
-.modal-head h2{margin:0}
-.close{
-  border:0;
-  background:#edf0f5;
-  border-radius:8px;
-  padding:8px 12px;
-}
-.status{
-  display:inline-block;
-  padding:5px 9px;
-  border-radius:20px;
-  background:#e5f7ed;
-  color:#147443;
-  font-size:11px;
-  font-weight:bold;
-}
-.status.sold{background:#ffe9e9;color:#b22b35}
-footer{
-  background:var(--dark);
-  color:#cbd5e1;
-  text-align:center;
-  padding:25px;
-  margin-top:35px;
-}
-#message{
-  position:fixed;
-  bottom:15px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#172033;
-  color:white;
-  padding:12px 18px;
-  border-radius:10px;
-  z-index:100;
-  display:none;
-  max-width:90%;
-  text-align:center;
-}
-@media(max-width:900px){
-  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-}
-@media(max-width:650px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-  .container{padding:11px}
-  .hero{padding:24px 17px}
-  .hero h1{font-size:24px}
-  .nav{width:100%;overflow-x:auto;flex-wrap:nowrap}
-  .nav button{white-space:nowrap;font-size:12px}
-  .product-image{height:140px}
-  .card-body{padding:10px}
-  .card-actions button{font-size:11px;padding:8px 5px}
-  .form-grid{grid-template-columns:1fr}
-  .full{grid-column:auto}
+.mobile-bottom{display:none}
+
+/* RESPONSIVE */
+@media(max-width:760px){
+ .header{padding:0 13px}
+ .header-logo{font-size:19px}
+ .menu-btn{display:block}
+ .header-right button{padding:9px;font-size:12px}
+ .sidebar{
+  display:none;position:fixed;z-index:20;top:68px;bottom:0;
+  left:0;width:260px;box-shadow:5px 0 20px #0002;overflow:auto
+ }
+ .sidebar.open{display:block}
+ .main{padding:16px 12px 85px}
+ .page-title{font-size:22px}
+ .hero{padding:21px}
+ .hero h2{font-size:21px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .product-image{height:115px}
+ .card-body{padding:10px}
+ .card-body h3{font-size:14px}
+ .form-grid{grid-template-columns:1fr}
+ .form-grid textarea,.form-grid .full{grid-column:auto}
+ .mobile-bottom{
+  display:flex;position:fixed;bottom:0;left:0;right:0;
+  background:white;border-top:1px solid #e5e9f0;
+  justify-content:space-around;padding:9px 2px;z-index:15
+ }
+ .mobile-bottom button{background:white;color:#526078;font-size:11px}
+ .mobile-bottom span{display:block;font-size:19px;margin-bottom:3px}
 }
 </style>
 </head>
 
 <body>
 
-<header class="top">
+<!-- LOGIN SCREEN -->
+<section id="authScreen" class="auth-screen">
+ <div class="auth-box">
   <div class="logo">OLD <span>ELECTRONIC</span></div>
-  <nav class="nav">
-    <button onclick="showPage('home')" data-i18n="home">Home</button>
-    <button onclick="showMyListings()" data-i18n="myListings">My Listings</button>
-    <button onclick="showCart()" data-i18n="cart">Cart</button>
-    <button onclick="showWishlist()" data-i18n="wishlist">Wishlist</button>
-    <button onclick="openAuth()" data-i18n="account">Account</button>
-    <button onclick="openSettings()">⚙ Settings</button>
-  </nav>
-</header>
+  <p class="tagline">Buy • Sell • Reuse Electronics</p>
 
-<main class="container">
-
-<section id="homePage">
-  <div class="hero">
-    <h1 data-i18n="heroTitle">Buy & Sell Electronics Easily</h1>
-    <p data-i18n="heroText">A marketplace for used and new electronic products.</p>
-    <br>
-    <button class="btn" onclick="showPage('sell')" data-i18n="sellNow">Sell Your Product</button>
+  <div id="loginForm">
+   <h2>Welcome Back</h2>
+   <div class="field">
+    <label>Email Address</label>
+    <input id="loginEmail" type="email" placeholder="अपना ईमेल लिखें">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="loginPassword" type="password" placeholder="पासवर्ड लिखें">
+   </div>
+   <button class="primary" id="loginButton">LOGIN</button>
+   <p class="auth-switch">नया अकाउंट है?
+    <button id="showSignup">Sign Up</button>
+   </p>
   </div>
 
-  <div class="searchbar">
-    <input id="searchInput" placeholder="Search products..." oninput="renderListings()">
-    <button class="btn" onclick="renderListings()">Search</button>
+  <div id="signupForm" class="hidden">
+   <h2>Create Account</h2>
+   <div class="field">
+    <label>पूरा नाम</label>
+    <input id="signupName" type="text" placeholder="अपना नाम">
+   </div>
+   <div class="field">
+    <label>Email Address</label>
+    <input id="signupEmail" type="email" placeholder="अपना ईमेल">
+   </div>
+   <div class="field">
+    <label>Password</label>
+    <input id="signupPassword" type="password" placeholder="नया पासवर्ड">
+   </div>
+   <button class="primary" id="signupButton">CREATE ACCOUNT</button>
+   <p class="auth-switch">पहले से अकाउंट है?
+    <button id="showLogin">Login</button>
+   </p>
   </div>
-
-  <div class="section-title">
-    <h2 data-i18n="categories">Categories</h2>
-  </div>
-  <div class="categories" id="categoryButtons">
-    <button class="category active" onclick="setCategory('all',this)">All</button>
-    <button class="category" onclick="setCategory('मोबाइल',this)">Mobiles</button>
-    <button class="category" onclick="setCategory('कंप्यूटर',this)">Computers</button>
-    <button class="category" onclick="setCategory('इलेक्ट्रॉनिक पार्ट्स',this)">Electronic Parts</button>
-    <button class="category" onclick="setCategory('टूल्स व मशीनें',this)">Tools & Machines</button>
-    <button class="category" onclick="setCategory('अन्य',this)">Other</button>
-  </div>
-
-  <div class="section-title">
-    <h2 data-i18n="latestProducts">Latest Products</h2>
-    <select id="sortSelect" style="max-width:155px" onchange="renderListings()">
-      <option value="new">Newest First</option>
-      <option value="low">Price: Low to High</option>
-      <option value="high">Price: High to Low</option>
-    </select>
-  </div>
-  <div id="listingGrid" class="grid">
-    <div class="empty">Loading products...</div>
-  </div>
+  <p id="authMessage" class="auth-message"></p>
+ </div>
 </section>
 
-<section id="sellPage" class="hidden">
-  <div class="section-title"><h2 data-i18n="sellProduct">Sell Your Product</h2></div>
-  <div class="panel">
-    <form id="sellForm" onsubmit="publishListing(event)">
-      <div class="form-grid">
-        <div class="field">
-          <label>Product Title *</label>
-          <input id="title" required maxlength="120" placeholder="Example: Samsung Mobile">
-        </div>
-        <div class="field">
-          <label>Price (₹) *</label>
-          <input id="price" type="number" min="1" required>
-        </div>
-        <div class="field">
-          <label>Category *</label>
-          <select id="category" required>
-            <option value="मोबाइल">Mobile</option>
-            <option value="कंप्यूटर">Computer</option>
-            <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
-            <option value="टूल्स व मशीनें">Tools & Machines</option>
-            <option value="अन्य">Other</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Condition</label>
-          <select id="condition">
-            <option>Used</option>
-            <option>New</option>
-            <option>Refurbished</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Phone Number</label>
-          <input id="phone" type="tel" placeholder="Contact number">
-        </div>
-        <div class="field">
-          <label>Location</label>
-          <input id="location" placeholder="City / Area">
-        </div>
-        <div class="field full">
-          <label>Description *</label>
-          <textarea id="description" required placeholder="Describe your product..."></textarea>
-        </div>
-        <div class="field full">
-          <label>Product Photos (Maximum 5)</label>
-          <input id="images" type="file" accept="image/*" multiple>
-          <small>Choose photos from your phone.</small>
-        </div>
-        <div class="field full">
-          <label>Product Video</label>
-          <input id="video" type="file" accept="video/*">
-        </div>
-        <div class="field full">
-          <label>Product Documents (PDF)</label>
-          <input id="documents" type="file" accept="application/pdf" multiple>
-        </div>
-      </div>
-      <div class="notice">Please provide accurate product information and your correct contact details.</div>
-      <button class="btn green" type="submit" id="publishButton">Publish Product</button>
-    </form>
+<!-- MAIN WEBSITE -->
+<div id="appScreen" class="hidden">
+
+ <header class="header">
+  <button class="menu-btn" id="menuButton">☰</button>
+  <div class="header-logo">OLD <span>ELECTRONIC</span></div>
+  <div class="header-right">
+   <button data-page="sell">＋ Sell Product</button>
+   <button id="logoutButton">Logout</button>
   </div>
-</section>
+ </header>
 
-<section id="myPage" class="hidden">
-  <div class="section-title"><h2>My Listings</h2></div>
-  <div id="myGrid" class="grid"></div>
-</section>
+ <div class="layout">
 
-<section id="cartPage" class="hidden">
-  <div class="section-title"><h2>My Cart</h2></div>
-  <div id="cartContent"></div>
-</section>
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+   <p class="side-title">MAIN MENU</p>
+   <button class="nav-btn active" data-page="home">🏠 Home</button>
+   <button class="nav-btn" data-page="categories">▦ Categories</button>
+   <button class="nav-btn" data-page="sell">＋ Sell Product</button>
 
-<section id="wishlistPage" class="hidden">
-  <div class="section-title"><h2>My Wishlist</h2></div>
-  <div id="wishlistContent"></div>
-</section>
+   <p class="side-title">MY ACCOUNT</p>
+   <button class="nav-btn" data-page="listings">📦 My Listings</button>
+   <button class="nav-btn" data-page="profile">👤 My Profile</button>
+   <button class="nav-btn" data-page="orders">🧾 My Orders</button>
 
-</main>
+   <p class="side-title">SHOPPING</p>
+   <button class="nav-btn" data-page="cart">🛒 My Cart</button>
+   <button class="nav-btn" data-page="wishlist">❤️ Wishlist</button>
 
-<footer>
-  <strong>OLD ELECTRONIC</strong>
-  <p>Electronics Marketplace</p>
-  <small>© 2026 OLD ELECTRONIC</small>
-</footer>
+   <p class="side-title">COMMUNICATION</p>
+   <button class="nav-btn" data-page="chat">💬 Messages</button>
+   <button class="nav-btn" data-page="reviews">⭐ Reviews</button>
 
-<div id="message"></div>
+   <p class="side-title">OTHER</p>
+   <button class="nav-btn" data-page="settings">⚙️ Settings</button>
+  </aside>
 
-<!-- LOGIN / SIGNUP -->
-<div class="modal" id="authModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>Account</h2>
-      <button class="close" onclick="closeModal('authModal')">✕</button>
+  <!-- CONTENT -->
+  <main class="main">
+
+   <!-- HOME -->
+   <section class="page" id="page-home">
+    <h1 class="page-title">Explore Electronics</h1>
+    <div class="search-row">
+     <input id="searchInput" type="search" placeholder="मोबाइल, कंप्यूटर या कोई सामान खोजें...">
+     <button class="blue-btn" id="searchButton">Search</button>
     </div>
-    <div id="authForms">
-      <div class="field">
-        <label>Email</label>
-        <input id="authEmail" type="email" required>
-      </div>
-      <div class="field">
-        <label>Password</label>
-        <input id="authPassword" type="password" required>
-      </div>
-      <button class="btn" onclick="login()">Login</button>
-      <button class="btn secondary" onclick="signup()">Create Account</button>
-    </div>
-    <div id="loggedInBox" class="hidden">
-      <p id="accountEmail"></p>
-      <button class="btn red" onclick="logout()">Logout</button>
-    </div>
-  </div>
-</div>
 
-<!-- SETTINGS -->
-<div class="modal" id="settingsModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>Settings</h2>
-      <button class="close" onclick="closeModal('settingsModal')">✕</button>
+    <div class="hero">
+     <h2>Buy & Sell Old Electronics</h2>
+     <p>पुराने और नए इलेक्ट्रॉनिक सामान खरीदें और बेचें।</p>
+     <button class="blue-btn" data-page="sell">Sell Your Product</button>
     </div>
-    <div class="field">
-      <label>Language / भाषा</label>
-      <select id="languageSelect" onchange="changeLanguage(this.value)">
-        <option value="en">English</option>
-        <option value="hi">हिन्दी</option>
-        <option value="bn">বাংলা</option>
-        <option value="gu">ગુજરાતી</option>
-        <option value="mr">मराठी</option>
-        <option value="ta">தமிழ்</option>
-        <option value="te">తెలుగు</option>
-        <option value="kn">ಕನ್ನಡ</option>
-        <option value="ml">മലയാളം</option>
-        <option value="pa">ਪੰਜਾਬੀ</option>
-        <option value="ur">اردو</option>
-        <option value="es">Español</option>
-        <option value="fr">Français</option>
-        <option value="ar">العربية</option>
-        <option value="ne">नेपाली</option>
-        <option value="id">Bahasa Indonesia</option>
+
+    <div class="section-head">
+     <h2>Popular Categories</h2>
+    </div>
+    <div class="grid">
+     <div class="card card-body"><h3>📱 मोबाइल</h3><button class="blue-btn" data-category="मोबाइल">Explore</button></div>
+     <div class="card card-body"><h3>💻 कंप्यूटर</h3><button class="blue-btn" data-category="कंप्यूटर">Explore</button></div>
+     <div class="card card-body"><h3>🔌 इलेक्ट्रॉनिक पार्ट्स</h3><button class="blue-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">Explore</button></div>
+     <div class="card card-body"><h3>🛠️ टूल्स व मशीनें</h3><button class="blue-btn" data-category="टूल्स व मशीनें">Explore</button></div>
+     <div class="card card-body"><h3>📦 अन्य</h3><button class="blue-btn" data-category="अन्य">Explore</button></div>
+    </div>
+
+    <div class="section-head">
+     <h2>Latest Products</h2>
+    </div>
+    <div id="productGrid" class="grid">
+     <div class="empty">प्रोडक्ट लिस्टिंग यहाँ दिखाई देंगी।</div>
+    </div>
+   </section>
+
+   <!-- CATEGORIES -->
+   <section class="page hidden" id="page-categories">
+    <h1 class="page-title">Categories</h1>
+    <div class="panel">
+     <h2>सामान की कैटेगरी चुनें</h2>
+     <div class="grid">
+      <button class="nav-btn" data-category="मोबाइल">📱 मोबाइल</button>
+      <button class="nav-btn" data-category="कंप्यूटर">💻 कंप्यूटर</button>
+      <button class="nav-btn" data-category="इलेक्ट्रॉनिक पार्ट्स">🔌 इलेक्ट्रॉनिक पार्ट्स</button>
+      <button class="nav-btn" data-category="टूल्स व मशीनें">🛠️ टूल्स व मशीनें</button>
+      <button class="nav-btn" data-category="अन्य">📦 अन्य</button>
+     </div>
+    </div>
+   </section>
+
+   <!-- SELL -->
+   <section class="page hidden" id="page-sell">
+    <h1 class="page-title">Sell Your Product</h1>
+    <div class="panel">
+     <h2>प्रोडक्ट की जानकारी</h2>
+     <div class="form-grid">
+      <input id="productTitle" placeholder="प्रोडक्ट का नाम">
+      <input id="productPrice" type="number" placeholder="कीमत ₹">
+      <select id="productCategory">
+       <option value="">कैटेगरी चुनें</option>
+       <option>मोबाइल</option>
+       <option>कंप्यूटर</option>
+       <option>इलेक्ट्रॉनिक पार्ट्स</option>
+       <option>टूल्स व मशीनें</option>
+       <option>अन्य</option>
       </select>
-    </div>
-    <p class="meta">Language changes apply to the main interface. Product descriptions entered by users are not automatically translated.</p>
-  </div>
-</div>
-
-<!-- EDIT LISTING -->
-<div class="modal" id="editModal">
-  <div class="modal-box">
-    <div class="modal-head">
-      <h2>Edit Product</h2>
-      <button class="close" onclick="closeModal('editModal')">✕</button>
-    </div>
-    <form id="editForm" onsubmit="saveEdit(event)">
-      <input type="hidden" id="editId">
-      <div class="field"><label>Title</label><input id="editTitle" required></div>
-      <div class="field"><label>Price</label><input id="editPrice" type="number" min="1" required></div>
-      <div class="field">
-        <label>Category</label>
-        <select id="editCategory">
-          <option value="मोबाइल">Mobile</option>
-          <option value="कंप्यूटर">Computer</option>
-          <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
-          <option value="टूल्स व मशीनें">Tools & Machines</option>
-          <option value="अन्य">Other</option>
-        </select>
+      <select id="productCondition">
+       <option value="">कंडीशन चुनें</option>
+       <option>नया</option>
+       <option>अच्छी स्थिति</option>
+       <option>पुराना</option>
+       <option>मरम्मत की जरूरत</option>
+      </select>
+      <input id="productLocation" placeholder="आपका शहर / लोकेशन">
+      <input id="productPhone" type="tel" placeholder="फोन नंबर">
+      <textarea id="productDescription" placeholder="प्रोडक्ट का पूरा विवरण"></textarea>
+      <div class="full">
+       <label>Product Photos</label>
+       <input id="productImages" type="file" accept="image/*" multiple>
       </div>
-      <div class="field"><label>Condition</label><input id="editCondition"></div>
-      <div class="field"><label>Phone</label><input id="editPhone"></div>
-      <div class="field"><label>Location</label><input id="editLocation"></div>
-      <div class="field"><label>Description</label><textarea id="editDescription"></textarea></div>
-      <button class="btn green" type="submit">Save Changes</button>
-    </form>
-  </div>
+      <div class="full">
+       <label>Product Video</label>
+       <input id="productVideo" type="file" accept="video/*">
+      </div>
+      <div class="full">
+       <label>PDF Documents</label>
+       <input id="productDocuments" type="file" accept="application/pdf" multiple>
+      </div>
+      <button class="primary full" id="publishButton">Publish Listing</button>
+     </div>
+     <p id="sellMessage"></p>
+    </div>
+   </section>
+
+   <!-- MY LISTINGS -->
+   <section class="page hidden" id="page-listings">
+    <h1 class="page-title">My Listings</h1>
+    <div id="myListingsGrid" class="grid">
+     <div class="empty">आपकी लिस्टिंग यहाँ दिखाई देंगी।</div>
+    </div>
+   </section>
+
+   <!-- PROFILE -->
+   <section class="page hidden" id="page-profile">
+    <h1 class="page-title">My Profile</h1>
+    <div class="panel">
+     <h2>Profile Information</h2>
+     <div class="form-grid">
+      <input id="profileName" placeholder="आपका नाम">
+      <input id="profilePhone" placeholder="फोन नंबर">
+      <input id="profileLocation" placeholder="लोकेशन">
+      <div class="full">
+       <label>Profile Photo</label>
+       <input id="profilePhoto" type="file" accept="image/*">
+      </div>
+      <button class="primary full" id="saveProfileButton">Save Profile</button>
+     </div>
+    </div>
+   </section>
+
+   <!-- CART -->
+   <section class="page hidden" id="page-cart">
+    <h1 class="page-title">My Cart</h1>
+    <div id="cartContent" class="empty">आपका Cart यहाँ दिखाई देगा।</div>
+   </section>
+
+   <!-- WISHLIST -->
+   <section class="page hidden" id="page-wishlist">
+    <h1 class="page-title">My Wishlist</h1>
+    <div id="wishlistContent" class="empty">आपकी Wishlist यहाँ दिखाई देगी।</div>
+   </section>
+
+   <!-- ORDERS -->
+   <section class="page hidden" id="page-orders">
+    <h1 class="page-title">My Orders</h1>
+    <div id="ordersContent" class="empty">आपके Orders यहाँ दिखाई देंगे।</div>
+   </section>
+
+   <!-- CHAT -->
+   <section class="page hidden" id="page-chat">
+    <h1 class="page-title">Messages / Chat</h1>
+    <div class="panel">
+     <h2>Your Conversations</h2>
+     <div id="chatContent" class="empty">आपकी बातचीत यहाँ दिखाई देगी।</div>
+    </div>
+   </section>
+
+   <!-- REVIEWS -->
+   <section class="page hidden" id="page-reviews">
+    <h1 class="page-title">Reviews & Ratings</h1>
+    <div id="reviewsContent" class="empty">Reviews यहाँ दिखाई देंगे।</div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section class="page hidden" id="page-settings">
+    <h1 class="page-title">Settings</h1>
+    <div class="panel">
+     <h2>Language Settings</h2>
+     <select id="languageSelect" style="padding:12px;width:100%;border:1px solid #ddd;border-radius:8px">
+      <option value="hi">हिन्दी</option>
+      <option value="en">English</option>
+      <option value="mr">मराठी</option>
+      <option value="gu">ગુજરાતી</option>
+      <option value="bn">বাংলা</option>
+      <option value="ta">தமிழ்</option>
+      <option value="te">తెలుగు</option>
+      <option value="kn">ಕನ್ನಡ</option>
+      <option value="ml">മലയാളം</option>
+      <option value="pa">ਪੰਜਾਬੀ</option>
+      <option value="ur">اردو</option>
+      <option value="fr">Français</option>
+      <option value="es">Español</option>
+      <option value="ar">العربية</option>
+      <option value="ne">नेपाली</option>
+      <option value="de">Deutsch</option>
+     </select>
+    </div>
+   </section>
+
+  </main>
+ </div>
+
+ <nav class="mobile-bottom">
+  <button data-page="home"><span>🏠</span>Home</button>
+  <button data-page="listings"><span>📦</span>Listings</button>
+  <button data-page="sell"><span>＋</span>Sell</button>
+  <button data-page="chat"><span>💬</span>Chat</button>
+  <button data-page="profile"><span>👤</span>Account</button>
+ </nav>
+
 </div>
 
 <script>
-let accessToken = localStorage.getItem("oe_token") || "";
-let listings = [];
-let myListings = [];
-let activeCategory = "all";
+const authScreen=document.getElementById("authScreen");
+const appScreen=document.getElementById("appScreen");
+const loginForm=document.getElementById("loginForm");
+const signupForm=document.getElementById("signupForm");
+const authMessage=document.getElementById("authMessage");
 
-const translations = {
-en:{
-home:"Home",myListings:"My Listings",cart:"Cart",wishlist:"Wishlist",
-account:"Account",heroTitle:"Buy & Sell Electronics Easily",
-heroText:"A marketplace for used and new electronic products.",
-sellNow:"Sell Your Product",categories:"Categories",
-latestProducts:"Latest Products",sellProduct:"Sell Your Product"
-},
-hi:{
-home:"होम",myListings:"मेरी लिस्टिंग",cart:"कार्ट",wishlist:"विशलिस्ट",
-account:"खाता",heroTitle:"इलेक्ट्रॉनिक सामान खरीदें और बेचें",
-heroText:"नए और पुराने इलेक्ट्रॉनिक सामान का बाज़ार।",
-sellNow:"अपना सामान बेचें",categories:"श्रेणियाँ",
-latestProducts:"नए प्रोडक्ट",sellProduct:"अपना सामान बेचें"
-},
-bn:{home:"হোম",myListings:"আমার তালিকা",cart:"কার্ট",wishlist:"ইচ্ছেতালিকা",account:"অ্যাকাউন্ট",heroTitle:"ইলেকট্রনিক্স কিনুন ও বিক্রি করুন",heroText:"নতুন ও ব্যবহৃত ইলেকট্রনিক পণ্যের বাজার।",sellNow:"পণ্য বিক্রি করুন",categories:"বিভাগ",latestProducts:"নতুন পণ্য",sellProduct:"পণ্য বিক্রি করুন"},
-gu:{home:"હોમ",myListings:"મારી યાદી",cart:"કાર્ટ",wishlist:"વિશલિસ્ટ",account:"ખાતું",heroTitle:"ઇલેક્ટ્રોનિક્સ ખરીદો અને વેચો",heroText:"નવા અને વપરાયેલા ઇલેક્ટ્રોનિક ઉત્પાદનોનું બજાર.",sellNow:"તમારો સામાન વેચો",categories:"શ્રેણીઓ",latestProducts:"નવા ઉત્પાદનો",sellProduct:"તમારો સામાન વેચો"},
-mr:{home:"मुख्यपृष्ठ",myListings:"माझ्या जाहिराती",cart:"कार्ट",wishlist:"विशलिस्ट",account:"खाते",heroTitle:"इलेक्ट्रॉनिक्स खरेदी आणि विक्री करा",heroText:"नवीन आणि वापरलेल्या इलेक्ट्रॉनिक वस्तूंचे बाजार.",sellNow:"वस्तू विक्री करा",categories:"विभाग",latestProducts:"नवीन उत्पादने",sellProduct:"वस्तू विक्री करा"},
-ta:{home:"முகப்பு",myListings:"எனது பட்டியல்",cart:"கூடை",wishlist:"விருப்பப்பட்டியல்",account:"கணக்கு",heroTitle:"மின்னணு பொருட்களை வாங்கவும் விற்கவும்",heroText:"புதிய மற்றும் பயன்படுத்திய மின்னணு பொருட்கள் சந்தை.",sellNow:"பொருளை விற்கவும்",categories:"வகைகள்",latestProducts:"புதிய பொருட்கள்",sellProduct:"பொருளை விற்கவும்"},
-te:{home:"హోమ్",myListings:"నా జాబితాలు",cart:"కార్ట్",wishlist:"విష్‌లిస్ట్",account:"ఖాతా",heroTitle:"ఎలక్ట్రానిక్స్ కొనండి మరియు అమ్మండి",heroText:"కొత్త మరియు వాడిన ఎలక్ట్రానిక్ వస్తువుల మార్కెట్.",sellNow:"మీ వస్తువును అమ్మండి",categories:"వర్గాలు",latestProducts:"కొత్త వస్తువులు",sellProduct:"మీ వస్తువును అమ్మండి"},
-kn:{home:"ಮುಖಪುಟ",myListings:"ನನ್ನ ಪಟ್ಟಿಗಳು",cart:"ಕಾರ್ಟ್",wishlist:"ಇಚ್ಛಾಪಟ್ಟಿ",account:"ಖಾತೆ",heroTitle:"ಎಲೆಕ್ಟ್ರಾನಿಕ್ಸ್ ಖರೀದಿಸಿ ಮತ್ತು ಮಾರಾಟ ಮಾಡಿ",heroText:"ಹೊಸ ಮತ್ತು ಬಳಸಿದ ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಉತ್ಪನ್ನಗಳ ಮಾರುಕಟ್ಟೆ.",sellNow:"ಉತ್ಪನ್ನ ಮಾರಾಟ",categories:"ವರ್ಗಗಳು",latestProducts:"ಹೊಸ ಉತ್ಪನ್ನಗಳು",sellProduct:"ಉತ್ಪನ್ನ ಮಾರಾಟ"},
-ml:{home:"ഹോം",myListings:"എന്റെ ലിസ്റ്റുകൾ",cart:"കാർട്ട്",wishlist:"വിഷ്‌ലിസ്റ്റ്",account:"അക്കൗണ്ട്",heroTitle:"ഇലക്ട്രോണിക്സ് വാങ്ങുകയും വിൽക്കുകയും ചെയ്യുക",heroText:"പുതിയതും ഉപയോഗിച്ചതുമായ ഇലക്ട്രോണിക് ഉൽപ്പന്നങ്ങൾ.",sellNow:"ഉൽപ്പന്നം വിൽക്കുക",categories:"വിഭാഗങ്ങൾ",latestProducts:"പുതിയ ഉൽപ്പന്നങ്ങൾ",sellProduct:"ഉൽപ്പന്നം വിൽക്കുക"},
-pa:{home:"ਮੁੱਖ ਪੰਨਾ",myListings:"ਮੇਰੀਆਂ ਸੂਚੀਆਂ",cart:"ਕਾਰਟ",wishlist:"ਵਿਸ਼ਲਿਸਟ",account:"ਖਾਤਾ",heroTitle:"ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਮਾਨ ਖਰੀਦੋ ਅਤੇ ਵੇਚੋ",heroText:"ਨਵੇਂ ਅਤੇ ਵਰਤੇ ਹੋਏ ਇਲੈਕਟ੍ਰਾਨਿਕ ਸਮਾਨ ਦਾ ਬਾਜ਼ਾਰ।",sellNow:"ਸਮਾਨ ਵੇਚੋ",categories:"ਸ਼੍ਰੇਣੀਆਂ",latestProducts:"ਨਵੇਂ ਉਤਪਾਦ",sellProduct:"ਸਮਾਨ ਵੇਚੋ"},
-ur:{home:"ہوم",myListings:"میری فہرست",cart:"کارٹ",wishlist:"پسندیدہ",account:"اکاؤنٹ",heroTitle:"الیکٹرانکس خریدیں اور فروخت کریں",heroText:"نئی اور استعمال شدہ الیکٹرانک مصنوعات کی مارکیٹ۔",sellNow:"اپنی چیز فروخت کریں",categories:"اقسام",latestProducts:"نئی مصنوعات",sellProduct:"اپنی چیز فروخت کریں"},
-es:{home:"Inicio",myListings:"Mis anuncios",cart:"Carrito",wishlist:"Favoritos",account:"Cuenta",heroTitle:"Compra y vende electrónica",heroText:"Un mercado de productos electrónicos nuevos y usados.",sellNow:"Vende tu producto",categories:"Categorías",latestProducts:"Productos recientes",sellProduct:"Vende tu producto"},
-fr:{home:"Accueil",myListings:"Mes annonces",cart:"Panier",wishlist:"Favoris",account:"Compte",heroTitle:"Achetez et vendez des appareils électroniques",heroText:"Un marché de produits électroniques neufs et d'occasion.",sellNow:"Vendre votre produit",categories:"Catégories",latestProducts:"Derniers produits",sellProduct:"Vendre votre produit"},
-ar:{home:"الرئيسية",myListings:"إعلاناتي",cart:"السلة",wishlist:"المفضلة",account:"الحساب",heroTitle:"اشترِ وبع الإلكترونيات",heroText:"سوق للمنتجات الإلكترونية الجديدة والمستعملة.",sellNow:"بع منتجك",categories:"الفئات",latestProducts:"أحدث المنتجات",sellProduct:"بع منتجك"},
-ne:{home:"गृहपृष्ठ",myListings:"मेरा सूची",cart:"कार्ट",wishlist:"इच्छासूची",account:"खाता",heroTitle:"इलेक्ट्रोनिक्स किन्नुहोस् र बेच्नुहोस्",heroText:"नयाँ र प्रयोग गरिएका इलेक्ट्रोनिक सामानको बजार।",sellNow:"सामान बेच्नुहोस्",categories:"वर्गहरू",latestProducts:"नयाँ सामान",sellProduct:"सामान बेच्नुहोस्"},
-id:{home:"Beranda",myListings:"Daftar Saya",cart:"Keranjang",wishlist:"Favorit",account:"Akun",heroTitle:"Beli dan Jual Elektronik",heroText:"Pasar produk elektronik baru dan bekas.",sellNow:"Jual Produk",categories:"Kategori",latestProducts:"Produk Terbaru",sellProduct:"Jual Produk"}
+document.getElementById("showSignup").onclick=()=>{
+ loginForm.classList.add("hidden");
+ signupForm.classList.remove("hidden");
+ authMessage.textContent="";
 };
 
-function changeLanguage(lang){
-  const dict=translations[lang]||translations.en;
-  document.querySelectorAll("[data-i18n]").forEach(el=>{
-    const key=el.getAttribute("data-i18n");
-    if(dict[key])el.textContent=dict[key];
-  });
-  document.documentElement.lang=lang;
-  localStorage.setItem("oe_language",lang);
+document.getElementById("showLogin").onclick=()=>{
+ signupForm.classList.add("hidden");
+ loginForm.classList.remove("hidden");
+ authMessage.textContent="";
+};
+
+function showApp(){
+ authScreen.classList.add("hidden");
+ appScreen.classList.remove("hidden");
+ showPage("home");
 }
-function openSettings(){
-  document.getElementById("settingsModal").classList.add("show");
+
+function showLogin(){
+ appScreen.classList.add("hidden");
+ authScreen.classList.remove("hidden");
 }
-function showMessage(text){
-  const el=document.getElementById("message");
-  el.textContent=text;
-  el.style.display="block";
-  setTimeout(()=>el.style.display="none",3500);
+
+function showPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ const page=document.getElementById("page-"+name);
+ if(page)page.classList.remove("hidden");
+
+ document.querySelectorAll(".nav-btn").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===name);
+ });
+ document.getElementById("sidebar").classList.remove("open");
 }
-function closeModal(id){
-  document.getElementById(id).classList.remove("show");
-}
-function openAuth(){
-  updateAuthView();
-  document.getElementById("authModal").classList.add("show");
-}
-function showPage(page){
-  ["homePage","sellPage","myPage","cartPage","wishlistPage"].forEach(id=>{
-    document.getElementById(id).classList.add("hidden");
-  });
-  const map={home:"homePage",sell:"sellPage"};
-  document.getElementById(map[page]||"homePage").classList.remove("hidden");
-  window.scrollTo({top:0,behavior:"smooth"});
-}
-function setCategory(category,button){
-  activeCategory=category;
-  document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
-  renderListings();
-}
-async function api(url,options={}){
-  const headers={...(options.headers||{})};
-  if(accessToken)headers.Authorization="Bearer "+accessToken;
-  if(options.body && !(options.body instanceof FormData)){
-    headers["Content-Type"]="application/json";
-  }
-  const response=await fetch(url,{
-    ...options,headers,credentials:"same-origin"
-  });
-  const text=await response.text();
-  let data={};
-  try{data=text?JSON.parse(text):{};}catch(e){data={message:text};}
-  if(!response.ok){
-    throw new Error(data.error||data.message||"Request failed ("+response.status+")");
-  }
-  return data;
-}
-function updateAuthView(){
-  const logged=!!accessToken;
-  document.getElementById("authForms").classList.toggle("hidden",logged);
-  document.getElementById("loggedInBox").classList.toggle("hidden",!logged);
-  document.getElementById("accountEmail").textContent=
-    logged?"You are logged in.": "";
-}
-async function login(){
-  try{
-    const data=await api("/api/login",{
-      method:"POST",
-      body:JSON.stringify({
-        email:document.getElementById("authEmail").value,
-        password:document.getElementById("authPassword").value
-      })
-    });
-    accessToken=data.access_token||"";
-    if(accessToken)localStorage.setItem("oe_token",accessToken);
-    updateAuthView();
-    closeModal("authModal");
-    showMessage("Login successful");
-    await loadListings();
-  }catch(e){showMessage(e.message);}
-}
-async function signup(){
-  try{
-    const data=await api("/api/signup",{
-      method:"POST",
-      body:JSON.stringify({
-        email:document.getElementById("authEmail").value,
-        password:document.getElementById("authPassword").value
-      })
-    });
-    if(data.access_token){
-      accessToken=data.access_token;
-      localStorage.setItem("oe_token",accessToken);
-      updateAuthView();
-    }
-    showMessage(data.message||"Account created. Check your email if confirmation is required.");
-  }catch(e){showMessage(e.message);}
-}
-async function logout(){
-  try{await api("/api/logout",{method:"POST"});}catch(e){}
-  accessToken="";
-  localStorage.removeItem("oe_token");
-  updateAuthView();
-  closeModal("authModal");
-  showMessage("Logged out");
-  loadListings();
-}
-function imageFromListing(item){
-  let value=item.image_url||"";
-  try{
-    const parsed=JSON.parse(value);
-    if(Array.isArray(parsed))return parsed[0]||"";
-    if(typeof parsed==="string")return parsed;
-  }catch(e){}
-  return value;
-}
-function safeText(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-function productCard(item,owner=false){
-  const image=imageFromListing(item);
-  const sold=String(item.status||"active").toLowerCase()==="sold";
-  return `
-  <article class="card">
-    <div class="product-image">
-      ${image?`<img src="${safeText(image)}" alt="Product" loading="lazy">`:'<span class="no-image">📦</span>'}
-    </div>
-    <div class="card-body">
-      <h3>${safeText(item.title)}</h3>
-      <div class="price">₹${Number(item.price||0).toLocaleString("en-IN")}</div>
-      <div class="meta">${safeText(item.category||"")}</div>
-      <div class="meta">${safeText(item.location||"")}</div>
-      <span class="status ${sold?"sold":""}">${sold?"SOLD":"AVAILABLE"}</span>
-      <div class="card-actions">
-        ${owner?`
-          <button class="btn small secondary" onclick="editListing('${safeText(item.id)}')">Edit</button>
-          <button class="btn small ${sold?"green":"dark"}" onclick="changeStatus('${safeText(item.id)}','${sold?"active":"sold"}')">${sold?"Available":"Mark Sold"}</button>
-          <button class="btn small red" onclick="deleteListing('${safeText(item.id)}')">Delete</button>
-        `:`
-          <button class="btn small" onclick="addToCart('${safeText(item.id)}')">Add to Cart</button>
-          <button class="btn small secondary" onclick="addWishlist('${safeText(item.id)}')">♡ Save</button>
-        `}
-      </div>
-    </div>
-  </article>`;
-}
-async function loadListings(){
-  try{
-    const data=await api("/api/listings");
-    listings=Array.isArray(data)?data:(data.listings||[]);
-    renderListings();
-  }catch(e){
-    document.getElementById("listingGrid").innerHTML=
-      '<div class="empty">Unable to load products. '+safeText(e.message)+'</div>';
-  }
-}
-function renderListings(){
-  const query=(document.getElementById("searchInput")?.value||"").toLowerCase();
-  let result=listings.filter(item=>{
-    const text=(item.title+" "+item.description+" "+item.category+" "+item.location).toLowerCase();
-    const categoryOK=activeCategory==="all"||item.category===activeCategory;
-    return text.includes(query)&&categoryOK&&String(item.status||"active").toLowerCase()==="active";
-  });
-  const sort=document.getElementById("sortSelect")?.value||"new";
-  if(sort==="low")result.sort((a,b)=>Number(a.price)-Number(b.price));
-  if(sort==="high")result.sort((a,b)=>Number(b.price)-Number(a.price));
-  if(sort==="new")result.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
-  document.getElementById("listingGrid").innerHTML=result.length?
-    result.map(item=>productCard(item,false)).join(""):
-    '<div class="empty">No products found.</div>';
-}
-async function showMyListings(){
-  if(!accessToken){openAuth();return;}
-  showPage("my");
-  document.getElementById("myPage").classList.remove("hidden");
-  try{
-    const data=await api("/api/my-listings");
-    myListings=Array.isArray(data)?data:(data.listings||[]);
-    document.getElementById("myGrid").innerHTML=myListings.length?
-      myListings.map(item=>productCard(item,true)).join(""):
-      '<div class="empty">You have not published any products yet.</div>';
-  }catch(e){showMessage(e.message);}
-}
-async function uploadFile(endpoint,file,fieldName){
-  const form=new FormData();
-  form.append(fieldName,file);
-  return await api(endpoint,{method:"POST",body:form});
-}
-function uploadedUrl(data){
-  return data.url||data.image_url||data.video_url||data.file_url||
-    (data.images&&data.images[0])||"";
-}
-async function uploadImages(files){
-  const urls=[];
-  for(const file of files){
-    const data=await uploadFile("/api/upload-image",file,"image");
-    const url=uploadedUrl(data);
-    if(url)urls.push(url);
-  }
-  return urls;
-}
-async function publishListing(event){
-  event.preventDefault();
-  if(!accessToken){openAuth();showMessage("Please login first.");return;}
-  const button=document.getElementById("publishButton");
-  button.disabled=true;
-  button.textContent="Uploading...";
-  try{
-    const imageFiles=Array.from(document.getElementById("images").files||[]);
-    if(imageFiles.length>5)throw new Error("Maximum 5 photos allowed.");
-    const images=await uploadImages(imageFiles);
-    let video_url="";
-    const video=document.getElementById("video").files[0];
-    if(video){
-      const result=await uploadFile("/api/upload-video",video,"video");
-      video_url=uploadedUrl(result);
-    }
-    const documentUrls=[];
-    const pdfs=Array.from(document.getElementById("documents").files||[]);
-    for(const pdf of pdfs){
-      const result=await uploadFile("/api/upload-document",pdf,"document");
-      const url=uploadedUrl(result);
-      if(url)documentUrls.push(url);
-    }
-    const payload={
-      title:document.getElementById("title").value.trim(),
-      price:Number(document.getElementById("price").value),
-      category:document.getElementById("category").value,
-      condition:document.getElementById("condition").value,
-      phone:document.getElementById("phone").value.trim(),
-      location:document.getElementById("location").value.trim(),
-      description:document.getElementById("description").value.trim(),
-      images:images,
-      image_url:images,
-      video_url:video_url,
-      document_urls:documentUrls
-    };
-    await api("/api/add-listing",{method:"POST",body:JSON.stringify(payload)});
-    document.getElementById("sellForm").reset();
-    showMessage("Product published successfully!");
-    showPage("home");
-    await loadListings();
-  }catch(e){showMessage("Publish failed: "+e.message);}
-  finally{
-    button.disabled=false;
-    button.textContent="Publish Product";
-  }
-}
-async function changeStatus(id,status){
-  if(!confirm(status==="sold"?"Mark this product as sold?":"Make this product available again?"))return;
-  try{
-    await api("/api/update-status/"+encodeURIComponent(id),{
-      method:"PATCH",body:JSON.stringify({status})
-    });
-    showMessage("Product status updated.");
-    showMyListings();
-    loadListings();
-  }catch(e){showMessage(e.message);}
-}
-async function deleteListing(id){
-  if(!confirm("Are you sure you want to delete this listing?"))return;
-  try{
-    await api("/api/delete-listing/"+encodeURIComponent(id),{method:"DELETE"});
-    showMessage("Listing deleted.");
-    showMyListings();
-    loadListings();
-  }catch(e){showMessage(e.message);}
-}
-function editListing(id){
-  const item=myListings.find(x=>String(x.id)===String(id));
-  if(!item)return;
-  document.getElementById("editId").value=item.id;
-  document.getElementById("editTitle").value=item.title||"";
-  document.getElementById("editPrice").value=item.price||"";
-  document.getElementById("editCategory").value=item.category||"अन्य";
-  document.getElementById("editCondition").value=item.condition||"";
-  document.getElementById("editPhone").value=item.phone||"";
-  document.getElementById("editLocation").value=item.location||"";
-  document.getElementById("editDescription").value=item.description||"";
-  document.getElementById("editModal").classList.add("show");
-}
-async function saveEdit(event){
-  event.preventDefault();
-  const id=document.getElementById("editId").value;
-  const payload={
-    title:document.getElementById("editTitle").value.trim(),
-    price:Number(document.getElementById("editPrice").value),
-    category:document.getElementById("editCategory").value,
-    condition:document.getElementById("editCondition").value,
-    phone:document.getElementById("editPhone").value.trim(),
-    location:document.getElementById("editLocation").value.trim(),
-    description:document.getElementById("editDescription").value.trim()
-  };
-  try{
-    await api("/api/update-listing/"+encodeURIComponent(id),{
-      method:"PATCH",body:JSON.stringify(payload)
-    });
-    closeModal("editModal");
-    showMessage("Changes saved.");
-    showMyListings();
-    loadListings();
-  }catch(e){showMessage(e.message);}
-}
-async function addToCart(id){
-  if(!accessToken){openAuth();return;}
-  try{
-    await api("/api/cart",{method:"POST",body:JSON.stringify({listing_id:id,quantity:1})});
-    showMessage("Added to cart.");
-  }catch(e){showMessage(e.message);}
-}
-async function showCart(){
-  if(!accessToken){openAuth();return;}
-  showPage("home");
-  document.getElementById("homePage").classList.add("hidden");
-  document.getElementById("cartPage").classList.remove("hidden");
-  try{
-    const data=await api("/api/cart");
-    const rows=Array.isArray(data)?data:(data.cart||[]);
-    document.getElementById("cartContent").innerHTML=rows.length?
-      rows.map(row=>`
-        <div class="panel">
-          <b>Product ID:</b> ${safeText(row.listing_id)}
-          <p>Quantity: ${safeText(row.quantity||1)}</p>
-          <button class="btn red small" onclick="removeCart('${safeText(row.id||row.listing_id)}')">Remove</button>
-        </div>`).join(""):
-      '<div class="empty">Your cart is empty.</div>';
-  }catch(e){showMessage(e.message);}
-}
-async function removeCart(id){
-  try{
-    await api("/api/cart/"+encodeURIComponent(id),{method:"DELETE"});
-    showCart();
-  }catch(e){showMessage(e.message);}
-}
-async function addWishlist(id){
-  if(!accessToken){openAuth();return;}
-  try{
-    await api("/api/wishlist",{method:"POST",body:JSON.stringify({listing_id:id})});
-    showMessage("Added to wishlist.");
-  }catch(e){showMessage(e.message);}
-}
-async function showWishlist(){
-  if(!accessToken){openAuth();return;}
-  showPage("home");
-  document.getElementById("homePage").classList.add("hidden");
-  document.getElementById("wishlistPage").classList.remove("hidden");
-  try{
-    const data=await api("/api/wishlist");
-    const rows=Array.isArray(data)?data:(data.wishlist||[]);
-    document.getElementById("wishlistContent").innerHTML=rows.length?
-      rows.map(row=>`
-        <div class="panel">
-          <b>Product ID:</b> ${safeText(row.listing_id)}
-        </div>`).join(""):
-      '<div class="empty">Your wishlist is empty.</div>';
-  }catch(e){showMessage(e.message);}
-}
-async function checkSession(){
-  try{
-    const data=await api("/api/session");
-    if(data.logged_in){
-      updateAuthView();
-    }
-  }catch(e){}
-}
-document.addEventListener("DOMContentLoaded",()=>{
-  const lang=localStorage.getItem("oe_language")||"en";
-  document.getElementById("languageSelect").value=lang;
-  changeLanguage(lang);
-  updateAuthView();
-  checkSession();
-  loadListings();
+
+document.querySelectorAll("[data-page]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  showPage(button.dataset.page);
+ });
 });
+
+document.getElementById("menuButton").onclick=()=>{
+ document.getElementById("sidebar").classList.toggle("open");
+};
+
+document.querySelectorAll("[data-category]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  showPage("home");
+  document.getElementById("searchInput").value=button.dataset.category;
+ });
+});
+
+document.getElementById("logoutButton").onclick=()=>{
+ showLogin();
+ authMessage.textContent="अगली फाइल में सुरक्षित Logout जोड़ा जाएगा।";
+};
+
+// अभी backend से login और session जोड़ना बाकी है।
+document.getElementById("loginButton").onclick=()=>{
+ authMessage.textContent="Login API अगली फाइल में जोड़ी जाएगी।";
+};
+
+document.getElementById("signupButton").onclick=()=>{
+ authMessage.textContent="Signup API अगली फाइल में जोड़ी जाएगी।";
+};
+
+document.getElementById("publishButton").onclick=()=>{
+ document.getElementById("sellMessage").textContent=
+ "Listing API अगली फाइल में जोड़ी जाएगी।";
+};
+
+document.getElementById("saveProfileButton").onclick=()=>{
+ alert("Profile API अगली फाइल में जोड़ी जाएगी।");
+};
+
+// अभी login screen से आगे नहीं जाने देंगे जब तक असली session check न जुड़ जाए।
+showLogin();
 </script>
 
 </body>
