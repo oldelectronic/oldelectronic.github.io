@@ -2,7 +2,7 @@
 
 /* ==========================================
    OLD ELECTRONIC MARKETPLACE
-   Main JavaScript
+   Complete Main JavaScript
 ========================================== */
 
 const API = "";
@@ -20,7 +20,7 @@ let activeChatUser = "";
 let activeChatListing = "";
 let chatRefreshTimer = null;
 
-const $ = (id) => document.getElementById(id);
+const $ = id => document.getElementById(id);
 
 /* ==========================================
    API REQUEST
@@ -47,7 +47,7 @@ async function request(url, options = {}) {
     try {
         response = await fetch(API + url, config);
     } catch {
-        throw new Error("Network error. Please check your internet connection.");
+        throw new Error("Network error. Check your internet connection.");
     }
 
     const text = await response.text();
@@ -61,9 +61,7 @@ async function request(url, options = {}) {
 
     if (!response.ok) {
         throw new Error(
-            data.error ||
-            data.message ||
-            `Server error (${response.status})`
+            data.error || data.message || `Server error (${response.status})`
         );
     }
 
@@ -110,10 +108,7 @@ function getImages(product) {
     if (product.image_url) {
         try {
             const parsed = JSON.parse(product.image_url);
-
-            if (Array.isArray(parsed)) {
-                return parsed.filter(Boolean);
-            }
+            if (Array.isArray(parsed)) return parsed.filter(Boolean);
         } catch {
             return [product.image_url];
         }
@@ -128,6 +123,10 @@ function getImage(product) {
     return getImages(product)[0] || "";
 }
 
+function getCurrentUserId() {
+    return currentUser?.id || currentUser?.user_id || "";
+}
+
 function setButtonLoading(button, loading, originalText) {
     if (!button) return;
 
@@ -135,15 +134,185 @@ function setButtonLoading(button, loading, originalText) {
     button.textContent = loading ? "Please wait..." : originalText;
 }
 
-function getCurrentUserId() {
-    return currentUser?.id || currentUser?.user_id || "";
-}
-
 function stopChatRefresh() {
     if (chatRefreshTimer) {
         clearInterval(chatRefreshTimer);
         chatRefreshTimer = null;
     }
+}
+
+/* ==========================================
+   COMMON DESIGN
+========================================== */
+
+function installMarketplaceStyles() {
+    if ($("marketplaceDynamicStyles")) return;
+
+    const style = document.createElement("style");
+    style.id = "marketplaceDynamicStyles";
+
+    style.textContent = `
+        .product-card {
+            background:#fff;
+            border:1px solid #e2e8f0;
+            border-radius:16px;
+            padding:15px;
+            margin:12px 0;
+            box-shadow:0 4px 14px rgba(0,0,0,.06);
+            overflow:hidden;
+        }
+
+        .product-card img {
+            width:100%;
+            max-height:240px;
+            object-fit:contain;
+            border-radius:12px;
+            background:#f1f5f9;
+        }
+
+        .product-card button {
+            border:0;
+            border-radius:9px;
+            padding:11px 14px;
+            margin:5px 4px 5px 0;
+            background:#1769aa;
+            color:white;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        .product-card button:active,
+        .detail-actions button:active {
+            transform:scale(.98);
+        }
+
+        #productDetailsModal {
+            position:fixed;
+            inset:0;
+            z-index:99999;
+            width:100%;
+            height:100%;
+            overflow-y:auto;
+            background:#f1f5f9;
+            color:#172033;
+        }
+
+        #productDetailsModal * {
+            box-sizing:border-box;
+        }
+
+        .detail-header {
+            position:sticky;
+            top:0;
+            z-index:5;
+            display:flex;
+            justify-content:space-between;
+            align-items:center;
+            padding:15px;
+            background:#10243e;
+            color:white;
+            box-shadow:0 2px 10px #0002;
+        }
+
+        .detail-header strong {
+            font-size:19px;
+        }
+
+        .detail-close {
+            background:#dc2626;
+            color:white;
+            border:0;
+            padding:11px 16px;
+            border-radius:10px;
+            font-weight:bold;
+            cursor:pointer;
+        }
+
+        .detail-content {
+            max-width:850px;
+            margin:auto;
+            padding:18px;
+        }
+
+        .detail-title {
+            font-size:25px;
+            color:#10243e;
+            overflow-wrap:anywhere;
+        }
+
+        .detail-price {
+            color:#15803d;
+            font-size:28px;
+            font-weight:800;
+            margin:14px 0;
+        }
+
+        .detail-images {
+            display:grid;
+            grid-template-columns:1fr;
+            gap:12px;
+        }
+
+        .detail-images img {
+            width:100%;
+            max-height:420px;
+            object-fit:contain;
+            background:white;
+            border-radius:14px;
+            border:1px solid #e2e8f0;
+        }
+
+        .detail-info {
+            background:white;
+            padding:18px;
+            margin-top:16px;
+            border-radius:14px;
+            line-height:1.8;
+            box-shadow:0 2px 10px #0001;
+            overflow-wrap:anywhere;
+        }
+
+        .detail-actions {
+            display:grid;
+            grid-template-columns:1fr;
+            gap:12px;
+            margin:22px 0 35px;
+        }
+
+        .detail-actions button {
+            width:100%;
+            min-height:54px;
+            border:0;
+            border-radius:12px;
+            color:white;
+            font-size:16px;
+            font-weight:700;
+            cursor:pointer;
+        }
+
+        .detail-cart { background:#0284c7; }
+        .detail-wishlist { background:#9333ea; }
+        .detail-chat { background:#16a34a; }
+
+        @media(min-width:650px) {
+            .detail-actions {
+                grid-template-columns:repeat(3,1fr);
+            }
+        }
+
+        .chat-panel {
+            background:white;
+            border-radius:14px;
+            padding:15px;
+        }
+
+        .chat-panel input {
+            border:1px solid #cbd5e1;
+            border-radius:8px;
+        }
+    `;
+
+    document.head.appendChild(style);
 }
 
 /* ==========================================
@@ -194,17 +363,12 @@ function showPage(page) {
     }
 
     document.querySelectorAll("[data-page]").forEach(button => {
-        button.classList.toggle(
-            "active",
-            button.dataset.page === page
-        );
+        button.classList.toggle("active", button.dataset.page === page);
     });
 
     $("sidebar")?.classList.remove("open");
 
-    if (page !== "chat") {
-        stopChatRefresh();
-    }
+    if (page !== "chat") stopChatRefresh();
 
     if (page === "home") renderProducts();
     if (page === "listings") loadMyListings();
@@ -226,7 +390,6 @@ async function checkSession() {
 
         if (data.logged_in && data.user) {
             currentUser = data.user;
-
             showApp();
             await loadProducts();
             showPage("home");
@@ -261,8 +424,8 @@ async function loginUser(event) {
 
     try {
         const data = await request("/api/login", {
-            method: "POST",
-            body: { email, password }
+            method:"POST",
+            body:{ email, password }
         });
 
         currentUser = data.user || null;
@@ -303,10 +466,10 @@ async function signupUser(event) {
 
     try {
         const data = await request("/api/signup", {
-            method: "POST",
-            body: {
+            method:"POST",
+            body:{
                 name,
-                display_name: name,
+                display_name:name,
                 email,
                 password
             }
@@ -339,7 +502,7 @@ async function logoutUser() {
     stopChatRefresh();
 
     try {
-        await request("/api/logout", { method: "POST" });
+        await request("/api/logout", { method:"POST" });
     } catch (error) {
         console.error("Logout:", error);
     }
@@ -349,10 +512,10 @@ async function logoutUser() {
     myProducts = [];
     cartItems = [];
     wishlistItems = [];
-
     activeChatUser = "";
     activeChatListing = "";
 
+    document.body.style.overflow = "";
     showAuth();
 }
 
@@ -363,16 +526,12 @@ async function logoutUser() {
 async function loadProducts() {
     const container = $("productGrid");
 
-    if (container) {
-        container.textContent = "Loading products...";
-    }
+    if (container) container.textContent = "Loading products...";
 
     try {
         const data = await request("/api/listings");
-
         allProducts = getArray(data, ["listings", "data"]);
         renderProducts();
-
     } catch (error) {
         console.error("Products:", error);
 
@@ -409,7 +568,10 @@ function getFilteredProducts() {
    PRODUCT DISPLAY
 ========================================== */
 
-function renderProducts(products = getFilteredProducts(), containerId = "productGrid") {
+function renderProducts(
+    products = getFilteredProducts(),
+    containerId = "productGrid"
+) {
     const container = $(containerId);
     if (!container) return;
 
@@ -425,10 +587,8 @@ function renderProducts(products = getFilteredProducts(), containerId = "product
         card.className = "product-card";
 
         const image = document.createElement("img");
-
         image.src = getImage(product) ||
             "https://placehold.co/400x300?text=No+Image";
-
         image.alt = product.title || "Product";
         image.loading = "lazy";
 
@@ -452,41 +612,26 @@ function renderProducts(products = getFilteredProducts(), containerId = "product
         const view = document.createElement("button");
         view.type = "button";
         view.textContent = "View Details";
-        view.addEventListener("click", () => {
-            showProductDetails(product.id);
-        });
+        view.addEventListener("click", () => showProductDetails(product.id));
 
         const cart = document.createElement("button");
         cart.type = "button";
         cart.textContent = "Add to Cart";
-        cart.addEventListener("click", () => {
-            addToCart(product.id);
-        });
+        cart.addEventListener("click", () => addToCart(product.id));
 
         const wishlist = document.createElement("button");
         wishlist.type = "button";
         wishlist.textContent = "Add to Wishlist";
-        wishlist.addEventListener("click", () => {
-            addToWishlist(product.id);
-        });
+        wishlist.addEventListener("click", () => addToWishlist(product.id));
 
         const chat = document.createElement("button");
         chat.type = "button";
         chat.textContent = "Chat with Seller";
-        chat.addEventListener("click", () => {
-            startProductChat(product);
-        });
+        chat.addEventListener("click", () => startProductChat(product));
 
         card.append(
-            image,
-            title,
-            price,
-            category,
-            location,
-            view,
-            cart,
-            wishlist,
-            chat
+            image, title, price, category, location,
+            view, cart, wishlist, chat
         );
 
         container.appendChild(card);
@@ -494,7 +639,7 @@ function renderProducts(products = getFilteredProducts(), containerId = "product
 }
 
 /* ==========================================
-   PRODUCT DETAILS
+   FULL SCREEN PRODUCT DETAILS
 ========================================== */
 
 function showProductDetails(id) {
@@ -502,7 +647,10 @@ function showProductDetails(id) {
         item => String(item.id) === String(id)
     );
 
-    if (!product) return;
+    if (!product) {
+        alert("Product not found.");
+        return;
+    }
 
     currentDetailProduct = product;
 
@@ -511,76 +659,115 @@ function showProductDetails(id) {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "productDetailsModal";
-
-        modal.style.cssText = `
-            position:fixed;
-            inset:0;
-            z-index:9999;
-            background:rgba(0,0,0,.75);
-            overflow:auto;
-            padding:20px;
-        `;
-
         document.body.appendChild(modal);
     }
 
     const images = getImages(product);
 
     modal.innerHTML = `
-        <div style="
-            background:white;
-            color:#222;
-            max-width:700px;
-            margin:30px auto;
-            padding:20px;
-            border-radius:12px;
-        ">
-            <button type="button" id="closeProductDetails">Close</button>
+        <div class="detail-header">
+            <strong>Product Details</strong>
+            <button type="button"
+                class="detail-close"
+                id="closeProductDetails">
+                ✕ Close
+            </button>
+        </div>
 
-            <h2>${escapeHTML(product.title)}</h2>
-            <h3>₹${escapeHTML(product.price)}</h3>
+        <div class="detail-content">
 
-            ${images.map(image => `
-                <img
-                    src="${escapeHTML(image)}"
-                    alt="Product image"
-                    style="width:100%;max-width:300px;margin:5px;"
-                >
-            `).join("")}
+            <h1 class="detail-title">
+                ${escapeHTML(product.title)}
+            </h1>
 
-            <p><strong>Category:</strong> ${escapeHTML(product.category)}</p>
-            <p><strong>Condition:</strong> ${escapeHTML(product.condition)}</p>
-            <p><strong>Location:</strong> ${escapeHTML(product.location)}</p>
+            <div class="detail-price">
+                ₹${escapeHTML(product.price)}
+            </div>
 
-            <p><strong>Description:</strong><br>
-                ${escapeHTML(product.description)}
-            </p>
+            <div class="detail-images">
+                ${
+                    images.length
+                    ? images.map(image => `
+                        <img src="${escapeHTML(image)}"
+                             alt="Product image">
+                    `).join("")
+                    : "<p>No product images available.</p>"
+                }
+            </div>
 
-            <p><strong>Seller phone:</strong> ${escapeHTML(product.phone)}</p>
+            <div class="detail-info">
+                <p><strong>Category:</strong>
+                    ${escapeHTML(product.category)}
+                </p>
 
-            ${product.video_url ? `
-                <video controls style="width:100%;max-width:450px;">
-                    <source src="${escapeHTML(product.video_url)}">
-                </video>
-            ` : ""}
+                <p><strong>Condition:</strong>
+                    ${escapeHTML(product.condition)}
+                </p>
 
-            <button type="button" id="detailAddCart">Add to Cart</button>
-            <button type="button" id="detailAddWishlist">Add to Wishlist</button>
-            <button type="button" id="detailChatSeller">Chat with Seller</button>
+                <p><strong>Location:</strong>
+                    ${escapeHTML(product.location)}
+                </p>
+
+                <p><strong>Description:</strong><br>
+                    ${escapeHTML(product.description)}
+                </p>
+
+                <p><strong>Seller phone:</strong>
+                    ${escapeHTML(product.phone)}
+                </p>
+            </div>
+
+            ${
+                product.video_url
+                ? `
+                    <div class="detail-info">
+                        <strong>Product Video</strong>
+                        <video controls
+                            style="width:100%;margin-top:10px;border-radius:12px;">
+                            <source src="${escapeHTML(product.video_url)}">
+                        </video>
+                    </div>
+                `
+                : ""
+            }
+
+            <div class="detail-actions">
+                <button type="button"
+                    class="detail-cart"
+                    id="detailAddCart">
+                    🛒 Add to Cart
+                </button>
+
+                <button type="button"
+                    class="detail-wishlist"
+                    id="detailAddWishlist">
+                    ♥ Add to Wishlist
+                </button>
+
+                <button type="button"
+                    class="detail-chat"
+                    id="detailChatSeller">
+                    💬 Chat with Seller
+                </button>
+            </div>
         </div>
     `;
 
     modal.style.display = "block";
+    document.body.style.overflow = "hidden";
 
     $("closeProductDetails").onclick = () => {
         modal.style.display = "none";
+        document.body.style.overflow = "";
     };
 
     $("detailAddCart").onclick = () => addToCart(product.id);
+
     $("detailAddWishlist").onclick = () => addToWishlist(product.id);
 
     $("detailChatSeller").onclick = () => {
         modal.style.display = "none";
+        document.body.style.overflow = "";
         startProductChat(product);
     };
 }
@@ -602,9 +789,7 @@ function filterCategory(category) {
     activeCategory = category || "";
     searchText = "";
 
-    if ($("searchInput")) {
-        $("searchInput").value = "";
-    }
+    if ($("searchInput")) $("searchInput").value = "";
 
     showPage("home");
     renderProducts();
@@ -648,9 +833,7 @@ async function publishProduct(event) {
         formData.append("images", image);
     }
 
-    if (video) {
-        formData.append("video", video);
-    }
+    if (video) formData.append("video", video);
 
     for (const file of documents) {
         formData.append("documents", file);
@@ -661,8 +844,8 @@ async function publishProduct(event) {
 
     try {
         await request("/api/listings", {
-            method: "POST",
-            body: formData
+            method:"POST",
+            body:formData
         });
 
         showMessage("sellMessage", "Product published successfully!");
@@ -741,7 +924,7 @@ async function loadMyListings() {
                 try {
                     await request(
                         "/api/listings/" + encodeURIComponent(product.id),
-                        { method: "DELETE" }
+                        { method:"DELETE" }
                     );
 
                     await loadMyListings();
@@ -791,15 +974,15 @@ async function saveProfile(event) {
     event?.preventDefault();
 
     const profile = {
-        display_name: $("profileName")?.value.trim() || "",
-        phone: $("profilePhone")?.value.trim() || "",
-        location: $("profileLocation")?.value.trim() || ""
+        display_name:$("profileName")?.value.trim() || "",
+        phone:$("profilePhone")?.value.trim() || "",
+        location:$("profileLocation")?.value.trim() || ""
     };
 
     try {
         await request("/api/profile", {
-            method: "POST",
-            body: profile
+            method:"POST",
+            body:profile
         });
 
         showMessage("profileMessage", "Profile saved successfully.");
@@ -816,10 +999,10 @@ async function saveProfile(event) {
 async function addToCart(listingId) {
     try {
         await request("/api/cart", {
-            method: "POST",
-            body: {
-                listing_id: listingId,
-                quantity: 1
+            method:"POST",
+            body:{
+                listing_id:listingId,
+                quantity:1
             }
         });
 
@@ -879,15 +1062,15 @@ async function loadCart() {
 async function addToWishlist(listingId) {
     try {
         await request("/api/wishlist", {
-            method: "POST",
-            body: { listing_id: listingId }
+            method:"POST",
+            body:{ listing_id:listingId }
         });
 
         alert("Product added to wishlist.");
         await loadWishlist();
 
     } catch (error) {
-        alert(error.message);
+        alert("Wishlist is not available yet: " + error.message);
     }
 }
 
@@ -899,7 +1082,6 @@ async function loadWishlist() {
 
     try {
         const data = await request("/api/wishlist");
-
         wishlistItems = getArray(data, ["wishlist", "items", "data"]);
 
         container.innerHTML = "";
@@ -926,7 +1108,7 @@ async function loadWishlist() {
         });
 
     } catch (error) {
-        container.textContent = error.message;
+        container.textContent = "Wishlist is not connected to the server yet.";
     }
 }
 
@@ -966,7 +1148,7 @@ async function loadOrders() {
         });
 
     } catch (error) {
-        container.textContent = error.message;
+        container.textContent = "Orders are not connected to the server yet.";
     }
 }
 
@@ -983,7 +1165,7 @@ function startProductChat(product) {
     const sellerId = product.User_id || product.user_id;
 
     if (!sellerId) {
-        alert("Seller information is not available for this product.");
+        alert("Seller information is not available.");
         return;
     }
 
@@ -1019,22 +1201,18 @@ function showChatInterface() {
 
             <div style="margin:12px 0;">
                 <label for="chatUserId">Other user's ID</label>
-                <input
-                    id="chatUserId"
+                <input id="chatUserId"
                     type="text"
                     placeholder="Enter seller or buyer user ID"
-                    style="width:100%;padding:10px;"
-                >
+                    style="width:100%;padding:12px;">
             </div>
 
             <div style="margin:12px 0;">
                 <label for="chatListingId">Listing ID (optional)</label>
-                <input
-                    id="chatListingId"
+                <input id="chatListingId"
                     type="text"
                     placeholder="Enter product listing ID"
-                    style="width:100%;padding:10px;"
-                >
+                    style="width:100%;padding:12px;">
             </div>
 
             <button type="button" id="openChatButton">
@@ -1044,7 +1222,7 @@ function showChatInterface() {
             <hr>
 
             <div id="chatConversation">
-                Select a product to start chatting with its seller.
+                Select a product to start chatting.
             </div>
         </div>
     `;
@@ -1069,13 +1247,8 @@ function showChatInterface() {
         loadChatMessages();
     });
 
-    if (activeChatUser) {
-        $("chatUserId").value = activeChatUser;
-    }
-
-    if (activeChatListing) {
-        $("chatListingId").value = activeChatListing;
-    }
+    if (activeChatUser) $("chatUserId").value = activeChatUser;
+    if (activeChatListing) $("chatListingId").value = activeChatListing;
 }
 
 /* ==========================================
@@ -1084,7 +1257,6 @@ function showChatInterface() {
 
 async function loadChatMessages() {
     const conversation = $("chatConversation");
-
     if (!conversation) return;
 
     if (!activeChatUser && !activeChatListing) {
@@ -1095,8 +1267,6 @@ async function loadChatMessages() {
     conversation.textContent = "Loading messages...";
 
     try {
-        let url = "/api/chat";
-
         const params = new URLSearchParams();
 
         if (activeChatListing) {
@@ -1107,12 +1277,7 @@ async function loadChatMessages() {
             params.set("user_id", activeChatUser);
         }
 
-        if (params.toString()) {
-            url += "?" + params.toString();
-        }
-
-        const data = await request(url);
-
+        const data = await request("/api/chat?" + params.toString());
         const messages = getArray(data, ["messages", "data"]);
 
         renderChatMessages(messages);
@@ -1137,6 +1302,9 @@ async function loadChatMessages() {
 function renderChatMessages(messages) {
     const conversation = $("chatConversation");
     if (!conversation) return;
+
+    const oldInput = $("chatMessageInput");
+    const draft = oldInput?.value || "";
 
     conversation.innerHTML = "";
 
@@ -1168,7 +1336,9 @@ function renderChatMessages(messages) {
             padding:10px;
             border-radius:8px;
             max-width:85%;
-            ${mine ? "margin-left:auto;background:#dbeafe;" : "margin-right:auto;background:#f1f5f9;"}
+            ${mine
+                ? "margin-left:auto;background:#dbeafe;"
+                : "margin-right:auto;background:#f1f5f9;"}
         `;
 
         const text = document.createElement("p");
@@ -1197,14 +1367,14 @@ function renderChatMessages(messages) {
     input.placeholder = "Type your message...";
     input.required = true;
     input.maxLength = 4000;
-    input.style.cssText = "flex:1;min-width:0;padding:10px;";
+    input.value = draft;
+    input.style.cssText = "flex:1;min-width:0;padding:12px;";
 
     const send = document.createElement("button");
     send.type = "submit";
     send.textContent = "Send";
 
     form.append(input, send);
-
     conversation.append(messageArea, form);
 
     messageArea.scrollTop = messageArea.scrollHeight;
@@ -1220,7 +1390,6 @@ async function refreshChatMessages() {
     if (!activeChatUser && !activeChatListing) return;
 
     try {
-        let url = "/api/chat";
         const params = new URLSearchParams();
 
         if (activeChatListing) {
@@ -1231,9 +1400,7 @@ async function refreshChatMessages() {
             params.set("user_id", activeChatUser);
         }
 
-        url += "?" + params.toString();
-
-        const data = await request(url);
+        const data = await request("/api/chat?" + params.toString());
         const messages = getArray(data, ["messages", "data"]);
 
         renderChatMessages(messages);
@@ -1261,13 +1428,10 @@ async function sendChatMessage(event) {
     }
 
     const sendButton = $("chatSendForm")?.querySelector("button");
-
     setButtonLoading(sendButton, true, "Send");
 
     try {
-        const body = {
-            message: message
-        };
+        const body = { message };
 
         if (activeChatUser) {
             body.receiver_id = activeChatUser;
@@ -1278,7 +1442,7 @@ async function sendChatMessage(event) {
         }
 
         await request("/api/chat", {
-            method: "POST",
+            method:"POST",
             body
         });
 
@@ -1318,9 +1482,7 @@ function setupLanguage() {
 
     const saved = localStorage.getItem("oldElectronicLanguage");
 
-    if (saved) {
-        selector.value = saved;
-    }
+    if (saved) selector.value = saved;
 
     selector.addEventListener("change", () => {
         localStorage.setItem(
@@ -1397,6 +1559,7 @@ function setupEvents() {
 ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
+    installMarketplaceStyles();
     setupEvents();
     setupNavigation();
     setupLanguage();
