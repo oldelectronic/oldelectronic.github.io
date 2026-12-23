@@ -1,30 +1,61 @@
 "use strict";
 
+/* ==========================================
+   OLD ELECTRONIC MARKETPLACE
+   Main JavaScript
+========================================== */
+
 const API = "";
+
 let currentUser = null;
 let allProducts = [];
 let myProducts = [];
 let cartItems = [];
 let wishlistItems = [];
+let activeCategory = "";
+let searchText = "";
+let currentDetailProduct = null;
 
 const $ = (id) => document.getElementById(id);
 
+/* ==========================================
+   API REQUEST
+========================================== */
+
 async function request(url, options = {}) {
     const config = {
+        method: options.method || "GET",
         credentials: "same-origin",
-        ...options,
-        headers: { ...(options.headers || {}) }
+        headers: {
+            ...(options.headers || {})
+        }
     };
 
-    if (config.body && !(config.body instanceof FormData)) {
-        config.headers["Content-Type"] = "application/json";
-        config.body = JSON.stringify(config.body);
+    if (options.body !== undefined) {
+        if (options.body instanceof FormData) {
+            config.body = options.body;
+        } else if (typeof options.body === "string") {
+            config.body = options.body;
+            config.headers["Content-Type"] =
+                config.headers["Content-Type"] || "application/json";
+        } else {
+            config.body = JSON.stringify(options.body);
+            config.headers["Content-Type"] = "application/json";
+        }
     }
 
-    const response = await fetch(API + url, config);
+    let response;
+
+    try {
+        response = await fetch(API + url, config);
+    } catch {
+        throw new Error("Network error. Please check your internet connection.");
+    }
+
     const text = await response.text();
 
     let data = {};
+
     try {
         data = text ? JSON.parse(text) : {};
     } catch {
@@ -32,37 +63,145 @@ async function request(url, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(data.error || data.message || "Request failed");
+        throw new Error(
+            data.error ||
+            data.message ||
+            `Server error (${response.status})`
+        );
     }
 
     return data;
 }
 
-function message(id, text, error = false) {
+/* ==========================================
+   HELPERS
+========================================== */
+
+function getArray(data, keys = []) {
+    if (Array.isArray(data)) return data;
+
+    for (const key of keys) {
+        if (Array.isArray(data?.[key])) {
+            return data[key];
+        }
+    }
+
+    return [];
+}
+
+function showMessage(id, text, error = false) {
     const element = $(id);
     if (!element) return;
 
     element.textContent = text;
-    element.style.color = error ? "red" : "green";
+    element.style.color = error ? "#dc2626" : "#16a34a";
 }
 
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function getImage(product) {
+    if (Array.isArray(product.images) && product.images.length) {
+        return product.images[0];
+    }
+
+    if (product.image_url) {
+        try {
+            const parsed = JSON.parse(product.image_url);
+
+            if (Array.isArray(parsed)) {
+                return parsed[0] || "";
+            }
+        } catch {
+            return product.image_url;
+        }
+
+        return product.image_url;
+    }
+
+    return "";
+}
+
+function getImages(product) {
+    if (Array.isArray(product.images)) {
+        return product.images.filter(Boolean);
+    }
+
+    if (product.image_url) {
+        try {
+            const parsed = JSON.parse(product.image_url);
+
+            if (Array.isArray(parsed)) {
+                return parsed.filter(Boolean);
+            }
+        } catch {
+            return [product.image_url];
+        }
+
+        return [product.image_url];
+    }
+
+    return [];
+}
+
+function setButtonLoading(button, loading, originalText) {
+    if (!button) return;
+
+    button.disabled = loading;
+    button.textContent = loading ? "Please wait..." : originalText;
+}
+
+/* ==========================================
+   AUTH SCREENS
+========================================== */
+
 function showAuth() {
-    if ($("authScreen")) $("authScreen").style.display = "block";
-    if ($("appScreen")) $("appScreen").style.display = "none";
+    if ($("authScreen")) {
+        $("authScreen").style.display = "block";
+        $("authScreen").classList.remove("hidden");
+    }
+
+    if ($("appScreen")) {
+        $("appScreen").style.display = "none";
+        $("appScreen").classList.add("hidden");
+    }
 }
 
 function showApp() {
-    if ($("authScreen")) $("authScreen").style.display = "none";
-    if ($("appScreen")) $("appScreen").style.display = "block";
+    if ($("authScreen")) {
+        $("authScreen").style.display = "none";
+        $("authScreen").classList.add("hidden");
+    }
+
+    if ($("appScreen")) {
+        $("appScreen").style.display = "block";
+        $("appScreen").classList.remove("hidden");
+    }
 }
+
+/* ==========================================
+   PAGE NAVIGATION
+========================================== */
 
 function showPage(page) {
     document.querySelectorAll("[id^='page-']").forEach(element => {
         element.style.display = "none";
+        element.classList.add("hidden");
     });
 
     const selected = $("page-" + page);
-    if (selected) selected.style.display = "block";
+
+    if (selected) {
+        selected.style.display = "block";
+        selected.classList.remove("hidden");
+    }
 
     document.querySelectorAll("[data-page]").forEach(button => {
         button.classList.toggle(
@@ -71,15 +210,25 @@ function showPage(page) {
         );
     });
 
-    if ($("sidebar")) $("sidebar").classList.remove("open");
+    $("sidebar")?.classList.remove("open");
 
-    if (page === "home") loadProducts();
+    if (page === "home") {
+        renderProducts();
+    }
+
     if (page === "listings") loadMyListings();
     if (page === "profile") loadProfile();
     if (page === "cart") loadCart();
     if (page === "wishlist") loadWishlist();
     if (page === "orders") loadOrders();
+
+    if (page === "chat") showChatNotice();
+    if (page === "reviews") showReviewsNotice();
 }
+
+/* ==========================================
+   SESSION
+========================================== */
 
 async function checkSession() {
     try {
@@ -87,33 +236,42 @@ async function checkSession() {
 
         if (data.logged_in && data.user) {
             currentUser = data.user;
+
             showApp();
+
             await loadProducts();
         } else {
             currentUser = null;
             showAuth();
         }
     } catch (error) {
+        console.error("Session:", error);
         currentUser = null;
         showAuth();
     }
 }
 
-// LOGIN
+/* ==========================================
+   LOGIN
+========================================== */
 
 async function loginUser(event) {
-    if (event) event.preventDefault();
+    event?.preventDefault();
 
     const email = $("loginEmail")?.value.trim();
     const password = $("loginPassword")?.value;
 
     if (!email || !password) {
-        message("authMessage", "Enter email and password.", true);
+        showMessage(
+            "authMessage",
+            "Enter your email and password.",
+            true
+        );
         return;
     }
 
     const button = $("loginButton");
-    if (button) button.disabled = true;
+    setButtonLoading(button, true, "Login");
 
     try {
         const data = await request("/api/login", {
@@ -122,32 +280,46 @@ async function loginUser(event) {
         });
 
         currentUser = data.user || null;
+
+        if (!currentUser) {
+            throw new Error("Login response did not contain user information.");
+        }
+
         showApp();
+        showMessage("authMessage", "Login successful.");
+
         await loadProducts();
         showPage("home");
+
     } catch (error) {
-        message("authMessage", error.message, true);
+        showMessage("authMessage", error.message, true);
     } finally {
-        if (button) button.disabled = false;
+        setButtonLoading(button, false, "Login");
     }
 }
 
-// SIGNUP
+/* ==========================================
+   SIGNUP
+========================================== */
 
 async function signupUser(event) {
-    if (event) event.preventDefault();
+    event?.preventDefault();
 
     const name = $("signupName")?.value.trim();
     const email = $("signupEmail")?.value.trim();
     const password = $("signupPassword")?.value;
 
     if (!name || !email || !password) {
-        message("authMessage", "Please fill in all fields.", true);
+        showMessage(
+            "authMessage",
+            "Please complete all required fields.",
+            true
+        );
         return;
     }
 
     const button = $("signupButton");
-    if (button) button.disabled = true;
+    setButtonLoading(button, true, "Sign Up");
 
     try {
         const data = await request("/api/signup", {
@@ -162,75 +334,132 @@ async function signupUser(event) {
 
         if (data.user) {
             currentUser = data.user;
+
             showApp();
             await loadProducts();
             showPage("home");
         } else {
-            message(
+            showMessage(
                 "authMessage",
                 data.message || "Account created. Please log in."
             );
         }
+
     } catch (error) {
-        message("authMessage", error.message, true);
+        showMessage("authMessage", error.message, true);
     } finally {
-        if (button) button.disabled = false;
+        setButtonLoading(button, false, "Sign Up");
     }
 }
 
-// LOGOUT
+/* ==========================================
+   LOGOUT
+========================================== */
 
 async function logoutUser() {
     try {
-        await request("/api/logout", { method: "POST" });
+        await request("/api/logout", {
+            method: "POST"
+        });
     } catch (error) {
-        console.error(error);
+        console.error("Logout:", error);
     }
 
     currentUser = null;
+    allProducts = [];
+    myProducts = [];
+    cartItems = [];
+    wishlistItems = [];
+
     showAuth();
 }
 
-// PRODUCTS
+/* ==========================================
+   PRODUCTS
+========================================== */
 
-function getImage(product) {
-    if (product.images && product.images.length) {
-        return product.images[0];
+async function loadProducts() {
+    const container = $("productGrid");
+
+    if (container && !allProducts.length) {
+        container.textContent = "Loading products...";
     }
 
-    if (product.image_url) {
-        try {
-            const parsed = JSON.parse(product.image_url);
-            if (Array.isArray(parsed)) return parsed[0] || "";
-        } catch {}
+    try {
+        const data = await request("/api/listings");
 
-        return product.image_url;
+        allProducts = getArray(data, ["listings", "data"]);
+
+        renderProducts();
+
+    } catch (error) {
+        console.error("Products:", error);
+
+        if (container) {
+            container.textContent =
+                "Unable to load products: " + error.message;
+        }
     }
-
-    return "";
 }
 
-function renderProducts(products, containerId = "productGrid") {
+/* ==========================================
+   PRODUCT FILTERING
+========================================== */
+
+function getFilteredProducts() {
+    return allProducts.filter(product => {
+        const categoryMatch =
+            !activeCategory ||
+            product.category === activeCategory;
+
+        const combinedText = [
+            product.title,
+            product.description,
+            product.category,
+            product.location
+        ].join(" ").toLowerCase();
+
+        const searchMatch =
+            !searchText ||
+            combinedText.includes(searchText);
+
+        return categoryMatch && searchMatch;
+    });
+}
+
+/* ==========================================
+   PRODUCT DISPLAY
+========================================== */
+
+function renderProducts(products = getFilteredProducts(), containerId = "productGrid") {
     const container = $(containerId);
     if (!container) return;
 
     container.innerHTML = "";
 
-    if (!products || products.length === 0) {
+    if (!products.length) {
         container.textContent = "No products found.";
         return;
     }
 
     products.forEach(product => {
-        const card = document.createElement("div");
+        const card = document.createElement("article");
         card.className = "product-card";
 
-        const image = getImage(product);
+        const image = document.createElement("img");
 
-        const img = document.createElement("img");
-        img.src = image || "";
-        img.alt = product.title || "Product";
-        img.style.maxWidth = "100%";
+        image.src = getImage(product) ||
+            "https://placehold.co/400x300?text=No+Image";
+
+        image.alt = product.title || "Product";
+        image.loading = "lazy";
+
+        // Fix: if the image URL itself is broken, fall back to a placeholder
+        // instead of leaving a dead image icon on screen.
+        image.addEventListener("error", () => {
+            image.onerror = null;
+            image.src = "https://placehold.co/400x300?text=No+Image";
+        });
 
         const title = document.createElement("h3");
         title.textContent = product.title || "Untitled Product";
@@ -244,88 +473,178 @@ function renderProducts(products, containerId = "productGrid") {
         const location = document.createElement("p");
         location.textContent = product.location || "";
 
-        const viewButton = document.createElement("button");
-        viewButton.textContent = "View Details";
-        viewButton.addEventListener("click", () => {
-            alert(
-                "Product: " + (product.title || "") +
-                "\nPrice: ₹" + (product.price ?? "") +
-                "\nDescription: " + (product.description || "") +
-                "\nLocation: " + (product.location || "") +
-                "\nSeller Phone: " + (product.phone || "")
-            );
+        const view = document.createElement("button");
+        view.type = "button";
+        view.textContent = "View Details";
+        view.addEventListener("click", () => {
+            showProductDetails(product.id);
         });
 
-        const cartButton = document.createElement("button");
-        cartButton.textContent = "Add to Cart";
-        cartButton.addEventListener("click", () => {
+        const cart = document.createElement("button");
+        cart.type = "button";
+        cart.textContent = "Add to Cart";
+        cart.addEventListener("click", () => {
             addToCart(product.id);
         });
 
-        const wishButton = document.createElement("button");
-        wishButton.textContent = "Add to Wishlist";
-        wishButton.addEventListener("click", () => {
+        const wishlist = document.createElement("button");
+        wishlist.type = "button";
+        wishlist.textContent = "Add to Wishlist";
+        wishlist.addEventListener("click", () => {
             addToWishlist(product.id);
         });
 
         card.append(
-            img,
+            image,
             title,
             price,
             category,
             location,
-            viewButton,
-            cartButton,
-            wishButton
+            view,
+            cart,
+            wishlist
         );
 
         container.appendChild(card);
     });
 }
 
-async function loadProducts() {
-    try {
-        const data = await request("/api/listings");
-        allProducts = Array.isArray(data)
-            ? data
-            : (data.listings || []);
+/* ==========================================
+   PRODUCT DETAILS
+========================================== */
 
-        renderProducts(allProducts);
-    } catch (error) {
-        console.error("Products:", error);
-        message("sellMessage", error.message, true);
+function showProductDetails(id) {
+    const product = allProducts.find(
+        item => String(item.id) === String(id)
+    );
+
+    if (!product) return;
+
+    currentDetailProduct = product;
+
+    let modal = $("productDetailsModal");
+
+    if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "productDetailsModal";
+        modal.style.cssText = `
+            position:fixed;
+            inset:0;
+            z-index:9999;
+            background:rgba(0,0,0,.75);
+            overflow:auto;
+            padding:20px;
+        `;
+
+        document.body.appendChild(modal);
     }
+
+    const images = getImages(product);
+
+    modal.innerHTML = `
+        <div style="
+            background:white;
+            color:#222;
+            max-width:700px;
+            margin:30px auto;
+            padding:20px;
+            border-radius:12px;
+        ">
+            <button type="button" id="closeProductDetails">
+                Close
+            </button>
+
+            <h2>${escapeHTML(product.title)}</h2>
+
+            <h3>₹${escapeHTML(product.price)}</h3>
+
+            ${images.map(image => `
+                <img
+                    src="${escapeHTML(image)}"
+                    alt="Product image"
+                    style="width:100%;max-width:300px;margin:5px;"
+                >
+            `).join("")}
+
+            <p><strong>Category:</strong>
+                ${escapeHTML(product.category)}</p>
+
+            <p><strong>Condition:</strong>
+                ${escapeHTML(product.condition)}</p>
+
+            <p><strong>Location:</strong>
+                ${escapeHTML(product.location)}</p>
+
+            <p><strong>Description:</strong><br>
+                ${escapeHTML(product.description)}</p>
+
+            <p><strong>Seller phone:</strong>
+                ${escapeHTML(product.phone)}</p>
+
+            ${product.video_url ? `
+                <video controls style="width:100%;max-width:450px;">
+                    <source src="${escapeHTML(product.video_url)}">
+                </video>
+            ` : ""}
+
+            <button type="button" id="detailAddCart">
+                Add to Cart
+            </button>
+
+            <button type="button" id="detailAddWishlist">
+                Add to Wishlist
+            </button>
+        </div>
+    `;
+
+    modal.style.display = "block";
+
+    $("closeProductDetails").onclick = () => {
+        modal.style.display = "none";
+    };
+
+    $("detailAddCart").onclick = () => {
+        addToCart(product.id);
+    };
+
+    $("detailAddWishlist").onclick = () => {
+        addToWishlist(product.id);
+    };
 }
 
-// SEARCH
+/* ==========================================
+   SEARCH
+========================================== */
 
 function searchProducts() {
-    const search = $("searchInput")?.value.toLowerCase().trim() || "";
+    searchText =
+        ($("searchInput")?.value || "").trim().toLowerCase();
 
-    const filtered = allProducts.filter(product =>
-        (product.title || "").toLowerCase().includes(search) ||
-        (product.description || "").toLowerCase().includes(search) ||
-        (product.category || "").toLowerCase().includes(search)
-    );
-
-    renderProducts(filtered);
+    renderProducts();
 }
 
-// CATEGORY
+/* ==========================================
+   CATEGORY
+========================================== */
 
 function filterCategory(category) {
-    const filtered = allProducts.filter(product =>
-        product.category === category
-    );
+    activeCategory = category || "";
+    searchText = "";
+
+    if ($("searchInput")) {
+        $("searchInput").value = "";
+    }
 
     showPage("home");
-    renderProducts(filtered);
+    renderProducts();
 }
 
-// PUBLISH PRODUCT
+/* ==========================================
+   PUBLISH PRODUCT
+========================================== */
 
 async function publishProduct(event) {
-    if (event) event.preventDefault();
+    event?.preventDefault();
 
     const title = $("productTitle")?.value.trim();
     const price = $("productPrice")?.value;
@@ -336,7 +655,11 @@ async function publishProduct(event) {
     const description = $("productDescription")?.value.trim();
 
     if (!title || !price || !category || !description) {
-        message("sellMessage", "Please fill in all required fields.", true);
+        showMessage(
+            "sellMessage",
+            "Please complete all required fields.",
+            true
+        );
         return;
     }
 
@@ -362,12 +685,17 @@ async function publishProduct(event) {
         formData.append("video", video);
     }
 
-    for (const document of documents) {
-        formData.append("documents", document);
+    // Fix: the loop variable here was named "document", which shadowed the
+    // global `document` object (window.document) for the whole loop body.
+    // Harmless today only because nothing inside the loop touched
+    // `document.*`, but it's a silent bug waiting to happen on the next
+    // edit. Renamed to "file" to match its actual meaning.
+    for (const file of documents) {
+        formData.append("documents", file);
     }
 
     const button = $("publishButton");
-    if (button) button.disabled = true;
+    setButtonLoading(button, true, "Publish Product");
 
     try {
         await request("/api/listings", {
@@ -375,48 +703,73 @@ async function publishProduct(event) {
             body: formData
         });
 
-        message("sellMessage", "Product published successfully!");
+        showMessage(
+            "sellMessage",
+            "Product published successfully!"
+        );
 
-        if ($("productTitle")) $("productTitle").value = "";
-        if ($("productPrice")) $("productPrice").value = "";
-        if ($("productDescription")) $("productDescription").value = "";
-        if ($("productLocation")) $("productLocation").value = "";
-        if ($("productPhone")) $("productPhone").value = "";
-        if ($("productImages")) $("productImages").value = "";
-        if ($("productVideo")) $("productVideo").value = "";
-        if ($("productDocuments")) $("productDocuments").value = "";
+        [
+            "productTitle",
+            "productPrice",
+            "productLocation",
+            "productPhone",
+            "productDescription",
+            "productImages",
+            "productVideo",
+            "productDocuments"
+        ].forEach(id => {
+            if ($(id)) $(id).value = "";
+        });
+
+        if ($("productCategory")) {
+            $("productCategory").selectedIndex = 0;
+        }
+
+        if ($("productCondition")) {
+            $("productCondition").selectedIndex = 0;
+        }
 
         await loadProducts();
+        await loadMyListings();
+
     } catch (error) {
-        message("sellMessage", error.message, true);
+        showMessage("sellMessage", error.message, true);
     } finally {
-        if (button) button.disabled = false;
+        setButtonLoading(button, false, "Publish Product");
     }
 }
 
-// MY LISTINGS
+/* ==========================================
+   MY LISTINGS
+========================================== */
 
 async function loadMyListings() {
+    const container = $("myListingsGrid");
+    if (!container) return;
+
+    container.textContent = "Loading your listings...";
+
     try {
         const data = await request("/api/my-listings");
 
-        myProducts = Array.isArray(data)
-            ? data
-            : (data.listings || []);
-
-        const container = $("myListingsGrid");
-        if (!container) return;
+        myProducts = getArray(data, ["listings", "data"]);
 
         container.innerHTML = "";
 
         if (!myProducts.length) {
-            container.textContent = "You have not listed any products yet.";
+            container.textContent =
+                "You have not listed any products yet.";
             return;
         }
 
         myProducts.forEach(product => {
-            const item = document.createElement("div");
-            item.className = "product-card";
+            const card = document.createElement("div");
+            card.className = "product-card";
+
+            const image = document.createElement("img");
+            image.src = getImage(product) ||
+                "https://placehold.co/400x300?text=No+Image";
+            image.alt = product.title || "Product";
 
             const title = document.createElement("h3");
             title.textContent = product.title || "";
@@ -425,32 +778,40 @@ async function loadMyListings() {
             price.textContent = "₹" + (product.price ?? "");
 
             const deleteButton = document.createElement("button");
+            deleteButton.type = "button";
             deleteButton.textContent = "Delete Listing";
 
             deleteButton.addEventListener("click", async () => {
-                if (!confirm("Delete this listing?")) return;
+                if (!confirm("Are you sure you want to delete this listing?")) {
+                    return;
+                }
 
                 try {
-                    await request("/api/listings/" + encodeURIComponent(product.id), {
-                        method: "DELETE"
-                    });
+                    await request(
+                        "/api/listings/" + encodeURIComponent(product.id),
+                        { method: "DELETE" }
+                    );
 
                     await loadMyListings();
                     await loadProducts();
+
                 } catch (error) {
                     alert(error.message);
                 }
             });
 
-            item.append(title, price, deleteButton);
-            container.appendChild(item);
+            card.append(image, title, price, deleteButton);
+            container.appendChild(card);
         });
+
     } catch (error) {
-        console.error(error);
+        container.textContent = error.message;
     }
 }
 
-// PROFILE
+/* ==========================================
+   PROFILE
+========================================== */
 
 async function loadProfile() {
     try {
@@ -468,13 +829,14 @@ async function loadProfile() {
         if ($("profileLocation")) {
             $("profileLocation").value = profile.location || "";
         }
+
     } catch (error) {
         console.error("Profile:", error);
     }
 }
 
 async function saveProfile(event) {
-    if (event) event.preventDefault();
+    event?.preventDefault();
 
     const profile = {
         display_name: $("profileName")?.value.trim() || "",
@@ -488,13 +850,19 @@ async function saveProfile(event) {
             body: profile
         });
 
-        alert("Profile saved successfully.");
+        showMessage(
+            "profileMessage",
+            "Profile saved successfully."
+        );
+
     } catch (error) {
-        alert(error.message);
+        showMessage("profileMessage", error.message, true);
     }
 }
 
-// CART
+/* ==========================================
+   CART
+========================================== */
 
 async function addToCart(listingId) {
     try {
@@ -507,19 +875,24 @@ async function addToCart(listingId) {
         });
 
         alert("Product added to cart.");
+
         await loadCart();
+
     } catch (error) {
         alert(error.message);
     }
 }
 
 async function loadCart() {
+    const container = $("cartContent");
+    if (!container) return;
+
+    container.textContent = "Loading cart...";
+
     try {
         const data = await request("/api/cart");
-        cartItems = Array.isArray(data) ? data : (data.cart || []);
 
-        const container = $("cartContent");
-        if (!container) return;
+        cartItems = getArray(data, ["cart", "items", "data"]);
 
         container.innerHTML = "";
 
@@ -529,43 +902,66 @@ async function loadCart() {
         }
 
         cartItems.forEach(item => {
-            const row = document.createElement("div");
-            row.textContent =
-                "Product ID: " + (item.listing_id || item.id || "") +
-                " | Quantity: " + (item.quantity || 1);
+            const product = item.listing || item.product || item;
 
+            const row = document.createElement("div");
+            row.className = "product-card";
+
+            const title = document.createElement("h3");
+            title.textContent = product.title || "Product";
+
+            const price = document.createElement("p");
+            price.textContent = "₹" + (product.price ?? "");
+
+            const quantity = document.createElement("p");
+            quantity.textContent =
+                "Quantity: " + (item.quantity || 1);
+
+            row.append(title, price, quantity);
             container.appendChild(row);
         });
+
     } catch (error) {
-        console.error("Cart:", error);
+        container.textContent = error.message;
     }
 }
 
-// WISHLIST
+/* ==========================================
+   WISHLIST
+========================================== */
 
 async function addToWishlist(listingId) {
     try {
         await request("/api/wishlist", {
             method: "POST",
-            body: { listing_id: listingId }
+            body: {
+                listing_id: listingId
+            }
         });
 
-        alert("Added to wishlist.");
+        alert("Product added to wishlist.");
+
         await loadWishlist();
+
     } catch (error) {
         alert(error.message);
     }
 }
 
 async function loadWishlist() {
+    const container = $("wishlistContent");
+    if (!container) return;
+
+    container.textContent = "Loading wishlist...";
+
     try {
         const data = await request("/api/wishlist");
-        wishlistItems = Array.isArray(data)
-            ? data
-            : (data.wishlist || []);
 
-        const container = $("wishlistContent");
-        if (!container) return;
+        wishlistItems = getArray(data, [
+            "wishlist",
+            "items",
+            "data"
+        ]);
 
         container.innerHTML = "";
 
@@ -575,28 +971,40 @@ async function loadWishlist() {
         }
 
         wishlistItems.forEach(item => {
-            const row = document.createElement("div");
-            row.textContent =
-                "Product ID: " + (item.listing_id || item.id || "");
+            const product = item.listing || item.product || item;
 
+            const row = document.createElement("div");
+            row.className = "product-card";
+
+            const title = document.createElement("h3");
+            title.textContent = product.title || "Product";
+
+            const price = document.createElement("p");
+            price.textContent = "₹" + (product.price ?? "");
+
+            row.append(title, price);
             container.appendChild(row);
         });
+
     } catch (error) {
-        console.error("Wishlist:", error);
+        container.textContent = error.message;
     }
 }
 
-// ORDERS
+/* ==========================================
+   ORDERS
+========================================== */
 
 async function loadOrders() {
+    const container = $("ordersContent");
+    if (!container) return;
+
+    container.textContent = "Loading orders...";
+
     try {
         const data = await request("/api/orders");
-        const orders = Array.isArray(data)
-            ? data
-            : (data.orders || []);
 
-        const container = $("ordersContent");
-        if (!container) return;
+        const orders = getArray(data, ["orders", "data"]);
 
         container.innerHTML = "";
 
@@ -607,27 +1015,60 @@ async function loadOrders() {
 
         orders.forEach(order => {
             const row = document.createElement("div");
-            row.textContent =
-                "Order ID: " + (order.id || "") +
-                " | Status: " + (order.status || "Pending");
+            row.className = "product-card";
 
+            const title = document.createElement("h3");
+            title.textContent = "Order #" + (order.id || "");
+
+            const status = document.createElement("p");
+            status.textContent =
+                "Status: " + (order.status || "Pending");
+
+            row.append(title, status);
             container.appendChild(row);
         });
+
     } catch (error) {
-        console.error("Orders:", error);
+        container.textContent = error.message;
     }
 }
 
-// LANGUAGE
+/* ==========================================
+   CHAT
+========================================== */
+
+function showChatNotice() {
+    const container = $("chatContent");
+    if (!container) return;
+
+    container.textContent =
+        "Messaging service needs its backend API and database connection.";
+}
+
+/* ==========================================
+   REVIEWS
+========================================== */
+
+function showReviewsNotice() {
+    const container = $("reviewsContent");
+    if (!container) return;
+
+    container.textContent =
+        "Reviews service needs its backend API and database connection.";
+}
+
+/* ==========================================
+   LANGUAGE
+========================================== */
 
 function setupLanguage() {
     const selector = $("languageSelect");
     if (!selector) return;
 
-    const savedLanguage = localStorage.getItem("oldElectronicLanguage");
+    const saved = localStorage.getItem("oldElectronicLanguage");
 
-    if (savedLanguage) {
-        selector.value = savedLanguage;
+    if (saved) {
+        selector.value = saved;
     }
 
     selector.addEventListener("change", () => {
@@ -635,11 +1076,14 @@ function setupLanguage() {
             "oldElectronicLanguage",
             selector.value
         );
+
         alert("Language preference saved.");
     });
 }
 
-// NAVIGATION
+/* ==========================================
+   NAVIGATION EVENTS
+========================================== */
 
 function setupNavigation() {
     document.querySelectorAll("[data-page]").forEach(button => {
@@ -659,18 +1103,28 @@ function setupNavigation() {
     });
 }
 
-// BUTTON EVENTS
+/* ==========================================
+   EVENT SETUP
+========================================== */
 
 function setupEvents() {
-    $("loginForm")?.addEventListener("submit", loginUser);
-    $("signupForm")?.addEventListener("submit", signupUser);
 
-    $("loginButton")?.addEventListener("click", loginUser);
-    $("signupButton")?.addEventListener("click", signupUser);
+    if ($("loginForm")) {
+        $("loginForm").addEventListener("submit", loginUser);
+    } else {
+        $("loginButton")?.addEventListener("click", loginUser);
+    }
+
+    if ($("signupForm")) {
+        $("signupForm").addEventListener("submit", signupUser);
+    } else {
+        $("signupButton")?.addEventListener("click", signupUser);
+    }
 
     $("logoutButton")?.addEventListener("click", logoutUser);
 
     $("publishButton")?.addEventListener("click", publishProduct);
+
     $("saveProfileButton")?.addEventListener("click", saveProfile);
 
     $("searchButton")?.addEventListener("click", searchProducts);
@@ -686,9 +1140,12 @@ function setupEvents() {
         if ($("signupForm")) $("signupForm").style.display = "none";
         if ($("loginForm")) $("loginForm").style.display = "block";
     });
+
 }
 
-// START APP
+/* ==========================================
+   START APPLICATION
+========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
     setupEvents();
