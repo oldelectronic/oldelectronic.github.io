@@ -16,6 +16,10 @@ let activeCategory = "";
 let searchText = "";
 let currentDetailProduct = null;
 
+let activeChatUser = "";
+let activeChatListing = "";
+let chatRefreshTimer = null;
+
 const $ = (id) => document.getElementById(id);
 
 /* ==========================================
@@ -26,18 +30,12 @@ async function request(url, options = {}) {
     const config = {
         method: options.method || "GET",
         credentials: "same-origin",
-        headers: {
-            ...(options.headers || {})
-        }
+        headers: { ...(options.headers || {}) }
     };
 
     if (options.body !== undefined) {
         if (options.body instanceof FormData) {
             config.body = options.body;
-        } else if (typeof options.body === "string") {
-            config.body = options.body;
-            config.headers["Content-Type"] =
-                config.headers["Content-Type"] || "application/json";
         } else {
             config.body = JSON.stringify(options.body);
             config.headers["Content-Type"] = "application/json";
@@ -53,7 +51,6 @@ async function request(url, options = {}) {
     }
 
     const text = await response.text();
-
     let data = {};
 
     try {
@@ -81,9 +78,7 @@ function getArray(data, keys = []) {
     if (Array.isArray(data)) return data;
 
     for (const key of keys) {
-        if (Array.isArray(data?.[key])) {
-            return data[key];
-        }
+        if (Array.isArray(data?.[key])) return data[key];
     }
 
     return [];
@@ -105,28 +100,6 @@ function escapeHTML(value) {
         '"': "&quot;",
         "'": "&#039;"
     })[char]);
-}
-
-function getImage(product) {
-    if (Array.isArray(product.images) && product.images.length) {
-        return product.images[0];
-    }
-
-    if (product.image_url) {
-        try {
-            const parsed = JSON.parse(product.image_url);
-
-            if (Array.isArray(parsed)) {
-                return parsed[0] || "";
-            }
-        } catch {
-            return product.image_url;
-        }
-
-        return product.image_url;
-    }
-
-    return "";
 }
 
 function getImages(product) {
@@ -151,6 +124,10 @@ function getImages(product) {
     return [];
 }
 
+function getImage(product) {
+    return getImages(product)[0] || "";
+}
+
 function setButtonLoading(button, loading, originalText) {
     if (!button) return;
 
@@ -158,11 +135,24 @@ function setButtonLoading(button, loading, originalText) {
     button.textContent = loading ? "Please wait..." : originalText;
 }
 
+function getCurrentUserId() {
+    return currentUser?.id || currentUser?.user_id || "";
+}
+
+function stopChatRefresh() {
+    if (chatRefreshTimer) {
+        clearInterval(chatRefreshTimer);
+        chatRefreshTimer = null;
+    }
+}
+
 /* ==========================================
    AUTH SCREENS
 ========================================== */
 
 function showAuth() {
+    stopChatRefresh();
+
     if ($("authScreen")) {
         $("authScreen").style.display = "block";
         $("authScreen").classList.remove("hidden");
@@ -212,17 +202,17 @@ function showPage(page) {
 
     $("sidebar")?.classList.remove("open");
 
-    if (page === "home") {
-        renderProducts();
+    if (page !== "chat") {
+        stopChatRefresh();
     }
 
+    if (page === "home") renderProducts();
     if (page === "listings") loadMyListings();
     if (page === "profile") loadProfile();
     if (page === "cart") loadCart();
     if (page === "wishlist") loadWishlist();
     if (page === "orders") loadOrders();
-
-    if (page === "chat") showChatNotice();
+    if (page === "chat") showChatInterface();
     if (page === "reviews") showReviewsNotice();
 }
 
@@ -238,8 +228,8 @@ async function checkSession() {
             currentUser = data.user;
 
             showApp();
-
             await loadProducts();
+            showPage("home");
         } else {
             currentUser = null;
             showAuth();
@@ -262,11 +252,7 @@ async function loginUser(event) {
     const password = $("loginPassword")?.value;
 
     if (!email || !password) {
-        showMessage(
-            "authMessage",
-            "Enter your email and password.",
-            true
-        );
+        showMessage("authMessage", "Enter your email and password.", true);
         return;
     }
 
@@ -286,8 +272,6 @@ async function loginUser(event) {
         }
 
         showApp();
-        showMessage("authMessage", "Login successful.");
-
         await loadProducts();
         showPage("home");
 
@@ -310,11 +294,7 @@ async function signupUser(event) {
     const password = $("signupPassword")?.value;
 
     if (!name || !email || !password) {
-        showMessage(
-            "authMessage",
-            "Please complete all required fields.",
-            true
-        );
+        showMessage("authMessage", "Please complete all required fields.", true);
         return;
     }
 
@@ -332,9 +312,8 @@ async function signupUser(event) {
             }
         });
 
-        if (data.user) {
+        if (data.user && data.session) {
             currentUser = data.user;
-
             showApp();
             await loadProducts();
             showPage("home");
@@ -357,10 +336,10 @@ async function signupUser(event) {
 ========================================== */
 
 async function logoutUser() {
+    stopChatRefresh();
+
     try {
-        await request("/api/logout", {
-            method: "POST"
-        });
+        await request("/api/logout", { method: "POST" });
     } catch (error) {
         console.error("Logout:", error);
     }
@@ -370,6 +349,9 @@ async function logoutUser() {
     myProducts = [];
     cartItems = [];
     wishlistItems = [];
+
+    activeChatUser = "";
+    activeChatListing = "";
 
     showAuth();
 }
@@ -381,7 +363,7 @@ async function logoutUser() {
 async function loadProducts() {
     const container = $("productGrid");
 
-    if (container && !allProducts.length) {
+    if (container) {
         container.textContent = "Loading products...";
     }
 
@@ -389,15 +371,13 @@ async function loadProducts() {
         const data = await request("/api/listings");
 
         allProducts = getArray(data, ["listings", "data"]);
-
         renderProducts();
 
     } catch (error) {
         console.error("Products:", error);
 
         if (container) {
-            container.textContent =
-                "Unable to load products: " + error.message;
+            container.textContent = "Unable to load products: " + error.message;
         }
     }
 }
@@ -409,8 +389,7 @@ async function loadProducts() {
 function getFilteredProducts() {
     return allProducts.filter(product => {
         const categoryMatch =
-            !activeCategory ||
-            product.category === activeCategory;
+            !activeCategory || product.category === activeCategory;
 
         const combinedText = [
             product.title,
@@ -420,8 +399,7 @@ function getFilteredProducts() {
         ].join(" ").toLowerCase();
 
         const searchMatch =
-            !searchText ||
-            combinedText.includes(searchText);
+            !searchText || combinedText.includes(searchText);
 
         return categoryMatch && searchMatch;
     });
@@ -454,8 +432,6 @@ function renderProducts(products = getFilteredProducts(), containerId = "product
         image.alt = product.title || "Product";
         image.loading = "lazy";
 
-        // Fix: if the image URL itself is broken, fall back to a placeholder
-        // instead of leaving a dead image icon on screen.
         image.addEventListener("error", () => {
             image.onerror = null;
             image.src = "https://placehold.co/400x300?text=No+Image";
@@ -494,6 +470,13 @@ function renderProducts(products = getFilteredProducts(), containerId = "product
             addToWishlist(product.id);
         });
 
+        const chat = document.createElement("button");
+        chat.type = "button";
+        chat.textContent = "Chat with Seller";
+        chat.addEventListener("click", () => {
+            startProductChat(product);
+        });
+
         card.append(
             image,
             title,
@@ -502,7 +485,8 @@ function renderProducts(products = getFilteredProducts(), containerId = "product
             location,
             view,
             cart,
-            wishlist
+            wishlist,
+            chat
         );
 
         container.appendChild(card);
@@ -527,6 +511,7 @@ function showProductDetails(id) {
     if (!modal) {
         modal = document.createElement("div");
         modal.id = "productDetailsModal";
+
         modal.style.cssText = `
             position:fixed;
             inset:0;
@@ -550,12 +535,9 @@ function showProductDetails(id) {
             padding:20px;
             border-radius:12px;
         ">
-            <button type="button" id="closeProductDetails">
-                Close
-            </button>
+            <button type="button" id="closeProductDetails">Close</button>
 
             <h2>${escapeHTML(product.title)}</h2>
-
             <h3>₹${escapeHTML(product.price)}</h3>
 
             ${images.map(image => `
@@ -566,20 +548,15 @@ function showProductDetails(id) {
                 >
             `).join("")}
 
-            <p><strong>Category:</strong>
-                ${escapeHTML(product.category)}</p>
-
-            <p><strong>Condition:</strong>
-                ${escapeHTML(product.condition)}</p>
-
-            <p><strong>Location:</strong>
-                ${escapeHTML(product.location)}</p>
+            <p><strong>Category:</strong> ${escapeHTML(product.category)}</p>
+            <p><strong>Condition:</strong> ${escapeHTML(product.condition)}</p>
+            <p><strong>Location:</strong> ${escapeHTML(product.location)}</p>
 
             <p><strong>Description:</strong><br>
-                ${escapeHTML(product.description)}</p>
+                ${escapeHTML(product.description)}
+            </p>
 
-            <p><strong>Seller phone:</strong>
-                ${escapeHTML(product.phone)}</p>
+            <p><strong>Seller phone:</strong> ${escapeHTML(product.phone)}</p>
 
             ${product.video_url ? `
                 <video controls style="width:100%;max-width:450px;">
@@ -587,13 +564,9 @@ function showProductDetails(id) {
                 </video>
             ` : ""}
 
-            <button type="button" id="detailAddCart">
-                Add to Cart
-            </button>
-
-            <button type="button" id="detailAddWishlist">
-                Add to Wishlist
-            </button>
+            <button type="button" id="detailAddCart">Add to Cart</button>
+            <button type="button" id="detailAddWishlist">Add to Wishlist</button>
+            <button type="button" id="detailChatSeller">Chat with Seller</button>
         </div>
     `;
 
@@ -603,12 +576,12 @@ function showProductDetails(id) {
         modal.style.display = "none";
     };
 
-    $("detailAddCart").onclick = () => {
-        addToCart(product.id);
-    };
+    $("detailAddCart").onclick = () => addToCart(product.id);
+    $("detailAddWishlist").onclick = () => addToWishlist(product.id);
 
-    $("detailAddWishlist").onclick = () => {
-        addToWishlist(product.id);
+    $("detailChatSeller").onclick = () => {
+        modal.style.display = "none";
+        startProductChat(product);
     };
 }
 
@@ -617,9 +590,7 @@ function showProductDetails(id) {
 ========================================== */
 
 function searchProducts() {
-    searchText =
-        ($("searchInput")?.value || "").trim().toLowerCase();
-
+    searchText = ($("searchInput")?.value || "").trim().toLowerCase();
     renderProducts();
 }
 
@@ -655,11 +626,7 @@ async function publishProduct(event) {
     const description = $("productDescription")?.value.trim();
 
     if (!title || !price || !category || !description) {
-        showMessage(
-            "sellMessage",
-            "Please complete all required fields.",
-            true
-        );
+        showMessage("sellMessage", "Please complete all required fields.", true);
         return;
     }
 
@@ -685,11 +652,6 @@ async function publishProduct(event) {
         formData.append("video", video);
     }
 
-    // Fix: the loop variable here was named "document", which shadowed the
-    // global `document` object (window.document) for the whole loop body.
-    // Harmless today only because nothing inside the loop touched
-    // `document.*`, but it's a silent bug waiting to happen on the next
-    // edit. Renamed to "file" to match its actual meaning.
     for (const file of documents) {
         formData.append("documents", file);
     }
@@ -703,10 +665,7 @@ async function publishProduct(event) {
             body: formData
         });
 
-        showMessage(
-            "sellMessage",
-            "Product published successfully!"
-        );
+        showMessage("sellMessage", "Product published successfully!");
 
         [
             "productTitle",
@@ -721,13 +680,8 @@ async function publishProduct(event) {
             if ($(id)) $(id).value = "";
         });
 
-        if ($("productCategory")) {
-            $("productCategory").selectedIndex = 0;
-        }
-
-        if ($("productCondition")) {
-            $("productCondition").selectedIndex = 0;
-        }
+        if ($("productCategory")) $("productCategory").selectedIndex = 0;
+        if ($("productCondition")) $("productCondition").selectedIndex = 0;
 
         await loadProducts();
         await loadMyListings();
@@ -751,14 +705,12 @@ async function loadMyListings() {
 
     try {
         const data = await request("/api/my-listings");
-
         myProducts = getArray(data, ["listings", "data"]);
 
         container.innerHTML = "";
 
         if (!myProducts.length) {
-            container.textContent =
-                "You have not listed any products yet.";
+            container.textContent = "You have not listed any products yet.";
             return;
         }
 
@@ -850,10 +802,7 @@ async function saveProfile(event) {
             body: profile
         });
 
-        showMessage(
-            "profileMessage",
-            "Profile saved successfully."
-        );
+        showMessage("profileMessage", "Profile saved successfully.");
 
     } catch (error) {
         showMessage("profileMessage", error.message, true);
@@ -875,7 +824,6 @@ async function addToCart(listingId) {
         });
 
         alert("Product added to cart.");
-
         await loadCart();
 
     } catch (error) {
@@ -891,7 +839,6 @@ async function loadCart() {
 
     try {
         const data = await request("/api/cart");
-
         cartItems = getArray(data, ["cart", "items", "data"]);
 
         container.innerHTML = "";
@@ -914,8 +861,7 @@ async function loadCart() {
             price.textContent = "₹" + (product.price ?? "");
 
             const quantity = document.createElement("p");
-            quantity.textContent =
-                "Quantity: " + (item.quantity || 1);
+            quantity.textContent = "Quantity: " + (item.quantity || 1);
 
             row.append(title, price, quantity);
             container.appendChild(row);
@@ -934,13 +880,10 @@ async function addToWishlist(listingId) {
     try {
         await request("/api/wishlist", {
             method: "POST",
-            body: {
-                listing_id: listingId
-            }
+            body: { listing_id: listingId }
         });
 
         alert("Product added to wishlist.");
-
         await loadWishlist();
 
     } catch (error) {
@@ -957,11 +900,7 @@ async function loadWishlist() {
     try {
         const data = await request("/api/wishlist");
 
-        wishlistItems = getArray(data, [
-            "wishlist",
-            "items",
-            "data"
-        ]);
+        wishlistItems = getArray(data, ["wishlist", "items", "data"]);
 
         container.innerHTML = "";
 
@@ -1003,7 +942,6 @@ async function loadOrders() {
 
     try {
         const data = await request("/api/orders");
-
         const orders = getArray(data, ["orders", "data"]);
 
         container.innerHTML = "";
@@ -1021,8 +959,7 @@ async function loadOrders() {
             title.textContent = "Order #" + (order.id || "");
 
             const status = document.createElement("p");
-            status.textContent =
-                "Status: " + (order.status || "Pending");
+            status.textContent = "Status: " + (order.status || "Pending");
 
             row.append(title, status);
             container.appendChild(row);
@@ -1034,15 +971,329 @@ async function loadOrders() {
 }
 
 /* ==========================================
-   CHAT
+   CHAT - START FROM PRODUCT
 ========================================== */
 
-function showChatNotice() {
+function startProductChat(product) {
+    if (!currentUser) {
+        alert("Please log in first.");
+        return;
+    }
+
+    const sellerId = product.User_id || product.user_id;
+
+    if (!sellerId) {
+        alert("Seller information is not available for this product.");
+        return;
+    }
+
+    if (String(sellerId) === String(getCurrentUserId())) {
+        alert("You cannot chat with yourself about your own listing.");
+        return;
+    }
+
+    activeChatUser = String(sellerId);
+    activeChatListing = String(product.id);
+
+    showPage("chat");
+    showChatInterface();
+    loadChatMessages();
+}
+
+/* ==========================================
+   CHAT - INTERFACE
+========================================== */
+
+function showChatInterface() {
     const container = $("chatContent");
     if (!container) return;
 
-    container.textContent =
-        "Messaging service needs its backend API and database connection.";
+    container.innerHTML = `
+        <div class="chat-panel">
+            <h3>Messages</h3>
+
+            <p>
+                Start a conversation from a product using
+                the "Chat with Seller" button.
+            </p>
+
+            <div style="margin:12px 0;">
+                <label for="chatUserId">Other user's ID</label>
+                <input
+                    id="chatUserId"
+                    type="text"
+                    placeholder="Enter seller or buyer user ID"
+                    style="width:100%;padding:10px;"
+                >
+            </div>
+
+            <div style="margin:12px 0;">
+                <label for="chatListingId">Listing ID (optional)</label>
+                <input
+                    id="chatListingId"
+                    type="text"
+                    placeholder="Enter product listing ID"
+                    style="width:100%;padding:10px;"
+                >
+            </div>
+
+            <button type="button" id="openChatButton">
+                Open Conversation
+            </button>
+
+            <hr>
+
+            <div id="chatConversation">
+                Select a product to start chatting with its seller.
+            </div>
+        </div>
+    `;
+
+    $("openChatButton")?.addEventListener("click", () => {
+        const userId = $("chatUserId")?.value.trim();
+        const listingId = $("chatListingId")?.value.trim();
+
+        if (!userId) {
+            alert("Please enter the other user's ID.");
+            return;
+        }
+
+        if (userId === String(getCurrentUserId())) {
+            alert("You cannot chat with yourself.");
+            return;
+        }
+
+        activeChatUser = userId;
+        activeChatListing = listingId;
+
+        loadChatMessages();
+    });
+
+    if (activeChatUser) {
+        $("chatUserId").value = activeChatUser;
+    }
+
+    if (activeChatListing) {
+        $("chatListingId").value = activeChatListing;
+    }
+}
+
+/* ==========================================
+   CHAT - LOAD MESSAGES
+========================================== */
+
+async function loadChatMessages() {
+    const conversation = $("chatConversation");
+
+    if (!conversation) return;
+
+    if (!activeChatUser && !activeChatListing) {
+        conversation.textContent = "Select a product to start a conversation.";
+        return;
+    }
+
+    conversation.textContent = "Loading messages...";
+
+    try {
+        let url = "/api/chat";
+
+        const params = new URLSearchParams();
+
+        if (activeChatListing) {
+            params.set("listing_id", activeChatListing);
+        }
+
+        if (activeChatUser) {
+            params.set("user_id", activeChatUser);
+        }
+
+        if (params.toString()) {
+            url += "?" + params.toString();
+        }
+
+        const data = await request(url);
+
+        const messages = getArray(data, ["messages", "data"]);
+
+        renderChatMessages(messages);
+
+        stopChatRefresh();
+
+        chatRefreshTimer = setInterval(() => {
+            if ($("page-chat")?.style.display !== "none") {
+                refreshChatMessages();
+            }
+        }, 8000);
+
+    } catch (error) {
+        conversation.textContent = "Unable to load messages: " + error.message;
+    }
+}
+
+/* ==========================================
+   CHAT - DISPLAY MESSAGES
+========================================== */
+
+function renderChatMessages(messages) {
+    const conversation = $("chatConversation");
+    if (!conversation) return;
+
+    conversation.innerHTML = "";
+
+    const messageArea = document.createElement("div");
+
+    messageArea.style.cssText = `
+        max-height:350px;
+        overflow-y:auto;
+        padding:10px;
+        border:1px solid #ddd;
+        border-radius:8px;
+        margin:10px 0;
+    `;
+
+    if (!messages.length) {
+        const empty = document.createElement("p");
+        empty.textContent = "No messages yet. Send the first message.";
+        messageArea.appendChild(empty);
+    }
+
+    messages.forEach(message => {
+        const item = document.createElement("div");
+
+        const senderId = message.sender_id || message.senderId;
+        const mine = String(senderId) === String(getCurrentUserId());
+
+        item.style.cssText = `
+            margin:8px 0;
+            padding:10px;
+            border-radius:8px;
+            max-width:85%;
+            ${mine ? "margin-left:auto;background:#dbeafe;" : "margin-right:auto;background:#f1f5f9;"}
+        `;
+
+        const text = document.createElement("p");
+        text.textContent = message.message || "";
+
+        const date = document.createElement("small");
+
+        if (message.created_at) {
+            const parsedDate = new Date(message.created_at);
+            date.textContent = Number.isNaN(parsedDate.getTime())
+                ? ""
+                : parsedDate.toLocaleString();
+        }
+
+        item.append(text, date);
+        messageArea.appendChild(item);
+    });
+
+    const form = document.createElement("form");
+    form.id = "chatSendForm";
+    form.style.cssText = "display:flex;gap:8px;margin-top:10px;";
+
+    const input = document.createElement("input");
+    input.id = "chatMessageInput";
+    input.type = "text";
+    input.placeholder = "Type your message...";
+    input.required = true;
+    input.maxLength = 4000;
+    input.style.cssText = "flex:1;min-width:0;padding:10px;";
+
+    const send = document.createElement("button");
+    send.type = "submit";
+    send.textContent = "Send";
+
+    form.append(input, send);
+
+    conversation.append(messageArea, form);
+
+    messageArea.scrollTop = messageArea.scrollHeight;
+
+    form.addEventListener("submit", sendChatMessage);
+}
+
+/* ==========================================
+   CHAT - REFRESH
+========================================== */
+
+async function refreshChatMessages() {
+    if (!activeChatUser && !activeChatListing) return;
+
+    try {
+        let url = "/api/chat";
+        const params = new URLSearchParams();
+
+        if (activeChatListing) {
+            params.set("listing_id", activeChatListing);
+        }
+
+        if (activeChatUser) {
+            params.set("user_id", activeChatUser);
+        }
+
+        url += "?" + params.toString();
+
+        const data = await request(url);
+        const messages = getArray(data, ["messages", "data"]);
+
+        renderChatMessages(messages);
+
+    } catch (error) {
+        console.error("Chat refresh:", error);
+    }
+}
+
+/* ==========================================
+   CHAT - SEND MESSAGE
+========================================== */
+
+async function sendChatMessage(event) {
+    event?.preventDefault();
+
+    const input = $("chatMessageInput");
+    const message = input?.value.trim();
+
+    if (!message) return;
+
+    if (!activeChatUser && !activeChatListing) {
+        alert("Please select a conversation first.");
+        return;
+    }
+
+    const sendButton = $("chatSendForm")?.querySelector("button");
+
+    setButtonLoading(sendButton, true, "Send");
+
+    try {
+        const body = {
+            message: message
+        };
+
+        if (activeChatUser) {
+            body.receiver_id = activeChatUser;
+        }
+
+        if (activeChatListing) {
+            body.listing_id = activeChatListing;
+        }
+
+        await request("/api/chat", {
+            method: "POST",
+            body
+        });
+
+        await refreshChatMessages();
+
+    } catch (error) {
+        alert("Message could not be sent: " + error.message);
+    } finally {
+        const button = $("chatSendForm")?.querySelector("button");
+
+        if (button) {
+            button.disabled = false;
+            button.textContent = "Send";
+        }
+    }
 }
 
 /* ==========================================
@@ -1054,7 +1305,7 @@ function showReviewsNotice() {
     if (!container) return;
 
     container.textContent =
-        "Reviews service needs its backend API and database connection.";
+        "Reviews are not connected to the backend yet.";
 }
 
 /* ==========================================
@@ -1108,7 +1359,6 @@ function setupNavigation() {
 ========================================== */
 
 function setupEvents() {
-
     if ($("loginForm")) {
         $("loginForm").addEventListener("submit", loginUser);
     } else {
@@ -1140,7 +1390,6 @@ function setupEvents() {
         if ($("signupForm")) $("signupForm").style.display = "none";
         if ($("loginForm")) $("loginForm").style.display = "block";
     });
-
 }
 
 /* ==========================================
