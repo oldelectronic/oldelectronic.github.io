@@ -1,671 +1,686 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111827">
-
-    <title>OLD ELECTRONIC | Electronics Marketplace</title>
-
-    <meta name="description"
-          content="OLD ELECTRONIC is an online marketplace for buying and selling used electronics, computers, mobile phones, tools and electronic parts.">
-
-    <style>
-        :root {
-            --bg: #151d2b;
-            --surface: #202b3b;
-            --surface-2: #293649;
-            --border: #3a485c;
-            --text: #edf2f7;
-            --muted: #a8b4c5;
-            --accent: #c6a66b;
-            --accent-hover: #b18c4e;
-            --danger: #b94b50;
-            --success: #39856c;
-            --topbar-height: 65px;
-            --nav-height: 64px;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        html {
-            min-height: 100%;
-            background: var(--bg);
-        }
-
-        body {
-            font-family: Arial, Helvetica, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-            min-height: 100vh;
-        }
-
-        button, input, textarea, select {
-            font: inherit;
-        }
-
-        button {
-            cursor: pointer;
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        .sr-only {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            padding: 0;
-            margin: -1px;
-            overflow: hidden;
-            clip: rect(0, 0, 0, 0);
-            white-space: nowrap;
-            border: 0;
-        }
-
-        /* COMMON FORM ELEMENTS */
-
-        input, textarea, select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid var(--border);
-            border-radius: 7px;
-            background: #182333;
-            color: var(--text);
-        }
-
-        input::placeholder,
-        textarea::placeholder {
-            color: #8d9bad;
-        }
-
-        input:focus,
-        textarea:focus,
-        select:focus {
-            outline: 2px solid rgba(198,166,107,.35);
-            border-color: var(--accent);
-        }
-
-        textarea {
-            min-height: 110px;
-            resize: vertical;
-        }
-
-        /* AUTHENTICATION */
-
-        #authScreen {
-            min-height: 100vh;
-            display: block;
-            padding: 25px 15px;
-            background: linear-gradient(135deg, #111827, #26364b);
-        }
-
-        .auth-wrapper {
-            width: 100%;
-            max-width: 420px;
-            margin: 50px auto;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 30px;
-            box-shadow: 0 15px 40px rgba(0,0,0,.25);
-        }
-
-        .brand {
-            text-align: center;
-            margin-bottom: 25px;
-        }
-
-        .brand h1 {
-            color: var(--accent);
-            font-size: 27px;
-        }
-
-        .brand p {
-            color: var(--muted);
-            font-size: 14px;
-        }
-
-        .form-group {
-            margin-bottom: 16px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 600;
-            font-size: 14px;
-        }
-
-        .primary-button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 7px;
-            background: var(--accent);
-            color: #17202d;
-            font-weight: bold;
-        }
-
-        .primary-button:hover {
-            background: var(--accent-hover);
-        }
-
-        .text-button {
-            border: none;
-            background: transparent;
-            color: var(--accent);
-            margin-top: 15px;
-            width: 100%;
-        }
-
-        #authMessage {
-            margin-top: 12px;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        /* MAIN APPLICATION */
-
-        #appScreen {
-            display: none;
-            min-height: 100vh;
-        }
-
-        .topbar {
-            height: var(--topbar-height);
-            background: #101722;
-            color: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 20px;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .topbar h2 {
-            font-size: 20px;
-            color: var(--accent);
-        }
-
-        .topbar-actions {
-            display: flex;
-            gap: 10px;
-            align-items: center;
-        }
-
-        .topbar button {
-            padding: 8px 12px;
-            border: none;
-            border-radius: 6px;
-        }
-
-        #menuButton {
-            background: var(--surface-2);
-            color: white;
-        }
-
-        #logoutButton {
-            background: var(--danger);
-            color: white;
-        }
-
-        .layout {
-            display: flex;
-            min-height: calc(100vh - var(--topbar-height));
-        }
-
-        /* SIDEBAR */
-
-        #sidebar {
-            width: 245px;
-            background: #182333;
-            color: white;
-            padding: 20px 12px;
-            flex-shrink: 0;
-            border-right: 1px solid var(--border);
-        }
-
-        .sidebar-title {
-            font-size: 18px;
-            padding: 5px 12px 18px;
-            color: var(--accent);
-        }
-
-        .nav-button {
-            width: 100%;
-            display: block;
-            padding: 12px;
-            margin-bottom: 5px;
-            border: none;
-            border-radius: 6px;
-            text-align: left;
-            background: transparent;
-            color: #d6deea;
-        }
-
-        .nav-button:hover,
-        .nav-button.active {
-            background: var(--surface-2);
-            color: var(--accent);
-        }
-
-        /* MAIN CONTENT */
-
-        .main-content {
-            flex: 1;
-            min-width: 0;
-            padding: 25px;
-            padding-bottom: calc(25px + var(--nav-height) + env(safe-area-inset-bottom, 0px));
-        }
-
-        .page {
-            display: none;
-        }
-
-        .page h1 {
-            margin-bottom: 20px;
-            font-size: 25px;
-        }
-
-        .page-description {
-            color: var(--muted);
-            margin-bottom: 20px;
-        }
-
-        /* SEARCH */
-
-        .search-area {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
-        }
-
-        .search-area input {
-            flex: 1;
-        }
-
-        .search-area button {
-            padding: 10px 18px;
-            border: none;
-            border-radius: 7px;
-            background: var(--accent);
-            color: #17202d;
-            font-weight: bold;
-        }
-
-        /* PRODUCT GRID */
-
-        .product-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 18px;
-        }
-
-        .product-card {
-            background: var(--surface);
-            border-radius: 10px;
-            padding: 15px;
-            border: 1px solid var(--border);
-            box-shadow: 0 3px 10px rgba(0,0,0,.12);
-            overflow-wrap: anywhere;
-        }
-
-        .product-card img {
-            width: 100%;
-            height: 180px;
-            object-fit: contain;
-            background: #182333;
-            border-radius: 7px;
-            margin-bottom: 10px;
-        }
-
-        .product-card h3 {
-            font-size: 17px;
-            margin-bottom: 8px;
-        }
-
-        .product-card p {
-            margin-bottom: 6px;
-            color: var(--muted);
-        }
-
-        .product-card button {
-            padding: 9px 12px;
-            border: none;
-            border-radius: 5px;
-            background: var(--accent);
-            color: #17202d;
-            margin: 5px 3px 0 0;
-            font-weight: bold;
-        }
-
-        /* CATEGORY */
-
-        .category-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 12px;
-        }
-
-        .category-button {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 20px 10px;
-            font-weight: bold;
-            color: var(--text);
-        }
-
-        .category-button:hover {
-            border-color: var(--accent);
-            color: var(--accent);
-        }
-
-        /* FORMS */
-
-        .content-form {
-            max-width: 650px;
-            background: var(--surface);
-            padding: 22px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-        }
-
-        .content-form .primary-button {
-            margin-top: 10px;
-        }
-
-        .help-text {
-            font-size: 12px;
-            color: var(--muted);
-            margin-top: 5px;
-        }
-
-        .status-message {
-            margin-top: 12px;
-            overflow-wrap: anywhere;
-        }
-
-        /* SETTINGS */
-
-        .settings-box {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            max-width: 650px;
-        }
-
-        /* CONTENT BOXES */
-
-        #cartContent,
-        #wishlistContent,
-        #ordersContent,
-        #reviewsContent {
-            color: var(--text);
-            overflow-wrap: anywhere;
-        }
-
-        /* FOOTER */
-
-        .footer {
-            padding: 20px;
-            text-align: center;
-            color: var(--muted);
-            font-size: 13px;
-            margin-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
-        }
-
-        /* BOTTOM NAVIGATION */
-
-        .bottom-nav {
-            position: fixed;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 300;
-            display: flex;
-            background: #101722;
-            border-top: 1px solid var(--border);
-            padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
-        }
-
-        .bottom-nav-button {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 2px;
-            background: transparent;
-            border: none;
-            color: #9ca9ba;
-            padding: 6px 2px;
-            font-size: 11px;
-            border-radius: 8px;
-        }
-
-        .bottom-nav-button .bottom-nav-icon {
-            font-size: 20px;
-            line-height: 1;
-        }
-
-        .bottom-nav-button:hover,
-        .bottom-nav-button.active {
-            color: var(--accent);
-            background: var(--surface-2);
-        }
-
-        /* =====================================
-           FULL SCREEN CHAT PAGE
-        ===================================== */
-
-        #page-chat {
-            position: fixed !important;
-            inset: 0 !important;
-            z-index: 500 !important;
-            width: 100vw !important;
-            height: 100vh !important;
-            height: 100dvh !important;
-            max-width: none !important;
-            margin: 0 !important;
-            padding: 20px !important;
-            background: #151d2b !important;
-            overflow: hidden !important;
-            flex-direction: column;
-        }
-
-        #page-chat h1 {
-            color: var(--accent);
-            font-size: 22px;
-            margin-bottom: 5px;
-        }
-
-        #page-chat .page-description {
-            margin-bottom: 12px;
-        }
-
-        #chatContent {
-            width: 100%;
-            height: calc(100dvh - 115px);
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            background: #202b3b;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-        }
-
-        .market-chat-box {
-            width: 100% !important;
-            max-width: none !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            display: flex !important;
-            flex-direction: column !important;
-            flex: 1 !important;
-            overflow: hidden !important;
-            border-radius: 10px;
-            background: #202b3b;
-        }
-
-        .market-chat-messages {
-            flex: 1 1 auto !important;
-            width: 100% !important;
-            min-height: 0 !important;
-            max-height: none !important;
-            overflow-y: auto !important;
-            padding: 16px !important;
-            background: #182333;
-            overscroll-behavior: contain;
-        }
-
-        .market-chat-compose {
-            flex: 0 0 auto !important;
-            width: 100% !important;
-            display: flex !important;
-            align-items: center;
-            gap: 10px;
-            padding: 12px !important;
-            background: #202b3b;
-            border-top: 1px solid var(--border);
-            padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)) !important;
-        }
-
-        .market-chat-compose input,
-        .market-chat-compose textarea {
-            flex: 1;
-            min-width: 0;
-            background: #182333;
-            color: white;
-        }
-
-        .market-chat-compose button {
-            flex-shrink: 0;
-            padding: 12px 18px;
-            border: none;
-            border-radius: 7px;
-            background: var(--accent);
-            color: #17202d;
-            font-weight: bold;
-        }
-
-        /* Chat is a separate screen: hide normal navigation behind it. */
-
-        body:has(#page-chat[style*="display: block"]) .topbar,
-        body:has(#page-chat[style*="display: flex"]) .topbar,
-        body:has(#page-chat[style*="display: block"]) #sidebar,
-        body:has(#page-chat[style*="display: block"]) .bottom-nav,
-        body:has(#page-chat[style*="display: flex"]) .bottom-nav,
-        body:has(#page-chat[style*="display: block"]) .footer,
-        body:has(#page-chat[style*="display: flex"]) .footer {
-            display: none !important;
-        }
-
-        /* MOBILE */
-
-        @media (max-width: 760px) {
-            .topbar {
-                padding: 0 12px;
-            }
-
-            .topbar h2 {
-                font-size: 17px;
-            }
-
-            .layout {
-                display: block;
-            }
-
-            #sidebar {
-                display: none;
-                width: 100%;
-            }
-
-            #sidebar.open {
-                display: block;
-            }
-
-            .main-content {
-                padding: 15px;
-                padding-bottom: calc(15px + var(--nav-height) + env(safe-area-inset-bottom, 0px));
-            }
-
-            .product-grid {
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 10px;
-            }
-
-            .product-card {
-                padding: 10px;
-            }
-
-            .product-card img {
-                height: 125px;
-            }
-
-            .product-card button {
-                width: 100%;
-                margin: 4px 0;
-            }
-
-            .search-area {
-                flex-direction: column;
-            }
-
-            .auth-wrapper {
-                margin: 25px auto;
-                padding: 22px;
-            }
-
-            #page-chat {
-                padding: 10px !important;
-            }
-
-            #page-chat h1 {
-                font-size: 19px;
-            }
-
-            #page-chat .page-description {
-                font-size: 13px;
-                margin-bottom: 8px;
-            }
-
-            #chatContent {
-                height: calc(100dvh - 95px);
-            }
-
-            .market-chat-compose {
-                gap: 6px;
-                padding: 8px !important;
-            }
-
-            .market-chat-compose button {
-                padding: 11px 12px;
-            }
-
-            .market-chat-messages {
-                padding: 10px !important;
-            }
-        }
-
-        @media (max-width: 380px) {
-            .product-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="OLD ELECTRONIC - Buy and Sell Electronic Products">
+<title>OLD ELECTRONIC | Electronics Marketplace</title>
+
+<style>
+:root {
+    --bg:#151d2b;
+    --surface:#202b3b;
+    --surface2:#293649;
+    --border:#3a485c;
+    --text:#edf2f7;
+    --muted:#a8b4c5;
+    --accent:#c6a66b;
+    --accent-hover:#b18c4e;
+    --danger:#b94b50;
+    --success:#39856c;
+}
+
+* {
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+}
+
+html,body {
+    min-height:100%;
+    background:var(--bg);
+}
+
+body {
+    font-family:Arial,Helvetica,sans-serif;
+    color:var(--text);
+    line-height:1.5;
+    min-height:100vh;
+}
+
+button,input,textarea,select {
+    font:inherit;
+}
+
+button {
+    cursor:pointer;
+}
+
+.hidden {
+    display:none !important;
+}
+
+.sr-only {
+    position:absolute;
+    width:1px;
+    height:1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+}
+
+input,textarea,select {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    background:#182333;
+    color:var(--text);
+}
+
+input::placeholder,textarea::placeholder {
+    color:#8d9bad;
+}
+
+input:focus,textarea:focus,select:focus {
+    outline:2px solid rgba(198,166,107,.35);
+    border-color:var(--accent);
+}
+
+textarea {
+    min-height:110px;
+    resize:vertical;
+}
+
+/* AUTH */
+
+#authScreen {
+    min-height:100vh;
+    padding:25px 15px;
+    background:linear-gradient(135deg,#111827,#26364b);
+}
+
+.auth-wrapper {
+    width:100%;
+    max-width:420px;
+    margin:50px auto;
+    padding:30px;
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:14px;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+
+.brand {
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.brand h1 {
+    color:var(--accent);
+    font-size:27px;
+}
+
+.brand p {
+    color:var(--muted);
+    font-size:14px;
+}
+
+.form-group {
+    margin-bottom:16px;
+}
+
+.form-group label {
+    display:block;
+    margin-bottom:6px;
+    font-weight:600;
+    font-size:14px;
+}
+
+.primary-button {
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:7px;
+    background:var(--accent);
+    color:#17202d;
+    font-weight:bold;
+}
+
+.primary-button:hover {
+    background:var(--accent-hover);
+}
+
+.text-button {
+    border:none;
+    background:transparent;
+    color:var(--accent);
+    margin-top:15px;
+    width:100%;
+}
+
+#authMessage {
+    margin-top:12px;
+    font-size:14px;
+    overflow-wrap:anywhere;
+}
+
+/* APPLICATION */
+
+#appScreen {
+    display:none;
+    min-height:100vh;
+    background:var(--bg);
+}
+
+.topbar {
+    height:65px;
+    background:#101722;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+    position:sticky;
+    top:0;
+    z-index:100;
+    border-bottom:1px solid var(--border);
+}
+
+.topbar h2 {
+    font-size:20px;
+    color:var(--accent);
+}
+
+.topbar-actions {
+    display:flex;
+    gap:10px;
+    align-items:center;
+}
+
+.topbar button {
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+}
+
+#menuButton {
+    background:var(--surface2);
+    color:white;
+}
+
+#logoutButton {
+    background:var(--danger);
+    color:white;
+}
+
+.layout {
+    display:flex;
+    min-height:calc(100vh - 65px);
+}
+
+/* SIDEBAR */
+
+#sidebar {
+    width:245px;
+    background:#182333;
+    padding:20px 12px;
+    flex-shrink:0;
+    border-right:1px solid var(--border);
+}
+
+.sidebar-title {
+    font-size:18px;
+    padding:5px 12px 18px;
+    color:var(--accent);
+}
+
+.nav-button {
+    width:100%;
+    display:block;
+    padding:12px;
+    margin-bottom:5px;
+    border:none;
+    border-radius:6px;
+    text-align:left;
+    background:transparent;
+    color:#d6deea;
+}
+
+.nav-button:hover,.nav-button.active {
+    background:var(--surface2);
+    color:var(--accent);
+}
+
+/* CONTENT */
+
+.main-content {
+    flex:1;
+    min-width:0;
+    padding:25px;
+    padding-bottom:100px;
+    background:var(--bg);
+}
+
+.page {
+    display:none;
+}
+
+.page h1 {
+    margin-bottom:20px;
+    font-size:25px;
+}
+
+.page-description {
+    color:var(--muted);
+    margin-bottom:20px;
+}
+
+/* SEARCH */
+
+.search-area {
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+.search-area input {
+    flex:1;
+}
+
+.search-area button {
+    padding:10px 18px;
+    border:none;
+    border-radius:7px;
+    background:var(--accent);
+    color:#17202d;
+    font-weight:bold;
+}
+
+/* PRODUCTS */
+
+.product-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:18px;
+}
+
+.product-card {
+    background:var(--surface);
+    border-radius:10px;
+    padding:15px;
+    border:1px solid var(--border);
+    box-shadow:0 3px 10px rgba(0,0,0,.12);
+    overflow-wrap:anywhere;
+}
+
+.product-card img {
+    width:100%;
+    height:180px;
+    object-fit:contain;
+    background:#182333;
+    border-radius:7px;
+    margin-bottom:10px;
+}
+
+.product-card h3 {
+    font-size:17px;
+    margin-bottom:8px;
+}
+
+.product-card p {
+    margin-bottom:6px;
+    color:var(--muted);
+}
+
+.product-card button {
+    padding:9px 12px;
+    border:none;
+    border-radius:5px;
+    background:var(--accent);
+    color:#17202d;
+    margin:5px 3px 0 0;
+    font-weight:bold;
+}
+
+/* CATEGORIES */
+
+.category-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:12px;
+}
+
+.category-button {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:8px;
+    padding:20px 10px;
+    font-weight:bold;
+    color:var(--text);
+}
+
+.category-button:hover {
+    border-color:var(--accent);
+    color:var(--accent);
+}
+
+/* FORMS */
+
+.content-form {
+    max-width:650px;
+    background:var(--surface);
+    padding:22px;
+    border-radius:10px;
+    border:1px solid var(--border);
+}
+
+.content-form .primary-button {
+    margin-top:10px;
+}
+
+.help-text {
+    font-size:12px;
+    color:var(--muted);
+    margin-top:5px;
+}
+
+.status-message {
+    margin-top:12px;
+    overflow-wrap:anywhere;
+}
+
+/* SETTINGS */
+
+.settings-box {
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:20px;
+    max-width:650px;
+}
+
+#cartContent,#wishlistContent,#ordersContent,#reviewsContent {
+    color:var(--text);
+    overflow-wrap:anywhere;
+}
+
+/* FOOTER */
+
+.footer {
+    padding:20px;
+    text-align:center;
+    color:var(--muted);
+    font-size:13px;
+    margin-bottom:70px;
+}
+
+/* BOTTOM NAV */
+
+.bottom-nav {
+    position:fixed;
+    left:0;
+    right:0;
+    bottom:0;
+    z-index:300;
+    display:flex;
+    background:#101722;
+    border-top:1px solid var(--border);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+}
+
+.bottom-nav-button {
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:2px;
+    background:transparent;
+    border:none;
+    color:#9ca9ba;
+    padding:6px 2px;
+    font-size:11px;
+    border-radius:8px;
+}
+
+.bottom-nav-icon {
+    font-size:20px;
+    line-height:1;
+}
+
+.bottom-nav-button:hover,.bottom-nav-button.active {
+    color:var(--accent);
+    background:var(--surface2);
+}
+
+/* FULL SCREEN CHAT */
+
+body.chat-open #page-chat {
+    display:flex !important;
+    position:fixed !important;
+    inset:0 !important;
+    z-index:1000 !important;
+    width:100vw !important;
+    height:100vh !important;
+    height:100dvh !important;
+    max-width:none !important;
+    margin:0 !important;
+    padding:18px !important;
+    background:#151d2b !important;
+    overflow:hidden !important;
+    flex-direction:column !important;
+}
+
+#page-chat h1 {
+    color:var(--accent);
+    font-size:22px;
+    margin-bottom:5px;
+}
+
+#page-chat .page-description {
+    margin-bottom:12px;
+}
+
+.chat-header {
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:12px;
+}
+
+.chat-header h1 {
+    margin:0 !important;
+}
+
+.chat-back-button {
+    flex-shrink:0;
+    padding:10px 16px;
+    border:1px solid var(--border);
+    border-radius:7px;
+    background:var(--surface2);
+    color:var(--text);
+    font-weight:bold;
+}
+
+.chat-back-button:hover {
+    border-color:var(--accent);
+    color:var(--accent);
+}
+
+#chatContent {
+    width:100%;
+    flex:1 1 auto;
+    min-height:0;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    background:#202b3b;
+    border:1px solid var(--border);
+    border-radius:10px;
+}
+
+.market-chat-box {
+    width:100% !important;
+    max-width:none !important;
+    height:100% !important;
+    min-height:0 !important;
+    display:flex !important;
+    flex-direction:column !important;
+    flex:1 1 auto !important;
+    overflow:hidden !important;
+    border-radius:10px;
+    background:#202b3b;
+}
+
+.market-chat-messages {
+    flex:1 1 auto !important;
+    width:100% !important;
+    min-height:0 !important;
+    max-height:none !important;
+    overflow-y:auto !important;
+    padding:16px !important;
+    background:#182333;
+    overscroll-behavior:contain;
+}
+
+.market-chat-compose {
+    flex:0 0 auto !important;
+    width:100% !important;
+    display:flex !important;
+    align-items:center;
+    gap:10px;
+    padding:12px !important;
+    background:#202b3b;
+    border-top:1px solid var(--border);
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
+}
+
+.market-chat-compose input,
+.market-chat-compose textarea {
+    flex:1;
+    min-width:0;
+    background:#182333;
+    color:white;
+}
+
+.market-chat-compose button {
+    flex-shrink:0;
+    padding:12px 18px;
+    border:none;
+    border-radius:7px;
+    background:var(--accent);
+    color:#17202d;
+    font-weight:bold;
+}
+
+/* HIDE NORMAL NAV WHILE CHAT IS OPEN */
+
+body.chat-open .topbar,
+body.chat-open #sidebar,
+body.chat-open .bottom-nav,
+body.chat-open .footer {
+    display:none !important;
+}
+
+body.chat-open .layout,
+body.chat-open .main-content {
+    min-height:0;
+    height:100%;
+    padding:0;
+    margin:0;
+    overflow:visible;
+}
+
+/* MOBILE */
+
+@media(max-width:760px) {
+    .topbar {
+        padding:0 12px;
+    }
+
+    .topbar h2 {
+        font-size:17px;
+    }
+
+    .layout {
+        display:block;
+    }
+
+    #sidebar {
+        display:none;
+        width:100%;
+    }
+
+    #sidebar.open {
+        display:block;
+    }
+
+    .main-content {
+        padding:15px;
+        padding-bottom:100px;
+    }
+
+    .product-grid {
+        grid-template-columns:repeat(2,minmax(0,1fr));
+        gap:10px;
+    }
+
+    .product-card {
+        padding:10px;
+    }
+
+    .product-card img {
+        height:125px;
+    }
+
+    .product-card button {
+        width:100%;
+        margin:4px 0;
+    }
+
+    .search-area {
+        flex-direction:column;
+    }
+
+    .auth-wrapper {
+        margin:25px auto;
+        padding:22px;
+    }
+
+    body.chat-open #page-chat {
+        padding:10px !important;
+    }
+
+    #page-chat h1 {
+        font-size:19px;
+    }
+
+    #page-chat .page-description {
+        font-size:13px;
+        margin-bottom:8px;
+    }
+
+    .chat-header {
+        margin-bottom:8px;
+    }
+
+    .chat-back-button {
+        padding:9px 12px;
+        font-size:13px;
+    }
+
+    .market-chat-compose {
+        gap:6px;
+        padding:8px !important;
+    }
+
+    .market-chat-compose button {
+        padding:11px 12px;
+    }
+
+    .market-chat-messages {
+        padding:10px !important;
+    }
+}
+
+@media(max-width:380px) {
+    .product-grid {
+        grid-template-columns:1fr;
+    }
+}
+</style>
 </head>
 
 <body>
@@ -673,7 +688,6 @@
 <!-- LOGIN AND SIGNUP -->
 
 <section id="authScreen">
-
     <div class="auth-wrapper">
 
         <div class="brand">
@@ -682,7 +696,6 @@
         </div>
 
         <form id="loginForm">
-
             <h2>Welcome Back</h2>
             <p class="page-description">Login to your account.</p>
 
@@ -696,18 +709,14 @@
                 <input type="password" id="loginPassword" required autocomplete="current-password">
             </div>
 
-            <button type="submit" id="loginButton" class="primary-button">
-                Login
-            </button>
+            <button type="submit" id="loginButton" class="primary-button">Login</button>
 
             <button type="button" id="showSignup" class="text-button">
                 Don't have an account? Sign Up
             </button>
-
         </form>
 
         <form id="signupForm" style="display:none;">
-
             <h2>Create Account</h2>
             <p class="page-description">Join OLD ELECTRONIC.</p>
 
@@ -733,39 +742,27 @@
             <button type="button" id="showLogin" class="text-button">
                 Already have an account? Login
             </button>
-
         </form>
 
         <div id="authMessage" aria-live="polite"></div>
-
     </div>
-
 </section>
-
 
 <!-- MAIN APPLICATION -->
 
 <div id="appScreen" style="display:none;">
 
     <header class="topbar">
-
         <div class="topbar-actions">
-
             <button type="button" id="menuButton">☰</button>
-
             <h2>OLD ELECTRONIC</h2>
-
         </div>
-
         <button type="button" id="logoutButton">Logout</button>
-
     </header>
-
 
     <div class="layout">
 
         <aside id="sidebar">
-
             <div class="sidebar-title">Marketplace Menu</div>
 
             <button type="button" class="nav-button active" data-page="home">Home</button>
@@ -779,89 +776,46 @@
             <button type="button" class="nav-button" data-page="chat">Messages</button>
             <button type="button" class="nav-button" data-page="reviews">Reviews</button>
             <button type="button" class="nav-button" data-page="settings">Settings</button>
-
         </aside>
-
 
         <main class="main-content">
 
             <!-- HOME -->
 
             <section id="page-home" class="page">
-
                 <h1>Marketplace</h1>
-
-                <p class="page-description">
-                    Discover electronic products available for sale.
-                </p>
+                <p class="page-description">Discover electronic products available for sale.</p>
 
                 <div class="search-area">
-
                     <label for="searchInput" class="sr-only">Search products</label>
-
                     <input type="search" id="searchInput" placeholder="Search products...">
-
                     <button type="button" id="searchButton">Search</button>
-
                 </div>
 
-                <div id="productGrid" class="product-grid">
-                    Loading products...
-                </div>
-
+                <div id="productGrid" class="product-grid">Loading products...</div>
             </section>
-
 
             <!-- CATEGORIES -->
 
             <section id="page-categories" class="page">
-
                 <h1>Product Categories</h1>
-
-                <p class="page-description">
-                    Browse products by category.
-                </p>
+                <p class="page-description">Browse products by category.</p>
 
                 <div class="category-grid">
-
-                    <button type="button" class="category-button" data-category="मोबाइल">
-                        Mobile Phones
-                    </button>
-
-                    <button type="button" class="category-button" data-category="कंप्यूटर">
-                        Computers
-                    </button>
-
-                    <button type="button" class="category-button" data-category="इलेक्ट्रॉनिक पार्ट्स">
-                        Electronic Parts
-                    </button>
-
-                    <button type="button" class="category-button" data-category="टूल्स व मशीनें">
-                        Tools and Machines
-                    </button>
-
-                    <button type="button" class="category-button" data-category="ऑटोमोबाइल पार्ट्स">
-                        Automobile Parts
-                    </button>
-
-                    <button type="button" class="category-button" data-category="अन्य">
-                        Other Products
-                    </button>
-
+                    <button type="button" class="category-button" data-category="मोबाइल">Mobile Phones</button>
+                    <button type="button" class="category-button" data-category="कंप्यूटर">Computers</button>
+                    <button type="button" class="category-button" data-category="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</button>
+                    <button type="button" class="category-button" data-category="टूल्स व मशीनें">Tools and Machines</button>
+                    <button type="button" class="category-button" data-category="ऑटोमोबाइल पार्ट्स">Automobile Parts</button>
+                    <button type="button" class="category-button" data-category="अन्य">Other Products</button>
                 </div>
-
             </section>
-
 
             <!-- SELL PRODUCT -->
 
             <section id="page-sell" class="page">
-
                 <h1>Sell Your Product</h1>
-
-                <p class="page-description">
-                    Add your electronic product to the marketplace.
-                </p>
+                <p class="page-description">Add your electronic product to the marketplace.</p>
 
                 <form id="sellForm" class="content-form">
 
@@ -877,9 +831,7 @@
 
                     <div class="form-group">
                         <label for="productCategory">Category *</label>
-
                         <select id="productCategory" required>
-
                             <option value="">Select Category</option>
                             <option value="मोबाइल">Mobile Phones</option>
                             <option value="कंप्यूटर">Computers</option>
@@ -887,13 +839,11 @@
                             <option value="टूल्स व मशीनें">Tools and Machines</option>
                             <option value="ऑटोमोबाइल पार्ट्स">Automobile Parts</option>
                             <option value="अन्य">Other</option>
-
                         </select>
                     </div>
 
                     <div class="form-group">
                         <label for="productCondition">Product Condition</label>
-
                         <select id="productCondition">
                             <option value="">Select Condition</option>
                             <option value="New">New</option>
@@ -935,44 +885,26 @@
                         <input type="file" id="productDocuments" accept=".pdf,.doc,.docx" multiple>
                     </div>
 
-                    <button type="button" id="publishButton" class="primary-button">
-                        Publish Product
-                    </button>
-
+                    <button type="button" id="publishButton" class="primary-button">Publish Product</button>
                     <div id="sellMessage" class="status-message" aria-live="polite"></div>
-
                 </form>
-
             </section>
-
 
             <!-- MY LISTINGS -->
 
             <section id="page-listings" class="page">
-
                 <h1>My Listings</h1>
-
-                <p class="page-description">
-                    Manage products you have published.
-                </p>
-
+                <p class="page-description">Manage products you have published.</p>
                 <div id="myListingsGrid" class="product-grid"></div>
-
             </section>
-
 
             <!-- PROFILE -->
 
             <section id="page-profile" class="page">
-
                 <h1>My Profile</h1>
-
-                <p class="page-description">
-                    Manage your account information.
-                </p>
+                <p class="page-description">Manage your account information.</p>
 
                 <form id="profileForm" class="content-form">
-
                     <div class="form-group">
                         <label for="profileName">Display Name</label>
                         <input type="text" id="profileName">
@@ -988,109 +920,69 @@
                         <input type="text" id="profileLocation">
                     </div>
 
-                    <button type="button" id="saveProfileButton" class="primary-button">
-                        Save Profile
-                    </button>
-
+                    <button type="button" id="saveProfileButton" class="primary-button">Save Profile</button>
                     <div id="profileMessage" class="status-message" aria-live="polite"></div>
-
                 </form>
-
             </section>
-
 
             <!-- ORDERS -->
 
             <section id="page-orders" class="page">
-
                 <h1>My Orders</h1>
-
                 <p class="page-description">View your order history.</p>
-
                 <div id="ordersContent">No orders loaded.</div>
-
             </section>
-
 
             <!-- CART -->
 
             <section id="page-cart" class="page">
-
                 <h1>Shopping Cart</h1>
-
-                <p class="page-description">
-                    Products you have added to your cart.
-                </p>
-
+                <p class="page-description">Products you have added to your cart.</p>
                 <div id="cartContent">Your cart is empty.</div>
-
             </section>
-
 
             <!-- WISHLIST -->
 
             <section id="page-wishlist" class="page">
-
                 <h1>My Wishlist</h1>
-
                 <p class="page-description">Your saved products.</p>
-
                 <div id="wishlistContent">Your wishlist is empty.</div>
-
             </section>
-
 
             <!-- FULL SCREEN CHAT -->
 
             <section id="page-chat" class="page">
-
-                <h1>Messages</h1>
-
-                <p class="page-description">
-                    Communicate directly with product buyers and sellers.
-                </p>
-
-                <div id="chatContent">
-                    Messaging service will appear here.
+                <div class="chat-header">
+                    <h1>Messages</h1>
+                    <button type="button" id="chatBackButton" class="chat-back-button" data-page="home">
+                        ← Back to Home
+                    </button>
                 </div>
 
+                <p class="page-description">Communicate directly with product buyers and sellers.</p>
+                <div id="chatContent">Messaging service will appear here.</div>
             </section>
-
 
             <!-- REVIEWS -->
 
             <section id="page-reviews" class="page">
-
                 <h1>Reviews and Ratings</h1>
-
-                <p class="page-description">
-                    View product and seller reviews.
-                </p>
-
+                <p class="page-description">View product and seller reviews.</p>
                 <div id="reviewsContent">Reviews will appear here.</div>
-
             </section>
-
 
             <!-- SETTINGS -->
 
             <section id="page-settings" class="page">
-
                 <h1>Settings</h1>
-
-                <p class="page-description">
-                    Manage your marketplace preferences.
-                </p>
+                <p class="page-description">Manage your marketplace preferences.</p>
 
                 <div class="settings-box">
-
                     <div class="form-group">
-
                         <label for="languageSelect">Select Language</label>
 
                         <select id="languageSelect">
-
-                            <option value="en">English</option>
+                            <option value="en" selected>English</option>
                             <option value="hi">Hindi</option>
                             <option value="bn">Bengali</option>
                             <option value="gu">Gujarati</option>
@@ -1165,33 +1057,23 @@
                             <option value="az">Azerbaijani</option>
                             <option value="hy">Armenian</option>
                             <option value="ka">Georgian</option>
-
                         </select>
 
-                        <p class="help-text">
-                            Your language preference will be saved.
-                        </p>
-
+                        <p class="help-text">Your language preference will be saved.</p>
                     </div>
-
                 </div>
-
             </section>
 
         </main>
-
     </div>
-
 
     <footer class="footer">
         © 2026 OLD ELECTRONIC. All rights reserved.
     </footer>
 
-
     <!-- BOTTOM NAVIGATION -->
 
     <nav class="bottom-nav">
-
         <button type="button" class="bottom-nav-button active" data-page="home">
             <span class="bottom-nav-icon">⌂</span>
             <span>Home</span>
@@ -1216,13 +1098,55 @@
             <span class="bottom-nav-icon">○</span>
             <span>Profile</span>
         </button>
-
     </nav>
 
 </div>
 
-
 <script src="/static/script.js"></script>
+
+<script>
+(function () {
+    const chatPage = document.getElementById("page-chat");
+    const backButton = document.getElementById("chatBackButton");
+
+    if (!chatPage) return;
+
+    function updateChatScreen() {
+        const isOpen =
+            chatPage.style.display === "block" ||
+            chatPage.style.display === "flex";
+
+        document.body.classList.toggle("chat-open", isOpen);
+    }
+
+    const observer = new MutationObserver(updateChatScreen);
+
+    observer.observe(chatPage, {
+        attributes:true,
+        attributeFilter:["style","class"]
+    });
+
+    updateChatScreen();
+
+    if (backButton) {
+        backButton.addEventListener("click", function () {
+            const homeNav = document.querySelector(
+                '#sidebar [data-page="home"], .bottom-nav [data-page="home"]'
+            );
+
+            if (homeNav) {
+                homeNav.click();
+            } else {
+                chatPage.style.display = "none";
+                document.body.classList.remove("chat-open");
+
+                const homePage = document.getElementById("page-home");
+                if (homePage) homePage.style.display = "block";
+            }
+        });
+    }
+})();
+</script>
 
 </body>
 </html>
