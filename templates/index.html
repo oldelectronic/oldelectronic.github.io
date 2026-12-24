@@ -6,6 +6,50 @@
 <title>OLD ELECTRONIC | Marketplace</title>
 
 <style>
+  /* Professional file upload buttons */
+#productImages,
+#productVideo,
+#productDocuments {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 12px;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    background: #111827;
+    color: #cbd5e1;
+    font-size: 14px;
+    cursor: pointer;
+    box-sizing: border-box;
+}
+
+#productImages::file-selector-button,
+#productVideo::file-selector-button,
+#productDocuments::file-selector-button {
+    background: #26364f;
+    color: #ffffff;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 10px 18px;
+    margin-right: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+#productImages::file-selector-button:hover,
+#productVideo::file-selector-button:hover,
+#productDocuments::file-selector-button:hover {
+    background: #365477;
+}
+
+#productImages:focus,
+#productVideo:focus,
+#productDocuments:focus {
+    outline: 2px solid #64748b;
+    outline-offset: 2px;
+}
 :root {
   --bg: #0b1220;
   --panel: #172337;
