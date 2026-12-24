@@ -3,1149 +3,1099 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#111827">
-<meta name="description" content="OLD ELECTRONIC - Buy and Sell Electronic Products">
-<title>OLD ELECTRONIC | Electronics Marketplace</title>
+<title>OLD ELECTRONIC | Marketplace</title>
 
 <style>
 :root {
-    --bg:#151d2b;
-    --surface:#202b3b;
-    --surface2:#293649;
-    --border:#3a485c;
-    --text:#edf2f7;
-    --muted:#a8b4c5;
-    --accent:#c6a66b;
-    --accent-hover:#b18c4e;
-    --danger:#b94b50;
-    --success:#39856c;
+  --bg: #0b1220;
+  --panel: #172337;
+  --panel2: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #b58a45;
+  --accent-hover: #c69b56;
+  --success: #166534;
+  --danger: #991b1b;
 }
 
 * {
-    box-sizing:border-box;
-    margin:0;
-    padding:0;
-}
-
-html,body {
-    min-height:100%;
-    background:var(--bg);
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 body {
-    font-family:Arial,Helvetica,sans-serif;
-    color:var(--text);
-    line-height:1.5;
-    min-height:100vh;
+  font-family: Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
 }
 
-button,input,textarea,select {
-    font:inherit;
+button, input, select, textarea {
+  font: inherit;
 }
 
 button {
-    cursor:pointer;
+  cursor: pointer;
 }
 
 .hidden {
-    display:none !important;
-}
-
-.sr-only {
-    position:absolute;
-    width:1px;
-    height:1px;
-    overflow:hidden;
-    clip:rect(0,0,0,0);
-}
-
-input,textarea,select {
-    width:100%;
-    padding:12px;
-    border:1px solid var(--border);
-    border-radius:7px;
-    background:#182333;
-    color:var(--text);
-}
-
-input::placeholder,textarea::placeholder {
-    color:#8d9bad;
-}
-
-input:focus,textarea:focus,select:focus {
-    outline:2px solid rgba(198,166,107,.35);
-    border-color:var(--accent);
-}
-
-textarea {
-    min-height:110px;
-    resize:vertical;
+  display: none !important;
 }
 
 /* AUTH */
 
 #authScreen {
-    min-height:100vh;
-    padding:25px 15px;
-    background:linear-gradient(135deg,#111827,#26364b);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: var(--bg);
 }
 
-.auth-wrapper {
-    width:100%;
-    max-width:420px;
-    margin:50px auto;
-    padding:30px;
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:14px;
-    box-shadow:0 15px 40px rgba(0,0,0,.25);
+.auth-container {
+  width: 100%;
+  max-width: 430px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
 }
 
-.brand {
-    text-align:center;
-    margin-bottom:25px;
+.logo {
+  text-align: center;
+  font-size: 25px;
+  font-weight: bold;
+  color: var(--accent);
+  margin-bottom: 10px;
 }
 
-.brand h1 {
-    color:var(--accent);
-    font-size:27px;
+.auth-subtitle {
+  text-align: center;
+  color: var(--muted);
+  margin-bottom: 25px;
 }
 
-.brand p {
-    color:var(--muted);
-    font-size:14px;
+.auth-container h2 {
+  margin-bottom: 18px;
 }
 
-.form-group {
-    margin-bottom:16px;
+.auth-container input,
+.form-control {
+  width: 100%;
+  padding: 13px;
+  background: #0f172a;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 14px;
 }
 
-.form-group label {
-    display:block;
-    margin-bottom:6px;
-    font-weight:600;
-    font-size:14px;
+.primary-btn {
+  width: 100%;
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #111827;
+  font-weight: bold;
 }
 
-.primary-button {
-    width:100%;
-    padding:12px;
-    border:none;
-    border-radius:7px;
-    background:var(--accent);
-    color:#17202d;
-    font-weight:bold;
+.primary-btn:hover {
+  background: var(--accent-hover);
 }
 
-.primary-button:hover {
-    background:var(--accent-hover);
+.auth-switch {
+  margin-top: 18px;
+  text-align: center;
+  color: var(--muted);
 }
 
-.text-button {
-    border:none;
-    background:transparent;
-    color:var(--accent);
-    margin-top:15px;
-    width:100%;
+.auth-switch button {
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 5px;
 }
 
-#authMessage {
-    margin-top:12px;
-    font-size:14px;
-    overflow-wrap:anywhere;
-}
-
-/* APPLICATION */
+/* MAIN APP */
 
 #appScreen {
-    display:none;
-    min-height:100vh;
-    background:var(--bg);
+  display: none;
+  min-height: 100vh;
 }
 
 .topbar {
-    height:65px;
-    background:#101722;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    padding:0 20px;
-    position:sticky;
-    top:0;
-    z-index:100;
-    border-bottom:1px solid var(--border);
+  height: 65px;
+  background: #111c2e;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
 }
 
-.topbar h2 {
-    font-size:20px;
-    color:var(--accent);
-}
-
-.topbar-actions {
-    display:flex;
-    gap:10px;
-    align-items:center;
+.topbar-logo {
+  font-size: 20px;
+  font-weight: bold;
+  color: var(--accent);
 }
 
 .topbar button {
-    padding:8px 12px;
-    border:none;
-    border-radius:6px;
+  background: var(--panel2);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 9px 13px;
 }
 
-#menuButton {
-    background:var(--surface2);
-    color:white;
+.app-layout {
+  display: flex;
+  min-height: calc(100vh - 65px);
 }
 
-#logoutButton {
-    background:var(--danger);
-    color:white;
+.sidebar {
+  width: 230px;
+  background: #111c2e;
+  border-right: 1px solid var(--border);
+  padding: 18px 12px;
+  flex-shrink: 0;
 }
 
-.layout {
-    display:flex;
-    min-height:calc(100vh - 65px);
+.sidebar button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  padding: 13px;
+  border-radius: 7px;
+  margin-bottom: 5px;
 }
 
-/* SIDEBAR */
-
-#sidebar {
-    width:245px;
-    background:#182333;
-    padding:20px 12px;
-    flex-shrink:0;
-    border-right:1px solid var(--border);
+.sidebar button:hover,
+.sidebar button.active {
+  background: var(--panel2);
+  color: var(--accent);
 }
-
-.sidebar-title {
-    font-size:18px;
-    padding:5px 12px 18px;
-    color:var(--accent);
-}
-
-.nav-button {
-    width:100%;
-    display:block;
-    padding:12px;
-    margin-bottom:5px;
-    border:none;
-    border-radius:6px;
-    text-align:left;
-    background:transparent;
-    color:#d6deea;
-}
-
-.nav-button:hover,.nav-button.active {
-    background:var(--surface2);
-    color:var(--accent);
-}
-
-/* CONTENT */
 
 .main-content {
-    flex:1;
-    min-width:0;
-    padding:25px;
-    padding-bottom:100px;
-    background:var(--bg);
+  flex: 1;
+  min-width: 0;
+  padding: 25px;
 }
 
 .page {
-    display:none;
+  display: none;
+  width: 100%;
+  max-width: 1200px;
+  margin: auto;
 }
 
-.page h1 {
-    margin-bottom:20px;
-    font-size:25px;
+.page h1,
+.page h2 {
+  margin-bottom: 18px;
 }
 
-.page-description {
-    color:var(--muted);
-    margin-bottom:20px;
+.muted {
+  color: var(--muted);
 }
 
 /* SEARCH */
 
-.search-area {
-    display:flex;
-    gap:10px;
-    margin-bottom:20px;
+.search-row {
+  display: flex;
+  gap: 10px;
+  margin: 20px 0;
 }
 
-.search-area input {
-    flex:1;
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px;
+  background: var(--panel);
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
-.search-area button {
-    padding:10px 18px;
-    border:none;
-    border-radius:7px;
-    background:var(--accent);
-    color:#17202d;
-    font-weight:bold;
+.search-row button {
+  padding: 12px 18px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #111827;
 }
 
-/* PRODUCTS */
+/* PRODUCT GRID */
 
 .product-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-    gap:18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 18px;
 }
 
 .product-card {
-    background:var(--surface);
-    border-radius:10px;
-    padding:15px;
-    border:1px solid var(--border);
-    box-shadow:0 3px 10px rgba(0,0,0,.12);
-    overflow-wrap:anywhere;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
 }
 
 .product-card img {
-    width:100%;
-    height:180px;
-    object-fit:contain;
-    background:#182333;
-    border-radius:7px;
-    margin-bottom:10px;
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  background: #263449;
+}
+
+.product-card-body {
+  padding: 14px;
 }
 
 .product-card h3 {
-    font-size:17px;
-    margin-bottom:8px;
+  margin-bottom: 8px;
+  font-size: 17px;
 }
 
-.product-card p {
-    margin-bottom:6px;
-    color:var(--muted);
+.product-price {
+  color: var(--accent);
+  font-size: 19px;
+  font-weight: bold;
+  margin: 10px 0;
 }
 
-.product-card button {
-    padding:9px 12px;
-    border:none;
-    border-radius:5px;
-    background:var(--accent);
-    color:#17202d;
-    margin:5px 3px 0 0;
-    font-weight:bold;
+.product-card button,
+.action-btn {
+  border: none;
+  background: var(--accent);
+  color: #111827;
+  border-radius: 7px;
+  padding: 10px 13px;
+  font-weight: bold;
 }
 
-/* CATEGORIES */
+/* CATEGORY */
 
 .category-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-    gap:12px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 15px;
 }
 
-.category-button {
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:8px;
-    padding:20px 10px;
-    font-weight:bold;
-    color:var(--text);
+.category-item {
+  padding: 22px 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: white;
+  border-radius: 10px;
+  text-align: center;
+  cursor: pointer;
 }
 
-.category-button:hover {
-    border-color:var(--accent);
-    color:var(--accent);
+.category-item:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 /* FORMS */
 
-.content-form {
-    max-width:650px;
-    background:var(--surface);
-    padding:22px;
-    border-radius:10px;
-    border:1px solid var(--border);
+.form-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+  max-width: 750px;
 }
 
-.content-form .primary-button {
-    margin-top:10px;
+.form-card label {
+  display: block;
+  margin: 13px 0 7px;
+  color: #cbd5e1;
 }
 
-.help-text {
-    font-size:12px;
-    color:var(--muted);
-    margin-top:5px;
+.form-card input,
+.form-card select,
+.form-card textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  color: white;
 }
 
-.status-message {
-    margin-top:12px;
-    overflow-wrap:anywhere;
+.form-card textarea {
+  min-height: 110px;
+  resize: vertical;
 }
 
-/* SETTINGS */
-
-.settings-box {
-    background:var(--surface);
-    border:1px solid var(--border);
-    border-radius:10px;
-    padding:20px;
-    max-width:650px;
+.form-card button {
+  margin-top: 18px;
 }
 
-#cartContent,#wishlistContent,#ordersContent,#reviewsContent {
-    color:var(--text);
-    overflow-wrap:anywhere;
+/* PROFILE */
+
+.profile-container {
+  width: 100%;
+  max-width: 850px;
+  margin: auto;
 }
 
-/* FOOTER */
+.profile-header {
+  margin-bottom: 22px;
+}
 
-.footer {
-    padding:20px;
-    text-align:center;
-    color:var(--muted);
-    font-size:13px;
-    margin-bottom:70px;
+.profile-header p {
+  color: var(--muted);
+}
+
+.profile-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 25px;
+}
+
+.profile-picture-section {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding-bottom: 25px;
+  margin-bottom: 25px;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-avatar-wrapper img {
+  width: 115px;
+  height: 115px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #263449;
+  border: 3px solid #64748b;
+}
+
+.profile-picture-controls h3 {
+  margin-bottom: 8px;
+}
+
+.profile-picture-controls p {
+  color: var(--muted);
+  margin-bottom: 13px;
+}
+
+.profile-upload-button {
+  display: inline-block;
+  background: #334155;
+  color: white;
+  padding: 11px 17px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.profile-form label {
+  display: block;
+  color: #cbd5e1;
+  margin: 13px 0 7px;
+}
+
+.profile-form input {
+  width: 100%;
+  padding: 13px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #0f172a;
+  color: white;
+}
+
+.profile-form button {
+  margin-top: 20px;
+  width: 100%;
+  padding: 13px;
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  color: #111827;
+  font-weight: bold;
+}
+
+.profile-message {
+  display: none;
+  padding: 13px 15px;
+  margin-top: 15px;
+  border-radius: 8px;
+  background: #163b32;
+  color: #a7f3d0;
+  border: 1px solid #28745b;
+}
+
+/* CONTENT BOXES */
+
+.content-box {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 20px;
+  border-radius: 12px;
+  min-height: 100px;
+}
+
+/* CHAT */
+
+#page-chat {
+  max-width: none;
+}
+
+.market-chat-box {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 145px);
+  min-height: 350px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.market-chat-header {
+  padding: 15px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.market-chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+}
+
+.market-chat-compose {
+  display: flex;
+  gap: 10px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.market-chat-compose input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  border-radius: 8px;
+  background: #0f172a;
+  color: white;
+  border: 1px solid var(--border);
+}
+
+.market-chat-compose button {
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+}
+
+/* CHAT FULL SCREEN */
+
+body.chat-open {
+  overflow: hidden;
+}
+
+body.chat-open .topbar,
+body.chat-open .sidebar,
+body.chat-open .bottom-nav {
+  display: none !important;
+}
+
+body.chat-open .app-layout {
+  display: block;
+  min-height: 100dvh;
+}
+
+body.chat-open .main-content {
+  padding: 0;
+  height: 100dvh;
+}
+
+body.chat-open #page-chat {
+  display: block !important;
+  height: 100dvh;
+  width: 100%;
+}
+
+body.chat-open .market-chat-box {
+  height: 100dvh;
+  min-height: 100dvh;
+  border-radius: 0;
+  border: none;
 }
 
 /* BOTTOM NAV */
 
 .bottom-nav {
-    position:fixed;
-    left:0;
-    right:0;
-    bottom:0;
-    z-index:300;
-    display:flex;
-    background:#101722;
-    border-top:1px solid var(--border);
-    padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
-}
-
-.bottom-nav-button {
-    flex:1;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    gap:2px;
-    background:transparent;
-    border:none;
-    color:#9ca9ba;
-    padding:6px 2px;
-    font-size:11px;
-    border-radius:8px;
-}
-
-.bottom-nav-icon {
-    font-size:20px;
-    line-height:1;
-}
-
-.bottom-nav-button:hover,.bottom-nav-button.active {
-    color:var(--accent);
-    background:var(--surface2);
-}
-
-/* FULL SCREEN CHAT */
-
-body.chat-open #page-chat {
-    display:flex !important;
-    position:fixed !important;
-    inset:0 !important;
-    z-index:1000 !important;
-    width:100vw !important;
-    height:100vh !important;
-    height:100dvh !important;
-    max-width:none !important;
-    margin:0 !important;
-    padding:18px !important;
-    background:#151d2b !important;
-    overflow:hidden !important;
-    flex-direction:column !important;
-}
-
-#page-chat h1 {
-    color:var(--accent);
-    font-size:22px;
-    margin-bottom:5px;
-}
-
-#page-chat .page-description {
-    margin-bottom:12px;
-}
-
-.chat-header {
-    flex:0 0 auto;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    margin-bottom:12px;
-}
-
-.chat-header h1 {
-    margin:0 !important;
-}
-
-.chat-back-button {
-    flex-shrink:0;
-    padding:10px 16px;
-    border:1px solid var(--border);
-    border-radius:7px;
-    background:var(--surface2);
-    color:var(--text);
-    font-weight:bold;
-}
-
-.chat-back-button:hover {
-    border-color:var(--accent);
-    color:var(--accent);
-}
-
-#chatContent {
-    width:100%;
-    flex:1 1 auto;
-    min-height:0;
-    display:flex;
-    flex-direction:column;
-    overflow:hidden;
-    background:#202b3b;
-    border:1px solid var(--border);
-    border-radius:10px;
-}
-
-.market-chat-box {
-    width:100% !important;
-    max-width:none !important;
-    height:100% !important;
-    min-height:0 !important;
-    display:flex !important;
-    flex-direction:column !important;
-    flex:1 1 auto !important;
-    overflow:hidden !important;
-    border-radius:10px;
-    background:#202b3b;
-}
-
-.market-chat-messages {
-    flex:1 1 auto !important;
-    width:100% !important;
-    min-height:0 !important;
-    max-height:none !important;
-    overflow-y:auto !important;
-    padding:16px !important;
-    background:#182333;
-    overscroll-behavior:contain;
-}
-
-.market-chat-compose {
-    flex:0 0 auto !important;
-    width:100% !important;
-    display:flex !important;
-    align-items:center;
-    gap:10px;
-    padding:12px !important;
-    background:#202b3b;
-    border-top:1px solid var(--border);
-    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px)) !important;
-}
-
-.market-chat-compose input,
-.market-chat-compose textarea {
-    flex:1;
-    min-width:0;
-    background:#182333;
-    color:white;
-}
-
-.market-chat-compose button {
-    flex-shrink:0;
-    padding:12px 18px;
-    border:none;
-    border-radius:7px;
-    background:var(--accent);
-    color:#17202d;
-    font-weight:bold;
-}
-
-/* HIDE NORMAL NAV WHILE CHAT IS OPEN */
-
-body.chat-open .topbar,
-body.chat-open #sidebar,
-body.chat-open .bottom-nav,
-body.chat-open .footer {
-    display:none !important;
-}
-
-body.chat-open .layout,
-body.chat-open .main-content {
-    min-height:0;
-    height:100%;
-    padding:0;
-    margin:0;
-    overflow:visible;
+  display: none;
 }
 
 /* MOBILE */
 
-@media(max-width:760px) {
-    .topbar {
-        padding:0 12px;
-    }
+@media(max-width: 750px) {
+  .sidebar {
+    display: none;
+  }
 
-    .topbar h2 {
-        font-size:17px;
-    }
+  .main-content {
+    padding: 16px;
+    padding-bottom: 85px;
+  }
 
-    .layout {
-        display:block;
-    }
+  .topbar {
+    padding: 0 13px;
+  }
 
-    #sidebar {
-        display:none;
-        width:100%;
-    }
+  .bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #111c2e;
+    border-top: 1px solid var(--border);
+    z-index: 60;
+    justify-content: space-around;
+    padding: 9px 3px;
+  }
 
-    #sidebar.open {
-        display:block;
-    }
+  .bottom-nav button {
+    color: #cbd5e1;
+    background: transparent;
+    border: none;
+    font-size: 12px;
+    padding: 7px 3px;
+  }
 
-    .main-content {
-        padding:15px;
-        padding-bottom:100px;
-    }
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
 
-    .product-grid {
-        grid-template-columns:repeat(2,minmax(0,1fr));
-        gap:10px;
-    }
+  .product-card img {
+    height: 125px;
+  }
 
-    .product-card {
-        padding:10px;
-    }
+  .product-card-body {
+    padding: 10px;
+  }
 
-    .product-card img {
-        height:125px;
-    }
+  .profile-card {
+    padding: 17px;
+  }
 
-    .product-card button {
-        width:100%;
-        margin:4px 0;
-    }
+  .profile-picture-section {
+    align-items: flex-start;
+    flex-direction: column;
+  }
 
-    .search-area {
-        flex-direction:column;
-    }
-
-    .auth-wrapper {
-        margin:25px auto;
-        padding:22px;
-    }
-
-    body.chat-open #page-chat {
-        padding:10px !important;
-    }
-
-    #page-chat h1 {
-        font-size:19px;
-    }
-
-    #page-chat .page-description {
-        font-size:13px;
-        margin-bottom:8px;
-    }
-
-    .chat-header {
-        margin-bottom:8px;
-    }
-
-    .chat-back-button {
-        padding:9px 12px;
-        font-size:13px;
-    }
-
-    .market-chat-compose {
-        gap:6px;
-        padding:8px !important;
-    }
-
-    .market-chat-compose button {
-        padding:11px 12px;
-    }
-
-    .market-chat-messages {
-        padding:10px !important;
-    }
+  .search-row button {
+    padding: 10px;
+  }
 }
 
-@media(max-width:380px) {
-    .product-grid {
-        grid-template-columns:1fr;
-    }
+@media(max-width: 370px) {
+  .product-grid {
+    grid-template-columns: 1fr;
+  }
 }
 </style>
 </head>
 
 <body>
 
-<!-- LOGIN AND SIGNUP -->
-
-<section id="authScreen">
-    <div class="auth-wrapper">
-
-        <div class="brand">
-            <h1>OLD ELECTRONIC</h1>
-            <p>Buy and Sell Electronic Products</p>
-        </div>
-
-        <form id="loginForm">
-            <h2>Welcome Back</h2>
-            <p class="page-description">Login to your account.</p>
-
-            <div class="form-group">
-                <label for="loginEmail">Email Address</label>
-                <input type="email" id="loginEmail" required autocomplete="email">
-            </div>
-
-            <div class="form-group">
-                <label for="loginPassword">Password</label>
-                <input type="password" id="loginPassword" required autocomplete="current-password">
-            </div>
-
-            <button type="submit" id="loginButton" class="primary-button">Login</button>
-
-            <button type="button" id="showSignup" class="text-button">
-                Don't have an account? Sign Up
-            </button>
-        </form>
-
-        <form id="signupForm" style="display:none;">
-            <h2>Create Account</h2>
-            <p class="page-description">Join OLD ELECTRONIC.</p>
-
-            <div class="form-group">
-                <label for="signupName">Full Name</label>
-                <input type="text" id="signupName" required autocomplete="name">
-            </div>
-
-            <div class="form-group">
-                <label for="signupEmail">Email Address</label>
-                <input type="email" id="signupEmail" required autocomplete="email">
-            </div>
-
-            <div class="form-group">
-                <label for="signupPassword">Password</label>
-                <input type="password" id="signupPassword" required minlength="6" autocomplete="new-password">
-            </div>
-
-            <button type="submit" id="signupButton" class="primary-button">
-                Create Account
-            </button>
-
-            <button type="button" id="showLogin" class="text-button">
-                Already have an account? Login
-            </button>
-        </form>
-
-        <div id="authMessage" aria-live="polite"></div>
-    </div>
-</section>
-
-<!-- MAIN APPLICATION -->
-
-<div id="appScreen" style="display:none;">
-
-    <header class="topbar">
-        <div class="topbar-actions">
-            <button type="button" id="menuButton">☰</button>
-            <h2>OLD ELECTRONIC</h2>
-        </div>
-        <button type="button" id="logoutButton">Logout</button>
-    </header>
-
-    <div class="layout">
-
-        <aside id="sidebar">
-            <div class="sidebar-title">Marketplace Menu</div>
-
-            <button type="button" class="nav-button active" data-page="home">Home</button>
-            <button type="button" class="nav-button" data-page="categories">Categories</button>
-            <button type="button" class="nav-button" data-page="sell">Sell Product</button>
-            <button type="button" class="nav-button" data-page="listings">My Listings</button>
-            <button type="button" class="nav-button" data-page="profile">My Profile</button>
-            <button type="button" class="nav-button" data-page="orders">My Orders</button>
-            <button type="button" class="nav-button" data-page="cart">Shopping Cart</button>
-            <button type="button" class="nav-button" data-page="wishlist">Wishlist</button>
-            <button type="button" class="nav-button" data-page="chat">Messages</button>
-            <button type="button" class="nav-button" data-page="reviews">Reviews</button>
-            <button type="button" class="nav-button" data-page="settings">Settings</button>
-        </aside>
-
-        <main class="main-content">
-
-            <!-- HOME -->
-
-            <section id="page-home" class="page">
-                <h1>Marketplace</h1>
-                <p class="page-description">Discover electronic products available for sale.</p>
-
-                <div class="search-area">
-                    <label for="searchInput" class="sr-only">Search products</label>
-                    <input type="search" id="searchInput" placeholder="Search products...">
-                    <button type="button" id="searchButton">Search</button>
-                </div>
-
-                <div id="productGrid" class="product-grid">Loading products...</div>
-            </section>
-
-            <!-- CATEGORIES -->
-
-            <section id="page-categories" class="page">
-                <h1>Product Categories</h1>
-                <p class="page-description">Browse products by category.</p>
-
-                <div class="category-grid">
-                    <button type="button" class="category-button" data-category="मोबाइल">Mobile Phones</button>
-                    <button type="button" class="category-button" data-category="कंप्यूटर">Computers</button>
-                    <button type="button" class="category-button" data-category="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</button>
-                    <button type="button" class="category-button" data-category="टूल्स व मशीनें">Tools and Machines</button>
-                    <button type="button" class="category-button" data-category="ऑटोमोबाइल पार्ट्स">Automobile Parts</button>
-                    <button type="button" class="category-button" data-category="अन्य">Other Products</button>
-                </div>
-            </section>
-
-            <!-- SELL PRODUCT -->
-
-            <section id="page-sell" class="page">
-                <h1>Sell Your Product</h1>
-                <p class="page-description">Add your electronic product to the marketplace.</p>
-
-                <form id="sellForm" class="content-form">
-
-                    <div class="form-group">
-                        <label for="productTitle">Product Name *</label>
-                        <input type="text" id="productTitle" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productPrice">Price (INR) *</label>
-                        <input type="number" id="productPrice" min="0" step="0.01" required>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productCategory">Category *</label>
-                        <select id="productCategory" required>
-                            <option value="">Select Category</option>
-                            <option value="मोबाइल">Mobile Phones</option>
-                            <option value="कंप्यूटर">Computers</option>
-                            <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
-                            <option value="टूल्स व मशीनें">Tools and Machines</option>
-                            <option value="ऑटोमोबाइल पार्ट्स">Automobile Parts</option>
-                            <option value="अन्य">Other</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productCondition">Product Condition</label>
-                        <select id="productCondition">
-                            <option value="">Select Condition</option>
-                            <option value="New">New</option>
-                            <option value="Like New">Like New</option>
-                            <option value="Good">Good</option>
-                            <option value="Fair">Fair</option>
-                            <option value="For Parts">For Parts</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productLocation">Location</label>
-                        <input type="text" id="productLocation" placeholder="Enter your city or location">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productPhone">Contact Phone</label>
-                        <input type="tel" id="productPhone" placeholder="Enter contact number">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productDescription">Product Description *</label>
-                        <textarea id="productDescription" required placeholder="Describe your product..."></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productImages">Product Images</label>
-                        <input type="file" id="productImages" accept="image/*" multiple>
-                        <p class="help-text">You can select multiple images.</p>
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productVideo">Product Video</label>
-                        <input type="file" id="productVideo" accept="video/*">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="productDocuments">Product Documents</label>
-                        <input type="file" id="productDocuments" accept=".pdf,.doc,.docx" multiple>
-                    </div>
-
-                    <button type="button" id="publishButton" class="primary-button">Publish Product</button>
-                    <div id="sellMessage" class="status-message" aria-live="polite"></div>
-                </form>
-            </section>
-
-            <!-- MY LISTINGS -->
-
-            <section id="page-listings" class="page">
-                <h1>My Listings</h1>
-                <p class="page-description">Manage products you have published.</p>
-                <div id="myListingsGrid" class="product-grid"></div>
-            </section>
-
-            <!-- PROFILE -->
-
-            <section id="page-profile" class="page">
-                <h1>My Profile</h1>
-                <p class="page-description">Manage your account information.</p>
-
-                <form id="profileForm" class="content-form">
-                    <div class="form-group">
-                        <label for="profileName">Display Name</label>
-                        <input type="text" id="profileName">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="profilePhone">Phone Number</label>
-                        <input type="tel" id="profilePhone">
-                    </div>
-
-                    <div class="form-group">
-                        <label for="profileLocation">Location</label>
-                        <input type="text" id="profileLocation">
-                    </div>
-
-                    <button type="button" id="saveProfileButton" class="primary-button">Save Profile</button>
-                    <div id="profileMessage" class="status-message" aria-live="polite"></div>
-                </form>
-            </section>
-
-            <!-- ORDERS -->
-
-            <section id="page-orders" class="page">
-                <h1>My Orders</h1>
-                <p class="page-description">View your order history.</p>
-                <div id="ordersContent">No orders loaded.</div>
-            </section>
-
-            <!-- CART -->
-
-            <section id="page-cart" class="page">
-                <h1>Shopping Cart</h1>
-                <p class="page-description">Products you have added to your cart.</p>
-                <div id="cartContent">Your cart is empty.</div>
-            </section>
-
-            <!-- WISHLIST -->
-
-            <section id="page-wishlist" class="page">
-                <h1>My Wishlist</h1>
-                <p class="page-description">Your saved products.</p>
-                <div id="wishlistContent">Your wishlist is empty.</div>
-            </section>
-
-            <!-- FULL SCREEN CHAT -->
-
-            <section id="page-chat" class="page">
-                <div class="chat-header">
-                    <h1>Messages</h1>
-                    <button type="button" id="chatBackButton" class="chat-back-button" data-page="home">
-                        ← Back to Home
-                    </button>
-                </div>
-
-                <p class="page-description">Communicate directly with product buyers and sellers.</p>
-                <div id="chatContent">Messaging service will appear here.</div>
-            </section>
-
-            <!-- REVIEWS -->
-
-            <section id="page-reviews" class="page">
-                <h1>Reviews and Ratings</h1>
-                <p class="page-description">View product and seller reviews.</p>
-                <div id="reviewsContent">Reviews will appear here.</div>
-            </section>
-
-            <!-- SETTINGS -->
-
-            <section id="page-settings" class="page">
-                <h1>Settings</h1>
-                <p class="page-description">Manage your marketplace preferences.</p>
-
-                <div class="settings-box">
-                    <div class="form-group">
-                        <label for="languageSelect">Select Language</label>
-
-                        <select id="languageSelect">
-                            <option value="en" selected>English</option>
-                            <option value="hi">Hindi</option>
-                            <option value="bn">Bengali</option>
-                            <option value="gu">Gujarati</option>
-                            <option value="mr">Marathi</option>
-                            <option value="pa">Punjabi</option>
-                            <option value="ta">Tamil</option>
-                            <option value="te">Telugu</option>
-                            <option value="kn">Kannada</option>
-                            <option value="ml">Malayalam</option>
-                            <option value="ur">Urdu</option>
-                            <option value="or">Odia</option>
-                            <option value="as">Assamese</option>
-                            <option value="ne">Nepali</option>
-                            <option value="sa">Sanskrit</option>
-                            <option value="es">Spanish</option>
-                            <option value="fr">French</option>
-                            <option value="de">German</option>
-                            <option value="it">Italian</option>
-                            <option value="pt">Portuguese</option>
-                            <option value="ru">Russian</option>
-                            <option value="zh">Chinese</option>
-                            <option value="ja">Japanese</option>
-                            <option value="ko">Korean</option>
-                            <option value="ar">Arabic</option>
-                            <option value="tr">Turkish</option>
-                            <option value="fa">Persian</option>
-                            <option value="id">Indonesian</option>
-                            <option value="ms">Malay</option>
-                            <option value="th">Thai</option>
-                            <option value="vi">Vietnamese</option>
-                            <option value="nl">Dutch</option>
-                            <option value="sv">Swedish</option>
-                            <option value="no">Norwegian</option>
-                            <option value="da">Danish</option>
-                            <option value="fi">Finnish</option>
-                            <option value="pl">Polish</option>
-                            <option value="uk">Ukrainian</option>
-                            <option value="el">Greek</option>
-                            <option value="he">Hebrew</option>
-                            <option value="sw">Swahili</option>
-                            <option value="am">Amharic</option>
-                            <option value="ha">Hausa</option>
-                            <option value="yo">Yoruba</option>
-                            <option value="zu">Zulu</option>
-                            <option value="af">Afrikaans</option>
-                            <option value="ro">Romanian</option>
-                            <option value="hu">Hungarian</option>
-                            <option value="cs">Czech</option>
-                            <option value="sk">Slovak</option>
-                            <option value="bg">Bulgarian</option>
-                            <option value="hr">Croatian</option>
-                            <option value="sr">Serbian</option>
-                            <option value="sl">Slovenian</option>
-                            <option value="et">Estonian</option>
-                            <option value="lv">Latvian</option>
-                            <option value="lt">Lithuanian</option>
-                            <option value="is">Icelandic</option>
-                            <option value="ga">Irish</option>
-                            <option value="cy">Welsh</option>
-                            <option value="sq">Albanian</option>
-                            <option value="mk">Macedonian</option>
-                            <option value="bs">Bosnian</option>
-                            <option value="uz">Uzbek</option>
-                            <option value="kk">Kazakh</option>
-                            <option value="mn">Mongolian</option>
-                            <option value="my">Burmese</option>
-                            <option value="km">Khmer</option>
-                            <option value="lo">Lao</option>
-                            <option value="si">Sinhala</option>
-                            <option value="ps">Pashto</option>
-                            <option value="ku">Kurdish</option>
-                            <option value="az">Azerbaijani</option>
-                            <option value="hy">Armenian</option>
-                            <option value="ka">Georgian</option>
-                        </select>
-
-                        <p class="help-text">Your language preference will be saved.</p>
-                    </div>
-                </div>
-            </section>
-
-        </main>
+<!-- AUTH SCREEN -->
+
+<div id="authScreen">
+  <div class="auth-container">
+
+    <div class="logo">OLD ELECTRONIC</div>
+    <p class="auth-subtitle">Buy and Sell Electronics</p>
+
+    <div id="loginSection">
+      <h2>Login</h2>
+
+      <form id="loginForm">
+        <input id="loginEmail" type="email" placeholder="Email Address" required>
+        <input id="loginPassword" type="password" placeholder="Password" required>
+        <button class="primary-btn" type="submit">Login</button>
+      </form>
+
+      <div class="auth-switch">
+        Don't have an account?
+        <button type="button" id="showSignupButton">Create Account</button>
+      </div>
     </div>
 
-    <footer class="footer">
-        © 2026 OLD ELECTRONIC. All rights reserved.
-    </footer>
+    <div id="signupSection" style="display:none;">
+      <h2>Create Account</h2>
 
-    <!-- BOTTOM NAVIGATION -->
+      <form id="signupForm">
+        <input id="signupName" type="text" placeholder="Full Name" required>
+        <input id="signupEmail" type="email" placeholder="Email Address" required>
+        <input id="signupPassword" type="password" placeholder="Password" required>
+        <button class="primary-btn" type="submit">Sign Up</button>
+      </form>
 
-    <nav class="bottom-nav">
-        <button type="button" class="bottom-nav-button active" data-page="home">
-            <span class="bottom-nav-icon">⌂</span>
-            <span>Home</span>
-        </button>
+      <div class="auth-switch">
+        Already have an account?
+        <button type="button" id="showLoginButton">Login</button>
+      </div>
+    </div>
 
-        <button type="button" class="bottom-nav-button" data-page="categories">
-            <span class="bottom-nav-icon">▦</span>
-            <span>Categories</span>
-        </button>
+    <div id="authMessage" role="status"></div>
+  </div>
+</div>
 
-        <button type="button" class="bottom-nav-button" data-page="sell">
-            <span class="bottom-nav-icon">＋</span>
-            <span>Sell</span>
-        </button>
+<!-- APPLICATION -->
 
-        <button type="button" class="bottom-nav-button" data-page="chat">
-            <span class="bottom-nav-icon">✉</span>
-            <span>Chat</span>
-        </button>
+<div id="appScreen">
 
-        <button type="button" class="bottom-nav-button" data-page="profile">
-            <span class="bottom-nav-icon">○</span>
-            <span>Profile</span>
-        </button>
-    </nav>
+  <header class="topbar">
+    <div class="topbar-logo">OLD ELECTRONIC</div>
+    <button id="logoutButton" type="button">Logout</button>
+  </header>
+
+  <div class="app-layout">
+
+    <aside class="sidebar">
+      <button data-page="home">Home</button>
+      <button data-page="categories">Categories</button>
+      <button data-page="sell">Sell Product</button>
+      <button data-page="listings">My Listings</button>
+      <button data-page="cart">My Cart</button>
+      <button data-page="wishlist">Wishlist</button>
+      <button data-page="orders">Orders</button>
+      <button data-page="chat">Messages</button>
+      <button data-page="reviews">Reviews</button>
+      <button data-page="profile">My Profile</button>
+      <button data-page="settings">Settings</button>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- HOME -->
+
+      <section id="page-home" class="page">
+        <h1>Marketplace</h1>
+        <p class="muted">Discover electronics and spare parts.</p>
+
+        <div class="search-row">
+          <input id="searchInput" type="search" placeholder="Search products...">
+          <button id="searchButton" type="button">Search</button>
+        </div>
+
+        <div id="productGrid" class="product-grid"></div>
+      </section>
+
+      <!-- CATEGORIES -->
+
+      <section id="page-categories" class="page">
+        <h1>Categories</h1>
+
+        <div class="category-grid">
+          <button class="category-item" data-category="मोबाइल">Mobile</button>
+          <button class="category-item" data-category="कंप्यूटर">Computer</button>
+          <button class="category-item" data-category="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</button>
+          <button class="category-item" data-category="टूल्स व मशीनें">Tools & Machines</button>
+          <button class="category-item" data-category="ऑटोमोबाइल पार्ट्स">Automobile Parts</button>
+          <button class="category-item" data-category="अन्य">Other</button>
+        </div>
+      </section>
+
+      <!-- SELL -->
+
+      <section id="page-sell" class="page">
+        <h1>Sell Your Product</h1>
+
+        <div class="form-card">
+          <form id="sellForm">
+
+            <label for="productTitle">Product Title</label>
+            <input id="productTitle" type="text" required>
+
+            <label for="productPrice">Price (₹)</label>
+            <input id="productPrice" type="number" min="0" required>
+
+            <label for="productCategory">Category</label>
+            <select id="productCategory" required>
+              <option value="">Select Category</option>
+              <option value="मोबाइल">Mobile</option>
+              <option value="कंप्यूटर">Computer</option>
+              <option value="इलेक्ट्रॉनिक पार्ट्स">Electronic Parts</option>
+              <option value="टूल्स व मशीनें">Tools & Machines</option>
+              <option value="ऑटोमोबाइल पार्ट्स">Automobile Parts</option>
+              <option value="अन्य">Other</option>
+            </select>
+
+            <label for="productCondition">Condition</label>
+            <select id="productCondition">
+              <option value="Used">Used</option>
+              <option value="New">New</option>
+              <option value="Refurbished">Refurbished</option>
+            </select>
+
+            <label for="productLocation">Location</label>
+            <input id="productLocation" type="text">
+
+            <label for="productPhone">Phone Number</label>
+            <input id="productPhone" type="tel">
+
+            <label for="productDescription">Description</label>
+            <textarea id="productDescription"></textarea>
+
+            <label for="productImages">Product Photos</label>
+            <input id="productImages" type="file" accept="image/*" multiple>
+
+            <label for="productVideo">Product Video</label>
+            <input id="productVideo" type="file" accept="video/*">
+
+            <label for="productDocuments">Documents (PDF)</label>
+            <input id="productDocuments" type="file" accept=".pdf" multiple>
+
+            <button id="publishButton" class="primary-btn" type="submit">
+              Publish Product
+            </button>
+
+            <div id="sellMessage" role="status"></div>
+          </form>
+        </div>
+      </section>
+
+      <!-- MY LISTINGS -->
+
+      <section id="page-listings" class="page">
+        <h1>My Listings</h1>
+        <div id="myListingsGrid" class="product-grid"></div>
+      </section>
+
+      <!-- PROFILE -->
+
+      <section id="page-profile" class="page">
+
+        <div class="profile-container">
+
+          <div class="profile-header">
+            <h2>My Profile</h2>
+            <p>Manage your personal information and account details.</p>
+          </div>
+
+          <div class="profile-card">
+
+            <div class="profile-picture-section">
+
+              <div class="profile-avatar-wrapper">
+                <img
+                  id="profileAvatarPreview"
+                  src="https://placehold.co/120x120?text=Profile"
+                  alt="Profile Picture"
+                >
+              </div>
+
+              <div class="profile-picture-controls">
+                <h3>Profile Picture</h3>
+                <p>Select a picture for your account.</p>
+
+                <label for="profilePictureInput" class="profile-upload-button">
+                  Choose Profile Picture
+                </label>
+
+                <input
+                  type="file"
+                  id="profilePictureInput"
+                  accept="image/*"
+                  hidden
+                >
+              </div>
+
+            </div>
+
+            <div class="profile-form">
+
+              <label for="profileName">Full Name</label>
+              <input
+                type="text"
+                id="profileName"
+                placeholder="Enter your full name"
+              >
+
+              <label for="profilePhone">Phone Number</label>
+              <input
+                type="tel"
+                id="profilePhone"
+                placeholder="Enter phone number"
+              >
+
+              <label for="profileLocation">Location</label>
+              <input
+                type="text"
+                id="profileLocation"
+                placeholder="Enter your location"
+              >
+
+              <button type="button" id="saveProfileButton">
+                Save Profile
+              </button>
+
+              <div
+                id="profileMessage"
+                class="profile-message"
+                role="status"
+                aria-live="polite"
+              ></div>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CART -->
+
+      <section id="page-cart" class="page">
+        <h1>My Cart</h1>
+        <div id="cartContent" class="content-box"></div>
+      </section>
+
+      <!-- WISHLIST -->
+
+      <section id="page-wishlist" class="page">
+        <h1>My Wishlist</h1>
+        <div id="wishlistContent" class="content-box"></div>
+      </section>
+
+      <!-- ORDERS -->
+
+      <section id="page-orders" class="page">
+        <h1>My Orders</h1>
+        <div id="ordersContent" class="content-box"></div>
+      </section>
+
+      <!-- CHAT -->
+
+      <section id="page-chat" class="page">
+
+        <div class="market-chat-box">
+
+          <div class="market-chat-header">
+            <div>
+              <h3>Messages</h3>
+              <p class="muted">Chat with buyers and sellers</p>
+            </div>
+
+            <button id="chatBackButton" type="button" class="action-btn">
+              Back
+            </button>
+          </div>
+
+          <div id="chatContent" class="market-chat-messages"></div>
+
+        </div>
+
+      </section>
+
+      <!-- REVIEWS -->
+
+      <section id="page-reviews" class="page">
+        <h1>Reviews & Ratings</h1>
+        <div id="reviewsContent" class="content-box"></div>
+      </section>
+
+      <!-- SETTINGS -->
+
+      <section id="page-settings" class="page">
+        <h1>Settings</h1>
+
+        <div class="form-card">
+          <label for="languageSelect">Language</label>
+
+          <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="hi">Hindi</option>
+            <option value="bn">Bengali</option>
+            <option value="ta">Tamil</option>
+            <option value="te">Telugu</option>
+            <option value="mr">Marathi</option>
+            <option value="gu">Gujarati</option>
+            <option value="pa">Punjabi</option>
+            <option value="ur">Urdu</option>
+            <option value="es">Spanish</option>
+            <option value="fr">French</option>
+            <option value="de">German</option>
+            <option value="it">Italian</option>
+            <option value="pt">Portuguese</option>
+            <option value="ru">Russian</option>
+            <option value="ar">Arabic</option>
+            <option value="ja">Japanese</option>
+            <option value="ko">Korean</option>
+            <option value="zh">Chinese</option>
+            <option value="nl">Dutch</option>
+            <option value="tr">Turkish</option>
+            <option value="id">Indonesian</option>
+            <option value="th">Thai</option>
+            <option value="vi">Vietnamese</option>
+            <option value="pl">Polish</option>
+            <option value="uk">Ukrainian</option>
+            <option value="fa">Persian</option>
+            <option value="he">Hebrew</option>
+            <option value="sw">Swahili</option>
+            <option value="ne">Nepali</option>
+            <option value="si">Sinhala</option>
+            <option value="ms">Malay</option>
+            <option value="sv">Swedish</option>
+            <option value="no">Norwegian</option>
+            <option value="da">Danish</option>
+            <option value="fi">Finnish</option>
+            <option value="el">Greek</option>
+            <option value="ro">Romanian</option>
+            <option value="hu">Hungarian</option>
+            <option value="cs">Czech</option>
+            <option value="sk">Slovak</option>
+            <option value="bg">Bulgarian</option>
+            <option value="hr">Croatian</option>
+            <option value="sr">Serbian</option>
+            <option value="af">Afrikaans</option>
+            <option value="sq">Albanian</option>
+            <option value="am">Amharic</option>
+            <option value="hy">Armenian</option>
+            <option value="az">Azerbaijani</option>
+            <option value="eu">Basque</option>
+            <option value="be">Belarusian</option>
+            <option value="bs">Bosnian</option>
+            <option value="ca">Catalan</option>
+            <option value="et">Estonian</option>
+            <option value="ka">Georgian</option>
+            <option value="is">Icelandic</option>
+            <option value="ga">Irish</option>
+            <option value="kk">Kazakh</option>
+            <option value="km">Khmer</option>
+            <option value="lo">Lao</option>
+            <option value="lv">Latvian</option>
+            <option value="lt">Lithuanian</option>
+            <option value="mk">Macedonian</option>
+            <option value="mn">Mongolian</option>
+            <option value="my">Burmese</option>
+            <option value="uz">Uzbek</option>
+            <option value="zu">Zulu</option>
+          </select>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <nav class="bottom-nav">
+    <button data-page="home">Home</button>
+    <button data-page="categories">Categories</button>
+    <button data-page="sell">Sell</button>
+    <button data-page="chat">Messages</button>
+    <button data-page="profile">Profile</button>
+  </nav>
 
 </div>
 
 <script src="/static/script.js"></script>
 
 <script>
-(function () {
-    const chatPage = document.getElementById("page-chat");
-    const backButton = document.getElementById("chatBackButton");
+/* AUTH SCREEN SWITCH */
 
-    if (!chatPage) return;
+document.addEventListener("DOMContentLoaded", function() {
 
-    function updateChatScreen() {
-        const isOpen =
-            chatPage.style.display === "block" ||
-            chatPage.style.display === "flex";
+  const loginSection = document.getElementById("loginSection");
+  const signupSection = document.getElementById("signupSection");
 
-        document.body.classList.toggle("chat-open", isOpen);
+  document.getElementById("showSignupButton")?.addEventListener("click", function() {
+    loginSection.style.display = "none";
+    signupSection.style.display = "block";
+  });
+
+  document.getElementById("showLoginButton")?.addEventListener("click", function() {
+    signupSection.style.display = "none";
+    loginSection.style.display = "block";
+  });
+
+  /* PROFILE PICTURE PREVIEW */
+
+  const pictureInput = document.getElementById("profilePictureInput");
+  const picturePreview = document.getElementById("profileAvatarPreview");
+
+  pictureInput?.addEventListener("change", function() {
+    const file = this.files && this.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image file.");
+      this.value = "";
+      return;
     }
 
-    const observer = new MutationObserver(updateChatScreen);
+    const reader = new FileReader();
 
-    observer.observe(chatPage, {
-        attributes:true,
-        attributeFilter:["style","class"]
+    reader.onload = function(event) {
+      picturePreview.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
+
+  /* PROFILE MESSAGE DISPLAY */
+
+  const profileMessage = document.getElementById("profileMessage");
+
+  if (profileMessage) {
+    const observer = new MutationObserver(function() {
+      if (profileMessage.textContent.trim() !== "") {
+        profileMessage.style.display = "block";
+
+        clearTimeout(window.profileMessageTimer);
+
+        window.profileMessageTimer = setTimeout(function() {
+          profileMessage.style.display = "none";
+        }, 4000);
+      }
     });
 
-    updateChatScreen();
+    observer.observe(profileMessage, {
+      childList: true,
+      subtree: true,
+      characterData: true
+    });
+  }
 
-    if (backButton) {
-        backButton.addEventListener("click", function () {
-            const homeNav = document.querySelector(
-                '#sidebar [data-page="home"], .bottom-nav [data-page="home"]'
-            );
+  /* CHAT FULL SCREEN DETECTION */
 
-            if (homeNav) {
-                homeNav.click();
-            } else {
-                chatPage.style.display = "none";
-                document.body.classList.remove("chat-open");
+  const chatPage = document.getElementById("page-chat");
 
-                const homePage = document.getElementById("page-home");
-                if (homePage) homePage.style.display = "block";
-            }
-        });
-    }
-})();
+  if (chatPage) {
+    const chatObserver = new MutationObserver(function() {
+      const visible = getComputedStyle(chatPage).display !== "none";
+      document.body.classList.toggle("chat-open", visible);
+    });
+
+    chatObserver.observe(chatPage, {
+      attributes: true,
+      attributeFilter: ["style", "class"]
+    });
+  }
+
+  /* CHAT BACK BUTTON */
+
+  document.getElementById("chatBackButton")?.addEventListener("click", function() {
+    document.querySelector('[data-page="home"]')?.click();
+  });
+
+});
 </script>
 
 </body>
