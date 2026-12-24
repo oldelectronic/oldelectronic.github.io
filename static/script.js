@@ -1,1303 +1,1338 @@
-/* =========================================================
-   OLD ELECTRONIC MARKETPLACE
-   Complete Frontend JavaScript
-   ========================================================= */
-
 "use strict";
+
+/* =========================================
+   OLD ELECTRONIC MARKETPLACE
+   HTML: templates/index.html
+   Backend: Flask / Supabase
+========================================= */
 
 const API = "";
 
-const CATEGORIES = [
-    { value: "मोबाइल", label: "Mobile" },
-    { value: "कंप्यूटर", label: "Computer" },
-    { value: "इलेक्ट्रॉनिक पार्ट्स", label: "Electronic Parts" },
-    { value: "टूल्स व मशीनें", label: "Tools & Machines" },
-    { value: "ऑटोमोबाइल पार्ट्स", label: "Automobile Parts" },
-    { value: "अन्य", label: "Other" }
+let currentUser = null;
+let currentPage = "home";
+let allProducts = [];
+let myProducts = [];
+let activeProduct = null;
+let activeChat = null;
+let chatRefreshTimer = null;
+let profileMessageTimer = null;
+
+const $ = (id) => document.getElementById(id);
+
+const CATEGORY_VALUES = [
+  "मोबाइल",
+  "कंप्यूटर",
+  "इलेक्ट्रॉनिक पार्ट्स",
+  "टूल्स व मशीनें",
+  "ऑटोमोबाइल पार्ट्स",
+  "अन्य"
 ];
 
-let currentUser = null;
-let products = [];
-let activeProduct = null;
-let activeChatUser = null;
-let activeChatListing = null;
-let chatPolling = null;
-let chatRequestVersion = 0;
-let chatAbortController = null;
-let chatSending = false;
-let currentPage = "home";
-let wishlist = [];
-let cart = [];
-let productSearch = "";
-let toastTimer = null;
-
-const $ = id => document.getElementById(id);
+/* =========================================
+   COMMON HELPERS
+========================================= */
 
 function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;",
-        '"': "&quot;", "'": "&#039;"
-    })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
 }
 
 function money(value) {
-    return "₹" + Number(value || 0).toLocaleString("en-IN");
+  const number = Number(value || 0);
+  return "₹" + number.toLocaleString("en-IN");
 }
 
-function getUserId() {
-    return currentUser?.id || currentUser?.user?.id || null;
-}
+function showMessage(element, message, success = true) {
+  if (!element) return;
 
-function parseJsonArray(value) {
-    if (Array.isArray(value)) return value;
-    if (typeof value === "string" && value.trim()) {
-        try {
-            const result = JSON.parse(value);
-            return Array.isArray(result) ? result : [];
-        } catch (_) {
-            return [];
-        }
-    }
-    return [];
-}
+  element.textContent = message;
+  element.style.display = "block";
+  element.style.color = success ? "#a7f3d0" : "#fecaca";
 
-function normalizeArray(data) {
-    if (Array.isArray(data)) return data;
-    for (const key of ["listings", "products", "items", "messages", "data"]) {
-        if (Array.isArray(data?.[key])) return data[key];
-    }
-    return [];
-}
+  clearTimeout(element._messageTimer);
 
-function showMessage(element, message, type = "success") {
-    if (!element) return;
-    element.textContent = message;
-    element.className = "form-message " + type;
-    element.style.display = "block";
-}
-
-function toast(message, type = "success") {
-    let box = $("marketToast");
-
-    if (!box) {
-        box = document.createElement("div");
-        box.id = "marketToast";
-        document.body.appendChild(box);
-    }
-
-    box.textContent = message;
-    box.className = "market-toast " + type;
-    box.style.display = "block";
-
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => box.style.display = "none", 3000);
+  element._messageTimer = setTimeout(() => {
+    element.style.display = "none";
+  }, 4000);
 }
 
 async function apiRequest(path, options = {}) {
-    const isFormData = options.body instanceof FormData;
-
-    const config = {
-        method: options.method || "GET",
-        credentials: "same-origin",
-        headers: {
-            ...(isFormData ? {} : { "Content-Type": "application/json" }),
-            ...(options.headers || {})
-        },
-        signal: options.signal
-    };
-
-    if (options.body !== undefined) {
-        config.body = isFormData ? options.body : JSON.stringify(options.body);
+  const config = {
+    credentials: "same-origin",
+    ...options,
+    headers: {
+      ...(options.headers || {})
     }
+  };
 
-    const response = await fetch(API + path, config);
-    let data = {};
+  if (
+    config.body &&
+    !(config.body instanceof FormData) &&
+    typeof config.body !== "string"
+  ) {
+    config.headers["Content-Type"] = "application/json";
+    config.body = JSON.stringify(config.body);
+  }
 
-    try {
-        data = await response.json();
-    } catch (_) {}
+  const response = await fetch(API + path, config);
 
-    if (!response.ok) {
-        const error = new Error(
-            data.error || data.message || `Request failed (${response.status})`
-        );
-        error.status = response.status;
-        throw error;
-    }
+  let data = {};
 
-    return data;
+  try {
+    data = await response.json();
+  } catch {
+    data = {};
+  }
+
+  if (!response.ok) {
+    const error = new Error(
+      data.error || data.message || `Request failed (${response.status})`
+    );
+
+    error.status = response.status;
+    error.data = data;
+
+    throw error;
+  }
+
+  return data;
+}
+
+function getArray(data, keys = []) {
+  if (Array.isArray(data)) return data;
+
+  for (const key of keys) {
+    if (Array.isArray(data?.[key])) return data[key];
+  }
+
+  return [];
+}
+
+function getUserId(user = currentUser) {
+  return user?.id || user?.user_id || user?.uid || null;
+}
+
+function getProductId(product) {
+  return product?.id || product?.listing_id || null;
 }
 
 function getProductOwner(product) {
-    return product?.User_id ||
-        product?.user_id ||
-        product?.seller_id ||
-        product?.user?.id ||
-        null;
+  return product?.User_id ||
+    product?.user_id ||
+    product?.seller_id ||
+    null;
+}
+
+function isMyProduct(product) {
+  return String(getProductOwner(product)) === String(getUserId());
 }
 
 function getProductImages(product) {
-    const images = parseJsonArray(product?.images ?? product?.image_urls);
-    if (images.length) return images;
-    return product?.image_url ? [product.image_url] : [];
+  if (Array.isArray(product?.images)) {
+    return product.images.filter(Boolean);
+  }
+
+  if (Array.isArray(product?.image_url)) {
+    return product.image_url.filter(Boolean);
+  }
+
+  if (typeof product?.image_url === "string" && product.image_url) {
+    try {
+      const parsed = JSON.parse(product.image_url);
+      if (Array.isArray(parsed)) return parsed;
+    } catch {
+      return [product.image_url];
+    }
+  }
+
+  if (product?.image_url) return [product.image_url];
+
+  return [];
 }
 
-function getProductDocuments(product) {
-    return parseJsonArray(product?.document_urls ?? product?.documents);
+function getMainImage(product) {
+  return getProductImages(product)[0] ||
+    "https://placehold.co/600x400?text=No+Image";
 }
 
-function isOwnProduct(product) {
-    const userId = getUserId();
-    const ownerId = getProductOwner(product);
-    return !!userId && !!ownerId && String(userId) === String(ownerId);
+/* =========================================
+   AUTHENTICATION
+========================================= */
+
+function showAuth() {
+  $("authScreen").style.display = "flex";
+  $("appScreen").style.display = "none";
 }
 
-function isProductSold(product) {
-    return String(product?.status || "").toLowerCase() === "sold";
+function showApp() {
+  $("authScreen").style.display = "none";
+  $("appScreen").style.display = "block";
 }
-
-/* ---------------- THEME ---------------- */
-
-function installMarketplaceStyles() {
-    if ($("marketplaceDynamicStyles")) return;
-
-    const style = document.createElement("style");
-    style.id = "marketplaceDynamicStyles";
-
-    style.textContent = `
-        :root {
-            --market-bg:#e8edf2;
-            --market-card:#f8fafc;
-            --market-primary:#263747;
-            --market-secondary:#344b60;
-            --market-accent:#a88755;
-            --market-text:#172635;
-            --market-muted:#748394;
-            --market-border:#cbd4de;
-        }
-
-        html,body {
-            background:var(--market-bg) !important;
-            color:var(--market-text);
-        }
-
-        #appScreen { background:var(--market-bg); min-height:100vh; }
-
-        .market-toast {
-            position:fixed; bottom:24px; left:50%;
-            transform:translateX(-50%); z-index:999999;
-            background:#263747; color:white; padding:13px 22px;
-            border-radius:10px; max-width:90%;
-        }
-        .market-toast.error { background:#a74747; }
-
-        .market-primary-btn,.market-secondary-btn,
-        .market-danger-btn,.market-unsold-btn {
-            border:0; border-radius:9px; padding:12px 17px;
-            font-size:14px; font-weight:600; cursor:pointer;
-            display:inline-flex; align-items:center;
-            justify-content:center; gap:8px;
-        }
-        .market-primary-btn { background:#263747; color:white; }
-        .market-secondary-btn {
-            background:#e0e7ed; color:#263747;
-            border:1px solid #cbd4de;
-        }
-        .market-danger-btn {
-            background:#f3e5e5; color:#963f3f;
-            border:1px solid #dfc5c5;
-        }
-        .market-unsold-btn {
-            background:#e7eee9; color:#315b43;
-            border:1px solid #c5d6ca;
-        }
-
-        .market-grid {
-            display:grid;
-            grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
-            gap:18px;
-        }
-        .market-product-card {
-            background:#f8fafc; border:1px solid #cbd4de;
-            border-radius:13px; overflow:hidden; cursor:pointer;
-        }
-        .market-product-image {
-            width:100%; height:185px; object-fit:cover;
-            background:#dce4eb;
-        }
-        .market-product-info { padding:14px; }
-        .market-product-info h3 { margin:0 0 8px; font-size:16px; }
-        .market-product-price {
-            font-size:19px; font-weight:700;
-            color:#263747; margin:8px 0;
-        }
-        .market-muted { color:#748394; font-size:13px; }
-        .market-view-button { width:100%; margin-top:12px; }
-        .market-status-sold,.market-status-available {
-            display:inline-block; border-radius:6px;
-            padding:6px 10px; font-size:12px; font-weight:700;
-        }
-        .market-status-sold { background:#f3e5e5; color:#963f3f; }
-        .market-status-available { background:#e7eee9; color:#315b43; }
-
-        .market-empty {
-            text-align:center; padding:35px 15px;
-            color:#748394; background:#f5f8fa;
-            border-radius:12px; border:1px solid #cbd4de;
-        }
-
-        .market-modal {
-            position:fixed; inset:0; background:#152434e8;
-            z-index:99990; display:none; overflow-y:auto; padding:20px;
-        }
-        .market-modal.open { display:block; }
-        .market-modal-content {
-            max-width:850px; margin:25px auto;
-            background:#f5f8fa; border:1px solid #cbd4de;
-            border-radius:15px; padding:23px; position:relative;
-        }
-        .market-close {
-            position:absolute; right:17px; top:12px;
-            border:0; background:#dfe7ed; width:36px;
-            height:36px; border-radius:50%; cursor:pointer;
-            font-size:20px;
-        }
-        .market-detail-image {
-            width:100%; max-height:420px; object-fit:contain;
-            background:#e3e9ee; border-radius:10px; margin:12px 0;
-        }
-        .market-detail-actions {
-            display:flex; flex-wrap:wrap; gap:10px; margin-top:20px;
-        }
-        .market-detail-actions button { flex:1; }
-
-        .market-input {
-            width:100%; box-sizing:border-box; padding:12px 14px;
-            border:1px solid #cbd4de; border-radius:8px;
-            font:inherit; background:#f8fafc; color:#172635;
-        }
-
-        /* FULL SCREEN CHAT */
-        #page-chat {
-            width:100%;
-            min-height:100dvh;
-        }
-        #chatContent {
-            width:100%;
-            height:calc(100dvh - 100px);
-            min-height:450px;
-            display:flex;
-            flex-direction:column;
-        }
-        .market-chat-box {
-            width:100%; height:100%; min-height:0;
-            display:flex; flex-direction:column;
-            border:1px solid #cbd4de;
-            border-radius:14px; overflow:hidden;
-            background:#f5f8fa;
-        }
-        .market-chat-header {
-            flex-shrink:0; background:#263747;
-            color:white; padding:18px 20px;
-        }
-        .market-chat-header p { color:#d3dce5; margin:5px 0 0; }
-        .market-chat-messages {
-            flex:1; min-height:0; overflow-y:auto;
-            padding:20px; background:#e8edf2;
-        }
-        .market-message {
-            max-width:75%; width:fit-content;
-            padding:12px 15px; border-radius:13px;
-            margin:10px 0; font-size:14px;
-            overflow-wrap:anywhere;
-        }
-        .market-message.mine {
-            background:#263747; color:white;
-            margin-left:auto;
-        }
-        .market-message.theirs {
-            background:#f8fafc; border:1px solid #cbd4de;
-            color:#172635; margin-right:auto;
-        }
-        .market-chat-compose {
-            flex-shrink:0; display:flex; gap:10px;
-            padding:14px; background:#f5f8fa;
-            border-top:1px solid #cbd4de;
-        }
-        .market-chat-compose input { flex:1; min-width:0; }
-        .market-chat-compose button { min-width:90px; }
-
-        @media(max-width:600px) {
-            .market-grid {
-                grid-template-columns:repeat(2,minmax(0,1fr));
-                gap:10px;
-            }
-            .market-product-image { height:135px; }
-            .market-product-info { padding:10px; }
-            .market-product-info h3 { font-size:14px; }
-            .market-product-price { font-size:16px; }
-            .market-modal { padding:8px; }
-            .market-modal-content { margin:8px auto; padding:18px 13px; }
-            .market-detail-actions { flex-direction:column; }
-            #page-chat { min-height:100dvh; }
-            #chatContent {
-                height:calc(100dvh - 65px);
-                min-height:calc(100dvh - 65px);
-            }
-            .market-chat-box { border-radius:0; }
-            .market-chat-messages { padding:12px; }
-            .market-message { max-width:88%; }
-            .market-chat-compose { padding:10px; }
-        }
-    `;
-
-    document.head.appendChild(style);
-}
-
-/* ---------------- AUTH ---------------- */
 
 async function checkSession() {
-    try {
-        const data = await apiRequest("/api/session");
-        currentUser = data.user || data;
-        if (getUserId()) showApplication();
-        else showAuthentication();
-    } catch (_) {
-        showAuthentication();
+  try {
+    const data = await apiRequest("/api/session");
+
+    currentUser = data.user || data;
+
+    if (currentUser && getUserId(currentUser)) {
+      showApp();
+      await initializeMarketplace();
+    } else {
+      showAuth();
     }
+  } catch {
+    showAuth();
+  }
 }
 
-function showAuthentication() {
-    stopChatPolling();
-    if ($("authScreen")) $("authScreen").style.display = "block";
-    if ($("appScreen")) $("appScreen").style.display = "none";
+async function handleLogin(event) {
+  event.preventDefault();
+
+  const email = $("loginEmail").value.trim();
+  const password = $("loginPassword").value;
+
+  const button = event.submitter;
+  if (button) button.disabled = true;
+
+  try {
+    const data = await apiRequest("/api/login", {
+      method: "POST",
+      body: { email, password }
+    });
+
+    currentUser = data.user || data;
+
+    if (!getUserId(currentUser)) {
+      await checkSession();
+    } else {
+      showApp();
+      await initializeMarketplace();
+    }
+
+    $("loginForm").reset();
+  } catch (error) {
+    showMessage($("authMessage"), error.message, false);
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
-function showApplication() {
-    if ($("authScreen")) $("authScreen").style.display = "none";
-    if ($("appScreen")) $("appScreen").style.display = "block";
-    loadHome();
-    loadCart();
-    loadWishlist();
-}
+async function handleSignup(event) {
+  event.preventDefault();
 
-async function login(event) {
-    event?.preventDefault();
-    const email = $("loginEmail")?.value.trim();
-    const password = $("loginPassword")?.value;
+  const name = $("signupName").value.trim();
+  const email = $("signupEmail").value.trim();
+  const password = $("signupPassword").value;
 
-    if (!email || !password) {
-        showMessage($("authMessage"), "Enter email and password.", "error");
-        return;
+  const button = event.submitter;
+  if (button) button.disabled = true;
+
+  try {
+    const data = await apiRequest("/api/signup", {
+      method: "POST",
+      body: {
+        name,
+        display_name: name,
+        email,
+        password
+      }
+    });
+
+    if (data.user && getUserId(data.user)) {
+      currentUser = data.user;
+      showApp();
+      await initializeMarketplace();
+    } else {
+      showMessage(
+        $("authMessage"),
+        data.message || "Account created. Please verify your email and login.",
+        true
+      );
+
+      $("signupForm").reset();
+      $("signupSection").style.display = "none";
+      $("loginSection").style.display = "block";
     }
-
-    try {
-        const data = await apiRequest("/api/login", {
-            method:"POST", body:{email,password}
-        });
-        currentUser = data.user || data;
-        toast("Login successful.");
-        showApplication();
-    } catch (error) {
-        showMessage($("authMessage"), error.message, "error");
-    }
-}
-
-async function signup(event) {
-    event?.preventDefault();
-    const name = $("signupName")?.value.trim();
-    const email = $("signupEmail")?.value.trim();
-    const password = $("signupPassword")?.value;
-
-    if (!name || !email || !password) {
-        showMessage($("authMessage"), "Please complete all fields.", "error");
-        return;
-    }
-
-    try {
-        const data = await apiRequest("/api/signup", {
-            method:"POST", body:{name,email,password}
-        });
-        currentUser = data.user || data;
-
-        if (getUserId()) {
-            toast("Account created successfully.");
-            showApplication();
-        } else {
-            showMessage($("authMessage"), "Account created. Please log in.", "success");
-        }
-    } catch (error) {
-        showMessage($("authMessage"), error.message, "error");
-    }
+  } catch (error) {
+    showMessage($("authMessage"), error.message, false);
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
 async function logout() {
-    try {
-        await apiRequest("/api/logout", {method:"POST"});
-    } catch (_) {}
+  try {
+    await apiRequest("/api/logout", { method: "POST" });
+  } catch (error) {
+    console.error("Logout:", error);
+  }
 
-    currentUser = null;
-    activeChatUser = null;
-    activeChatListing = null;
-    stopChatPolling();
-    showAuthentication();
+  currentUser = null;
+  allProducts = [];
+  myProducts = [];
+  activeChat = null;
+
+  clearInterval(chatRefreshTimer);
+
+  showAuth();
 }
 
-/* ---------------- NAVIGATION ---------------- */
+/* =========================================
+   NAVIGATION
+========================================= */
 
-function showPage(page) {
-    currentPage = page;
+function showPage(pageName) {
+  const page = $("page-" + pageName);
 
-    document.querySelectorAll("[id^='page-']").forEach(section => {
-        section.style.display = section.id === "page-" + page ? "block" : "none";
-    });
+  if (!page) return;
 
-    document.querySelectorAll("[data-page]").forEach(button => {
-        button.classList.toggle("active", button.dataset.page === page);
-    });
+  document.querySelectorAll(".page").forEach(item => {
+    item.style.display = "none";
+  });
 
-    $("sidebar")?.classList.remove("open");
+  page.style.display = "block";
+  currentPage = pageName;
 
-    if (page !== "chat") stopChatPolling();
+  document.querySelectorAll("[data-page]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
+    );
+  });
 
-    if (page === "home") loadHome();
-    if (page === "categories") setupCategoriesPage();
-    if (page === "listings") loadMyListings();
-    if (page === "profile") loadProfile();
-    if (page === "cart") loadCart();
-    if (page === "wishlist") loadWishlist();
-    if (page === "orders") loadOrders();
-    if (page === "reviews") loadReviews();
-    if (page === "chat") showChatInterface();
+  document.body.classList.toggle(
+    "chat-open",
+    pageName === "chat"
+  );
+
+  if (pageName === "home") loadProducts();
+  if (pageName === "listings") loadMyListings();
+  if (pageName === "profile") loadProfile();
+  if (pageName === "cart") loadCart();
+  if (pageName === "wishlist") loadWishlist();
+  if (pageName === "orders") loadOrders();
+  if (pageName === "reviews") loadReviews();
+  if (pageName === "chat") loadConversations();
 }
 
 function setupNavigation() {
-    document.querySelectorAll("[data-page]").forEach(button => {
-        if (button.dataset.navBound === "true") return;
-        button.dataset.navBound = "true";
-        button.addEventListener("click", () => showPage(button.dataset.page));
-    });
-
-    const menu = $("menuButton");
-    if (menu && menu.dataset.bound !== "true") {
-        menu.dataset.bound = "true";
-        menu.addEventListener("click", () => $("sidebar")?.classList.toggle("open"));
-    }
-
-    const logoutBtn = $("logoutButton");
-    if (logoutBtn && logoutBtn.dataset.bound !== "true") {
-        logoutBtn.dataset.bound = "true";
-        logoutBtn.addEventListener("click", logout);
-    }
-}
-
-/* ---------------- CATEGORIES ---------------- */
-
-function setupAutomobileCategory() {
-    const select = $("productCategory");
-
-    if (select && !Array.from(select.options).some(o => o.value === "ऑटोमोबाइल पार्ट्स")) {
-        const option = document.createElement("option");
-        option.value = "ऑटोमोबाइल पार्ट्स";
-        option.textContent = "Automobile Parts";
-        select.appendChild(option);
-    }
-
-    setupCategoriesPage();
-}
-
-function setupCategoriesPage() {
-    document.querySelectorAll("[data-category]").forEach(button => {
-        button.onclick = () => {
-            productSearch = "";
-            showPage("home");
-            loadHome(button.dataset.category);
-        };
-    });
-
-    const container = $("page-categories");
-    if (!container || container.querySelector("[data-category='ऑटोमोबाइल पार्ट्स']")) return;
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "market-secondary-btn";
-    button.dataset.category = "ऑटोमोबाइल पार्ट्स";
-    button.textContent = "Automobile Parts";
+  document.querySelectorAll("[data-page]").forEach(button => {
     button.addEventListener("click", () => {
-        productSearch = "";
-        showPage("home");
-        loadHome("ऑटोमोबाइल पार्ट्स");
+      showPage(button.dataset.page);
     });
-    container.appendChild(button);
+  });
 }
 
-/* ---------------- PRODUCTS ---------------- */
+/* =========================================
+   MARKETPLACE INITIALIZATION
+========================================= */
 
-async function loadHome(category = "") {
-    const grid = $("productGrid");
-    if (!grid) return;
+async function initializeMarketplace() {
+  showApp();
 
-    grid.innerHTML = '<div class="market-empty">Loading products...</div>';
+  setupNavigation();
 
-    try {
-        const data = await apiRequest("/api/listings");
-        products = normalizeArray(data);
+  await loadProducts();
+  await loadProfile();
 
-        let filtered = [...products];
-
-        if (category) filtered = filtered.filter(p => p.category === category);
-
-        if (productSearch) {
-            const query = productSearch.toLowerCase();
-            filtered = filtered.filter(p =>
-                `${p.title || ""} ${p.description || ""} ${p.category || ""}`
-                    .toLowerCase().includes(query)
-            );
-        }
-
-        renderProducts(filtered, grid);
-    } catch (error) {
-        grid.innerHTML = `<div class="market-empty">Could not load products.<br>${escapeHTML(error.message)}</div>`;
-    }
+  showPage("home");
 }
 
-function renderProducts(items, container) {
-    if (!container) return;
+/* =========================================
+   PRODUCTS
+========================================= */
 
-    if (!items.length) {
-        container.innerHTML = '<div class="market-empty">No products found.</div>';
-        return;
-    }
+async function loadProducts() {
+  const grid = $("productGrid");
+  if (!grid) return;
 
-    container.classList.add("market-grid");
+  grid.innerHTML = '<p class="muted">Loading products...</p>';
 
-    container.innerHTML = items.map(product => {
-        const image = getProductImages(product)[0] || "";
+  try {
+    const data = await apiRequest("/api/listings");
 
-        return `
-            <article class="market-product-card" data-product-id="${escapeHTML(product.id)}">
-                ${image ? `<img class="market-product-image" src="${escapeHTML(image)}" alt="${escapeHTML(product.title)}">` : ""}
-                <div class="market-product-info">
-                    <h3>${escapeHTML(product.title || "Untitled")}</h3>
-                    <div class="market-product-price">${money(product.price)}</div>
-                    <div class="market-muted">${escapeHTML(product.category || "")}</div>
-                    ${isProductSold(product) ? '<span class="market-status-sold">SOLD</span>' : ""}
-                    <button class="market-primary-btn market-view-button" type="button">View Product</button>
-                </div>
-            </article>`;
-    }).join("");
+    allProducts = getArray(data, ["listings", "products", "data"]);
 
-    container.querySelectorAll("[data-product-id]").forEach(card => {
-        card.addEventListener("click", () => {
-            const product = items.find(p => String(p.id) === card.dataset.productId);
-            if (product) openProductDetails(product);
-        });
-    });
+    renderProducts(allProducts, grid);
+  } catch (error) {
+    grid.innerHTML =
+      `<p class="muted">${escapeHTML(error.message)}</p>`;
+  }
 }
 
-/* ---------------- PRODUCT DETAILS ---------------- */
+function renderProducts(products, container) {
+  if (!container) return;
 
-function ensureProductModal() {
-    if ($("productModal")) return;
+  const available = products.filter(product =>
+    String(product.status || "active").toLowerCase() !== "sold"
+  );
 
-    const modal = document.createElement("div");
-    modal.id = "productModal";
-    modal.className = "market-modal";
-    modal.innerHTML = `
-        <div class="market-modal-content">
-            <button class="market-close" id="closeProductModal" type="button">×</button>
-            <div id="productDetailContent"></div>
-        </div>`;
+  if (!available.length) {
+    container.innerHTML =
+      '<p class="muted">No products found.</p>';
+    return;
+  }
 
-    document.body.appendChild(modal);
-    $("closeProductModal").addEventListener("click", closeProductDetails);
+  container.innerHTML = available.map(product => {
+    const id = getProductId(product);
 
-    modal.addEventListener("click", event => {
-        if (event.target === modal) closeProductDetails();
+    return `
+      <article class="product-card">
+        <img
+          src="${escapeHTML(getMainImage(product))}"
+          alt="${escapeHTML(product.title)}"
+          loading="lazy"
+        >
+
+        <div class="product-card-body">
+          <h3>${escapeHTML(product.title)}</h3>
+
+          <div class="product-price">
+            ${money(product.price)}
+          </div>
+
+          <p class="muted">
+            ${escapeHTML(product.category || "")}
+          </p>
+
+          <p class="muted">
+            ${escapeHTML(product.location || "")}
+          </p>
+
+          <button
+            type="button"
+            data-view-product="${escapeHTML(id)}"
+          >
+            View Product
+          </button>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  container.querySelectorAll("[data-view-product]").forEach(button => {
+    button.addEventListener("click", () => {
+      const product = products.find(item =>
+        String(getProductId(item)) === button.dataset.viewProduct
+      );
+
+      if (product) openProductDetails(product);
     });
+  });
+}
+
+/* =========================================
+   SEARCH AND CATEGORY FILTER
+========================================= */
+
+function filterProducts() {
+  const query = $("searchInput").value.trim().toLowerCase();
+
+  const filtered = allProducts.filter(product => {
+    const searchable = [
+      product.title,
+      product.description,
+      product.category,
+      product.location
+    ].join(" ").toLowerCase();
+
+    return searchable.includes(query);
+  });
+
+  renderProducts(filtered, $("productGrid"));
+}
+
+function filterByCategory(category) {
+  const filtered = allProducts.filter(product =>
+    product.category === category
+  );
+
+  showPage("home");
+  renderProducts(filtered, $("productGrid"));
+}
+
+/* =========================================
+   PRODUCT DETAILS
+========================================= */
+
+function createProductModal() {
+  if ($("productDetailModal")) return;
+
+  const modal = document.createElement("div");
+
+  modal.id = "productDetailModal";
+
+  modal.style.cssText = `
+    position:fixed;
+    inset:0;
+    z-index:999;
+    background:#0b1220;
+    overflow-y:auto;
+    display:none;
+    padding:20px;
+  `;
+
+  modal.innerHTML = `
+    <div style="max-width:850px;margin:auto;">
+      <button id="closeProductModal"
+        style="padding:12px 18px;background:#334155;color:white;border:0;border-radius:8px;">
+        Back
+      </button>
+
+      <div id="productDetailContent" style="margin-top:20px;"></div>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  $("closeProductModal").addEventListener("click", () => {
+    modal.style.display = "none";
+  });
 }
 
 function openProductDetails(product) {
-    activeProduct = product;
-    ensureProductModal();
+  activeProduct = product;
 
-    const own = isOwnProduct(product);
-    const sold = isProductSold(product);
+  createProductModal();
 
-    const images = getProductImages(product).map(url =>
-        `<img class="market-detail-image" src="${escapeHTML(url)}" alt="${escapeHTML(product.title)}">`
-    ).join("");
+  const images = getProductImages(product);
 
-    const video = product.video_url
-        ? `<video controls style="width:100%;max-height:400px;margin:12px 0"><source src="${escapeHTML(product.video_url)}"></video>`
-        : "";
+  const owner = getProductOwner(product);
+  const mine = isMyProduct(product);
+  const sold = String(product.status || "").toLowerCase() === "sold";
 
-    const documents = getProductDocuments(product).map((url, i) =>
-        `<p><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">View Document ${i + 1}</a></p>`
-    ).join("");
+  $("productDetailContent").innerHTML = `
+    <h1>${escapeHTML(product.title)}</h1>
 
-    $("productDetailContent").innerHTML = `
-        <h2>${escapeHTML(product.title || "Product")}</h2>
-        ${sold ? '<span class="market-status-sold">SOLD</span>' : '<span class="market-status-available">AVAILABLE</span>'}
-        ${images}
-        ${video}
-        <div class="market-product-price">${money(product.price)}</div>
-        <p><strong>Category:</strong> ${escapeHTML(product.category || "Other")}</p>
-        <p><strong>Condition:</strong> ${escapeHTML(product.condition || "Not specified")}</p>
-        <p><strong>Location:</strong> ${escapeHTML(product.location || "Not specified")}</p>
-        <p><strong>Description:</strong></p>
-        <p>${escapeHTML(product.description || "")}</p>
-        ${documents}
-        <div id="sellerDetails" class="market-muted">Loading seller information...</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:20px 0;">
+      ${images.length
+        ? images.map(image => `
+          <img
+            src="${escapeHTML(image)}"
+            style="width:100%;height:220px;object-fit:contain;background:#172337;border-radius:10px;"
+          >
+        `).join("")
+        : `<img src="${escapeHTML(getMainImage(product))}" style="width:100%;height:220px;object-fit:contain;">`
+      }
+    </div>
 
-        <div class="market-detail-actions">
-            ${!own && !sold ? `
-                <button class="market-primary-btn" id="detailCartButton" type="button">Add to Cart</button>
-                <button class="market-secondary-btn" id="detailWishlistButton" type="button">Add to Wishlist</button>
-                <button class="market-secondary-btn" id="detailChatButton" type="button">Chat with Seller</button>
-            ` : ""}
-            ${own ? (sold
-                ? '<button class="market-unsold-btn" id="markUnsoldButton" type="button">Mark as Unsold</button>'
-                : '<button class="market-danger-btn" id="markSoldButton" type="button">Mark as Sold</button>') : ""}
-        </div>`;
+    <h2 style="color:#b58a45;">${money(product.price)}</h2>
 
-    $("productModal").classList.add("open");
+    <p style="margin:15px 0;">
+      ${escapeHTML(product.description || "No description available.")}
+    </p>
 
-    $("detailCartButton")?.addEventListener("click", () => addToCart(product.id));
-    $("detailWishlistButton")?.addEventListener("click", () => addToWishlist(product.id));
-    $("detailChatButton")?.addEventListener("click", () => startProductChat(product));
-    $("markSoldButton")?.addEventListener("click", () => changeProductStatus(product.id, "sold"));
-    $("markUnsoldButton")?.addEventListener("click", () => changeProductStatus(product.id, "available"));
+    <div class="content-box">
+      <p><b>Category:</b> ${escapeHTML(product.category || "")}</p>
+      <p><b>Condition:</b> ${escapeHTML(product.condition || "")}</p>
+      <p><b>Location:</b> ${escapeHTML(product.location || "")}</p>
+      <p><b>Seller:</b> ${escapeHTML(product.seller_name || "Seller")}</p>
+      <p><b>Status:</b> ${sold ? "Sold" : "Available"}</p>
+    </div>
 
-    loadSellerDetails(product);
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
+
+      ${!mine && !sold ? `
+        <button class="action-btn" id="detailAddCart">Add to Cart</button>
+        <button class="action-btn" id="detailAddWishlist">Add to Wishlist</button>
+        <button class="action-btn" id="detailChatSeller">Chat with Seller</button>
+      ` : ""}
+
+      ${mine ? `
+        <button class="action-btn" id="detailSoldButton">
+          ${sold ? "Mark as Unsold" : "Mark as Sold"}
+        </button>
+      ` : ""}
+
+    </div>
+
+    <div id="detailMessage" class="profile-message"></div>
+  `;
+
+  $("productDetailModal").style.display = "block";
+
+  $("detailAddCart")?.addEventListener("click", () => addToCart(product));
+
+  $("detailAddWishlist")?.addEventListener("click", () =>
+    addToWishlist(product)
+  );
+
+  $("detailChatSeller")?.addEventListener("click", () =>
+    startChatWithSeller(product)
+  );
+
+  $("detailSoldButton")?.addEventListener("click", () =>
+    toggleProductStatus(product)
+  );
 }
 
-function closeProductDetails() {
-    $("productModal")?.classList.remove("open");
-    activeProduct = null;
+/* =========================================
+   ADD TO CART
+========================================= */
+
+async function addToCart(product) {
+  try {
+    await apiRequest("/api/cart", {
+      method: "POST",
+      body: {
+        listing_id: getProductId(product),
+        product_id: getProductId(product)
+      }
+    });
+
+    showMessage($("detailMessage"), "Product added to cart.");
+  } catch (error) {
+    showMessage($("detailMessage"), error.message, false);
+  }
 }
 
-async function loadSellerDetails(product) {
-    const sellerId = getProductOwner(product);
-    const box = $("sellerDetails");
-    if (!sellerId || !box) return;
+/* =========================================
+   CART
+========================================= */
 
-    try {
-        const data = await apiRequest("/api/seller/" + encodeURIComponent(sellerId));
-        const seller = data.seller || data.profile || data;
+async function loadCart() {
+  const box = $("cartContent");
+  if (!box) return;
 
-        box.innerHTML = `
-            <hr><h3>Seller Information</h3>
-            <p><strong>Name:</strong> ${escapeHTML(seller.name || seller.full_name || "Seller")}</p>
-            <p><strong>Location:</strong> ${escapeHTML(seller.location || product.location || "Not specified")}</p>`;
-    } catch (_) {
-        box.textContent = "Seller information unavailable.";
+  box.innerHTML = "Loading cart...";
+
+  try {
+    const data = await apiRequest("/api/cart");
+
+    const items = getArray(data, ["cart", "items", "data"]);
+
+    if (!items.length) {
+      box.innerHTML = '<p class="muted">Your cart is empty.</p>';
+      return;
     }
+
+    box.innerHTML = items.map(item => {
+      const listing = item.listing || item.product || item;
+      const id = item.id || item.listing_id || listing.id;
+
+      return `
+        <div style="padding:14px;border-bottom:1px solid #334155;">
+          <h3>${escapeHTML(listing.title || "Product")}</h3>
+          <p>${money(listing.price)}</p>
+
+          <button class="action-btn"
+            data-remove-cart="${escapeHTML(id)}">
+            Remove
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    box.querySelectorAll("[data-remove-cart]").forEach(button => {
+      button.addEventListener("click", async () => {
+        await removeCartItem(button.dataset.removeCart);
+      });
+    });
+
+  } catch (error) {
+    box.textContent = error.message;
+  }
 }
 
-async function changeProductStatus(id, status) {
-    const sold = status === "sold";
+async function removeCartItem(id) {
+  try {
+    await apiRequest("/api/cart/" + encodeURIComponent(id), {
+      method: "DELETE"
+    });
 
-    if (!confirm(sold ? "Mark this product as sold?" : "Make this product available again?")) return;
+    await loadCart();
+  } catch (error) {
+    alert(error.message);
+  }
+}
 
-    const endpoint = sold ? "sold" : "unsold";
+/* =========================================
+   WISHLIST
+========================================= */
 
-    try {
-        await apiRequest(`/api/listings/${encodeURIComponent(id)}/${endpoint}`, {
-            method:"POST"
-        });
+async function addToWishlist(product) {
+  try {
+    await apiRequest("/api/wishlist", {
+      method: "POST",
+      body: {
+        listing_id: getProductId(product),
+        product_id: getProductId(product)
+      }
+    });
 
-        const update = item => {
-            if (String(item.id) === String(id)) item.status = sold ? "sold" : "available";
-        };
+    showMessage($("detailMessage"), "Added to wishlist.");
+  } catch (error) {
+    showMessage(
+      $("detailMessage"),
+      error.status === 501
+        ? "Wishlist backend is not implemented yet."
+        : error.message,
+      false
+    );
+  }
+}
 
-        products.forEach(update);
+async function loadWishlist() {
+  const box = $("wishlistContent");
 
-        if (activeProduct && String(activeProduct.id) === String(id)) {
-            activeProduct.status = sold ? "sold" : "available";
-        }
+  try {
+    const data = await apiRequest("/api/wishlist");
 
-        toast(sold ? "Product marked as sold." : "Product is available again.");
-        closeProductDetails();
-        loadHome();
-        loadMyListings();
-    } catch (error) {
-        toast(
-            !sold && error.status === 404
-                ? "Unsold feature needs the matching backend route in app.py."
-                : error.message,
-            "error"
-        );
+    const items = getArray(data, ["wishlist", "items", "data"]);
+
+    if (!items.length) {
+      box.innerHTML = '<p class="muted">Your wishlist is empty.</p>';
+      return;
     }
+
+    box.innerHTML = items.map(item => `
+      <div style="padding:12px;border-bottom:1px solid #334155;">
+        ${escapeHTML(item.title || item.listing?.title || "Wishlist item")}
+      </div>
+    `).join("");
+
+  } catch (error) {
+    box.innerHTML = error.status === 501
+      ? '<p class="muted">Wishlist feature needs backend implementation.</p>'
+      : escapeHTML(error.message);
+  }
 }
 
-/* ---------------- SELL PRODUCT ---------------- */
+/* =========================================
+   ORDERS
+========================================= */
 
-/* Native photo, video and PDF inputs are intentionally unchanged. */
+async function loadOrders() {
+  const box = $("ordersContent");
 
-function setupSellForm() {
-    const button = $("publishButton");
-    if (!button || button.dataset.bound === "true") return;
+  try {
+    const data = await apiRequest("/api/orders");
 
-    button.dataset.bound = "true";
-    button.addEventListener("click", publishProduct);
+    const orders = getArray(data, ["orders", "data"]);
+
+    box.innerHTML = orders.length
+      ? orders.map(order => `
+        <div style="padding:12px;border-bottom:1px solid #334155;">
+          ${escapeHTML(order.title || order.id || "Order")}
+        </div>
+      `).join("")
+      : '<p class="muted">No orders found.</p>';
+
+  } catch (error) {
+    box.innerHTML = error.status === 501
+      ? '<p class="muted">Orders feature needs backend implementation.</p>'
+      : escapeHTML(error.message);
+  }
 }
+
+/* =========================================
+   REVIEWS
+========================================= */
+
+async function loadReviews() {
+  const box = $("reviewsContent");
+
+  try {
+    const data = await apiRequest("/api/reviews");
+
+    const reviews = getArray(data, ["reviews", "data"]);
+
+    box.innerHTML = reviews.length
+      ? reviews.map(review => `
+        <div style="padding:12px;border-bottom:1px solid #334155;">
+          ${escapeHTML(review.comment || review.message || "")}
+        </div>
+      `).join("")
+      : '<p class="muted">No reviews yet.</p>';
+
+  } catch (error) {
+    box.innerHTML = error.status === 501
+      ? '<p class="muted">Reviews feature needs backend implementation.</p>'
+      : escapeHTML(error.message);
+  }
+}
+
+/* =========================================
+   SELL PRODUCT
+========================================= */
 
 async function publishProduct(event) {
-    event?.preventDefault();
+  event.preventDefault();
 
-    const title = $("productTitle")?.value.trim();
-    const price = $("productPrice")?.value;
-    const category = $("productCategory")?.value;
-    const condition = $("productCondition")?.value;
-    const location = $("productLocation")?.value.trim();
-    const phone = $("productPhone")?.value.trim();
-    const description = $("productDescription")?.value.trim();
+  const button = $("publishButton");
+  button.disabled = true;
+  button.textContent = "Publishing...";
 
-    if (!title || !price || !category || !description) {
-        showMessage($("sellMessage"), "Please complete the required product fields.", "error");
-        return;
+  try {
+    const formData = new FormData();
+
+    formData.append("title", $("productTitle").value.trim());
+    formData.append("price", $("productPrice").value);
+    formData.append("category", $("productCategory").value);
+    formData.append("condition", $("productCondition").value);
+    formData.append("location", $("productLocation").value.trim());
+    formData.append("phone", $("productPhone").value.trim());
+    formData.append("description", $("productDescription").value.trim());
+
+    const images = $("productImages").files;
+
+    for (const image of images) {
+      formData.append("images", image);
     }
 
-    const amount = Number(price);
-    if (!Number.isFinite(amount) || amount < 0) {
-        showMessage($("sellMessage"), "Enter a valid price.", "error");
-        return;
+    const video = $("productVideo").files[0];
+
+    if (video) {
+      formData.append("video", video);
     }
 
-    const form = new FormData();
-    form.append("title", title);
-    form.append("price", String(amount));
-    form.append("category", category);
-    form.append("condition", condition || "");
-    form.append("location", location || "");
-    form.append("phone", phone || "");
-    form.append("description", description);
+    const documents = $("productDocuments").files;
 
-    Array.from($("productImages")?.files || []).forEach(file => form.append("images", file));
-
-    const video = $("productVideo")?.files?.[0];
-    if (video) form.append("video", video);
-
-    Array.from($("productDocuments")?.files || []).forEach(file => form.append("documents", file));
-
-    const button = $("publishButton");
-    const oldText = button?.textContent;
-    if (button) {
-        button.disabled = true;
-        button.textContent = "Publishing...";
+    for (const document of documents) {
+      formData.append("documents", document);
     }
 
-    try {
-        await apiRequest("/api/listings", {method:"POST", body:form});
+    await apiRequest("/api/listings", {
+      method: "POST",
+      body: formData
+    });
 
-        showMessage($("sellMessage"), "Product published successfully.", "success");
+    $("sellForm").reset();
 
-        [
-            "productTitle", "productPrice", "productLocation",
-            "productPhone", "productDescription", "productImages",
-            "productVideo", "productDocuments"
-        ].forEach(id => {
-            if ($(id)) $(id).value = "";
-        });
+    showMessage($("sellMessage"), "Product published successfully.");
 
-        loadHome();
-        loadMyListings();
-    } catch (error) {
-        showMessage($("sellMessage"), error.message, "error");
-    } finally {
-        if (button) {
-            button.disabled = false;
-            button.textContent = oldText || "Publish Product";
-        }
-    }
+    await loadProducts();
+    await loadMyListings();
+
+  } catch (error) {
+    showMessage($("sellMessage"), error.message, false);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Publish Product";
+  }
 }
 
-/* ---------------- MY LISTINGS ---------------- */
+/* =========================================
+   MY LISTINGS
+========================================= */
 
 async function loadMyListings() {
-    const container = $("myListingsGrid");
-    if (!container) return;
+  const grid = $("myListingsGrid");
 
-    container.innerHTML = '<div class="market-empty">Loading your listings...</div>';
+  if (!grid) return;
 
-    try {
-        const data = await apiRequest("/api/my-listings");
-        renderProducts(normalizeArray(data), container);
-    } catch (error) {
-        container.innerHTML = `<div class="market-empty">${escapeHTML(error.message)}</div>`;
+  grid.innerHTML = '<p class="muted">Loading your listings...</p>';
+
+  try {
+    const data = await apiRequest("/api/my-listings");
+
+    myProducts = getArray(data, ["listings", "products", "data"]);
+
+    if (!myProducts.length) {
+      grid.innerHTML = '<p class="muted">You have not listed any products.</p>';
+      return;
     }
+
+    grid.innerHTML = myProducts.map(product => `
+      <article class="product-card">
+        <img src="${escapeHTML(getMainImage(product))}" alt="Product">
+
+        <div class="product-card-body">
+          <h3>${escapeHTML(product.title)}</h3>
+
+          <div class="product-price">${money(product.price)}</div>
+
+          <p class="muted">
+            Status: ${escapeHTML(product.status || "active")}
+          </p>
+
+          <button data-my-product="${escapeHTML(getProductId(product))}">
+            View Product
+          </button>
+        </div>
+      </article>
+    `).join("");
+
+    grid.querySelectorAll("[data-my-product]").forEach(button => {
+      button.addEventListener("click", () => {
+        const product = myProducts.find(item =>
+          String(getProductId(item)) === button.dataset.myProduct
+        );
+
+        if (product) openProductDetails(product);
+      });
+    });
+
+  } catch (error) {
+    grid.innerHTML = escapeHTML(error.message);
+  }
 }
 
-/* ---------------- PROFILE ---------------- */
+/* =========================================
+   SOLD / UNSOLD
+========================================= */
+
+async function toggleProductStatus(product) {
+  const id = getProductId(product);
+  const sold = String(product.status || "").toLowerCase() === "sold";
+
+  const endpoint = sold
+    ? `/api/listings/${encodeURIComponent(id)}/unsold`
+    : `/api/listings/${encodeURIComponent(id)}/sold`;
+
+  try {
+    await apiRequest(endpoint, {
+      method: "POST"
+    });
+
+    product.status = sold ? "active" : "sold";
+
+    $("productDetailModal").style.display = "none";
+
+    await loadProducts();
+    await loadMyListings();
+
+    if (currentPage === "listings") {
+      showPage("listings");
+    }
+
+    alert(sold ? "Product marked as available." : "Product marked as sold.");
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+/* =========================================
+   PROFILE
+========================================= */
 
 async function loadProfile() {
-    try {
-        const data = await apiRequest("/api/profile");
-        const profile = data.profile || data;
+  try {
+    const data = await apiRequest("/api/profile");
 
-        if ($("profileName")) $("profileName").value = profile.name || profile.full_name || "";
-        if ($("profilePhone")) $("profilePhone").value = profile.phone || "";
-        if ($("profileLocation")) $("profileLocation").value = profile.location || "";
-    } catch (error) {
-        console.error("Profile load:", error);
+    const profile = data.profile || data;
+
+    if ($("profileName")) {
+      $("profileName").value =
+        profile.display_name || profile.name || "";
     }
+
+    if ($("profilePhone")) {
+      $("profilePhone").value = profile.phone || "";
+    }
+
+    if ($("profileLocation")) {
+      $("profileLocation").value = profile.location || "";
+    }
+
+    if (profile.avatar_url && $("profileAvatarPreview")) {
+      $("profileAvatarPreview").src = profile.avatar_url;
+    }
+
+  } catch (error) {
+    console.error("Profile load:", error);
+  }
 }
 
 async function saveProfile() {
-    const body = {
-        name:$("profileName")?.value.trim() || "",
-        phone:$("profilePhone")?.value.trim() || "",
-        location:$("profileLocation")?.value.trim() || ""
+  const button = $("saveProfileButton");
+
+  button.disabled = true;
+  button.textContent = "Saving...";
+
+  try {
+    const profileData = {
+      display_name: $("profileName").value.trim(),
+      phone: $("profilePhone").value.trim(),
+      location: $("profileLocation").value.trim()
     };
 
-    try {
-        await apiRequest("/api/profile", {method:"POST", body});
-        toast("Profile saved.");
-    } catch (error) {
-        toast(error.message, "error");
-    }
+    await apiRequest("/api/profile", {
+      method: "POST",
+      body: profileData
+    });
+
+    showMessage(
+      $("profileMessage"),
+      "Profile saved successfully.",
+      true
+    );
+
+  } catch (error) {
+    showMessage(
+      $("profileMessage"),
+      error.message,
+      false
+    );
+  } finally {
+    button.disabled = false;
+    button.textContent = "Save Profile";
+  }
 }
 
-/* ---------------- CART ---------------- */
+/* =========================================
+   PROFILE PICTURE PREVIEW
+========================================= */
 
-async function loadCart() {
-    const container = $("cartContent");
-    if (!container) return;
+function setupProfilePicture() {
+  const input = $("profilePictureInput");
+  const preview = $("profileAvatarPreview");
 
-    try {
-        cart = normalizeArray(await apiRequest("/api/cart"));
-        renderCart();
-    } catch (error) {
-        container.innerHTML = `<div class="market-empty">Cart could not be loaded.<br>${escapeHTML(error.message)}</div>`;
+  if (!input || !preview) return;
+
+  input.addEventListener("change", () => {
+    const file = input.files?.[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+      alert("Please select an image.");
+      input.value = "";
+      return;
     }
+
+    if (file.size > 5 * 1024 * 1024) {
+      alert("Please select an image smaller than 5 MB.");
+      input.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = event => {
+      preview.src = event.target.result;
+    };
+
+    reader.readAsDataURL(file);
+  });
 }
 
-function renderCart() {
-    const container = $("cartContent");
-    if (!container) return;
+/* =========================================
+   DIRECT CHAT WITH SELLER
+========================================= */
 
-    if (!cart.length) {
-        container.innerHTML = '<div class="market-empty">Your cart is empty.</div>';
-        return;
+async function startChatWithSeller(product) {
+  const sellerId = getProductOwner(product);
+
+  if (!sellerId) {
+    alert("Seller information is unavailable.");
+    return;
+  }
+
+  if (String(sellerId) === String(getUserId())) {
+    alert("You cannot chat with yourself.");
+    return;
+  }
+
+  activeChat = {
+    listing_id: getProductId(product),
+    peer_id: sellerId,
+    product: product
+  };
+
+  $("productDetailModal").style.display = "none";
+
+  showPage("chat");
+
+  await openChat(activeChat);
+}
+
+/* =========================================
+   CHAT INBOX
+========================================= */
+
+async function loadConversations() {
+  const box = $("chatContent");
+
+  if (!box) return;
+
+  clearInterval(chatRefreshTimer);
+
+  box.innerHTML = `
+    <div id="chatInbox">
+      <p class="muted">Loading conversations...</p>
+    </div>
+
+    <div id="chatConversation" style="display:none;height:100%;flex-direction:column;">
+      <div id="chatMessages" style="flex:1;overflow-y:auto;"></div>
+
+      <form id="chatSendForm" class="market-chat-compose">
+        <input id="chatMessageInput" type="text"
+          placeholder="Type your message..." required>
+        <button type="submit">Send</button>
+      </form>
+    </div>
+  `;
+
+  try {
+    const data = await apiRequest("/api/chat/conversations");
+
+    const conversations = getArray(
+      data,
+      ["conversations", "messages", "data"]
+    );
+
+    const inbox = $("chatInbox");
+
+    if (!conversations.length) {
+      inbox.innerHTML =
+        '<p class="muted">No conversations yet. Open a product and select Chat with Seller.</p>';
+      return;
     }
 
-    container.innerHTML = cart.map(item => {
-        const product = item.listing || item.product || item;
-        const id = product.id ?? item.listing_id ?? item.id;
+    inbox.innerHTML = `
+      <h3 style="margin:12px 0;">Your Conversations</h3>
+      ${conversations.map(conversation => {
+        const peer = conversation.peer_id ||
+          conversation.user_id ||
+          conversation.other_user_id ||
+          conversation.sender_id ||
+          conversation.receiver_id;
 
         return `
-            <div class="market-product-card" style="padding:14px;margin-bottom:12px">
-                <h3>${escapeHTML(product.title || "Product")}</h3>
-                <p class="market-product-price">${money(product.price)}</p>
-                <button class="market-danger-btn" data-remove-cart="${escapeHTML(id)}" type="button">Remove</button>
-            </div>`;
-    }).join("");
+          <button
+            type="button"
+            data-chat-peer="${escapeHTML(peer)}"
+            data-chat-listing="${escapeHTML(conversation.listing_id || "")}"
+            style="display:block;width:100%;text-align:left;padding:15px;margin-bottom:8px;background:#1e293b;color:white;border:1px solid #334155;border-radius:8px;"
+          >
+            <b>${escapeHTML(conversation.display_name || conversation.name || "Conversation")}</b>
+            <br>
+            <span class="muted">${escapeHTML(conversation.last_message || conversation.message || "Open chat")}</span>
+          </button>
+        `;
+      }).join("")}
+    `;
 
-    container.querySelectorAll("[data-remove-cart]").forEach(button => {
-        button.addEventListener("click", () => removeFromCart(button.dataset.removeCart));
+    inbox.querySelectorAll("[data-chat-peer]").forEach(button => {
+      button.addEventListener("click", () => {
+        activeChat = {
+          peer_id: button.dataset.chatPeer,
+          listing_id: button.dataset.chatListing || null
+        };
+
+        openChat(activeChat);
+      });
     });
+
+  } catch (error) {
+    $("chatInbox").innerHTML = `
+      <p class="muted">
+        ${escapeHTML(error.message)}
+      </p>
+    `;
+  }
 }
 
-async function addToCart(id) {
-    try {
-        await apiRequest("/api/cart", {method:"POST", body:{listing_id:id}});
-        toast("Added to cart.");
-        loadCart();
-    } catch (error) {
-        toast(error.message, "error");
-    }
-}
+/* =========================================
+   OPEN CHAT
+========================================= */
 
-async function removeFromCart(id) {
-    try {
-        await apiRequest("/api/cart", {method:"DELETE", body:{listing_id:id}});
-        toast("Removed from cart.");
-        loadCart();
-    } catch (error) {
-        toast(error.message, "error");
-    }
-}
+async function openChat(chat) {
+  activeChat = chat;
 
-/* ---------------- WISHLIST ---------------- */
+  const inbox = $("chatInbox");
+  const conversation = $("chatConversation");
 
-async function loadWishlist() {
-    const container = $("wishlistContent");
-    if (!container) return;
+  if (!conversation) return;
 
-    try {
-        wishlist = normalizeArray(await apiRequest("/api/wishlist"));
-        renderWishlist();
-    } catch (error) {
-        container.innerHTML = `<div class="market-empty">Wishlist is unavailable right now.<br>${escapeHTML(error.message)}</div>`;
-    }
-}
+  if (inbox) inbox.style.display = "none";
 
-function renderWishlist() {
-    const container = $("wishlistContent");
-    if (!container) return;
+  conversation.style.display = "flex";
 
-    if (!wishlist.length) {
-        container.innerHTML = '<div class="market-empty">Your wishlist is empty.</div>';
-        return;
-    }
+  if (chat.product) {
+    const header = document.createElement("div");
+    header.style.padding = "10px";
+    header.style.borderBottom = "1px solid #334155";
+    header.innerHTML = `
+      <b>${escapeHTML(chat.product.title)}</b>
+      <button type="button" id="backToChatInbox"
+        style="float:right;background:#334155;color:white;border:0;padding:7px;border-radius:6px;">
+        Conversations
+      </button>
+    `;
 
-    container.innerHTML = wishlist.map(item => {
-        const product = item.listing || item.product || item;
-        const id = product.id ?? item.listing_id ?? item.id;
+    conversation.prepend(header);
 
-        return `
-            <div class="market-product-card" style="padding:14px;margin-bottom:12px">
-                <h3>${escapeHTML(product.title || "Product")}</h3>
-                <p class="market-product-price">${money(product.price)}</p>
-                <button class="market-danger-btn" data-remove-wishlist="${escapeHTML(id)}" type="button">Remove</button>
-            </div>`;
-    }).join("");
-
-    container.querySelectorAll("[data-remove-wishlist]").forEach(button => {
-        button.addEventListener("click", () => removeFromWishlist(button.dataset.removeWishlist));
+    $("backToChatInbox").addEventListener("click", () => {
+      activeChat = null;
+      loadConversations();
     });
+  }
+
+  $("chatSendForm").onsubmit = sendChatMessage;
+
+  await loadChatMessages();
+
+  clearInterval(chatRefreshTimer);
+
+  chatRefreshTimer = setInterval(() => {
+    if (currentPage === "chat" && activeChat) {
+      loadChatMessages();
+    }
+  }, 5000);
 }
 
-async function addToWishlist(id) {
-    try {
-        await apiRequest("/api/wishlist", {method:"POST", body:{listing_id:id}});
-        toast("Added to wishlist.");
-        loadWishlist();
-    } catch (error) {
-        toast(error.message, "error");
-    }
-}
+/* =========================================
+   CHAT MESSAGES
+========================================= */
 
-async function removeFromWishlist(id) {
-    try {
-        await apiRequest("/api/wishlist", {method:"DELETE", body:{listing_id:id}});
-        toast("Removed from wishlist.");
-        loadWishlist();
-    } catch (error) {
-        toast(error.message, "error");
-    }
-}
+async function loadChatMessages() {
+  if (!activeChat) return;
 
-/* ---------------- ORDERS ---------------- */
+  const query = new URLSearchParams();
 
-async function loadOrders() {
-    const container = $("ordersContent");
-    if (!container) return;
+  if (activeChat.listing_id) {
+    query.set("listing_id", activeChat.listing_id);
+  }
 
-    try {
-        const orders = normalizeArray(await apiRequest("/api/orders"));
+  if (activeChat.peer_id) {
+    query.set("peer_id", activeChat.peer_id);
+  }
 
-        if (!orders.length) {
-            container.innerHTML = '<div class="market-empty">No orders found.</div>';
-            return;
-        }
+  try {
+    const data = await apiRequest("/api/chat?" + query.toString());
 
-        container.innerHTML = orders.map(order => `
-            <div class="market-product-card" style="padding:15px;margin-bottom:12px">
-                <h3>Order ${escapeHTML(order.id || "")}</h3>
-                <p>${escapeHTML(order.status || "Processing")}</p>
-            </div>`).join("");
-    } catch (error) {
-        container.innerHTML = `<div class="market-empty">Orders are not available yet.<br>${escapeHTML(error.message)}</div>`;
-    }
-}
+    const messages = getArray(data, ["messages", "data"]);
 
-/* ---------------- CHAT ---------------- */
+    const box = $("chatMessages");
 
-function stopChatPolling() {
-    if (chatPolling) {
-        clearInterval(chatPolling);
-        chatPolling = null;
-    }
+    if (!box) return;
 
-    if (chatAbortController) {
-        chatAbortController.abort();
-        chatAbortController = null;
-    }
+    box.innerHTML = messages.map(message => {
+      const mine =
+        String(message.sender_id) === String(getUserId());
 
-    chatRequestVersion++;
-}
-
-function startProductChat(product) {
-    const sellerId = getProductOwner(product);
-
-    if (!sellerId) {
-        toast("Seller information is unavailable.", "error");
-        return;
-    }
-
-    if (isOwnProduct(product)) {
-        toast("You cannot chat with yourself.", "error");
-        return;
-    }
-
-    activeChatUser = sellerId;
-    activeChatListing = product.id;
-
-    closeProductDetails();
-    showPage("chat");
-}
-
-function showChatInterface() {
-    stopChatPolling();
-
-    const container = $("chatContent");
-    if (!container) return;
-
-    container.innerHTML = `
-        <div class="market-chat-box">
-            <div class="market-chat-header">
-                <strong>Customer & Seller Chat</strong>
-                <p>Product conversation</p>
+      return `
+        <div style="display:flex;justify-content:${mine ? "flex-end" : "flex-start"};margin:10px 0;">
+          <div style="max-width:80%;padding:11px 14px;border-radius:12px;background:${mine ? "#334155" : "#263449"};">
+            ${escapeHTML(message.message || message.text || "")}
+            <div style="font-size:10px;color:#94a3b8;margin-top:5px;">
+              ${escapeHTML(message.created_at || "")}
             </div>
-            <div id="chatMessages" class="market-chat-messages">Loading messages...</div>
-            <form id="chatCompose" class="market-chat-compose">
-                <input id="chatMessageInput" class="market-input"
-                    placeholder="Type your message..." autocomplete="off" required>
-                <button class="market-primary-btn" type="submit">Send</button>
-            </form>
-        </div>`;
+          </div>
+        </div>
+      `;
+    }).join("");
 
-    $("chatCompose").addEventListener("submit", sendChatMessage);
+    box.scrollTop = box.scrollHeight;
 
-    if (!activeChatUser || !activeChatListing) {
-        $("chatMessages").innerHTML = `
-            <div class="market-empty">
-                Open a product and select Chat with Seller to start a conversation.
-            </div>`;
-        return;
-    }
-
-    refreshChatMessages();
-    chatPolling = setInterval(refreshChatMessages, 5000);
+  } catch (error) {
+    console.error("Chat messages:", error);
+  }
 }
 
-async function refreshChatMessages() {
-    if (!activeChatUser || !activeChatListing) return;
-
-    if (chatAbortController) chatAbortController.abort();
-
-    const controller = new AbortController();
-    chatAbortController = controller;
-
-    const version = chatRequestVersion;
-    const container = $("chatMessages");
-
-    try {
-        const query = new URLSearchParams({
-            listing_id:String(activeChatListing),
-            peer_id:String(activeChatUser)
-        });
-
-        const data = await apiRequest("/api/chat?" + query.toString(), {
-            signal:controller.signal
-        });
-
-        if (version !== chatRequestVersion || currentPage !== "chat") return;
-
-        const messages = normalizeArray(data);
-        if (!container) return;
-
-        if (!messages.length) {
-            container.innerHTML = '<div class="market-empty">No messages yet. Send the first message.</div>';
-            return;
-        }
-
-        const userId = getUserId();
-
-        container.innerHTML = messages.map(message => {
-            const sender = message.sender_id || message.sender || message.user_id;
-            const mine = userId && String(sender) === String(userId);
-
-            return `
-                <div class="market-message ${mine ? "mine" : "theirs"}">
-                    ${escapeHTML(message.message || message.content || "")}
-                    <div style="font-size:10px;opacity:.7;margin-top:5px">
-                        ${escapeHTML(message.created_at || "")}
-                    </div>
-                </div>`;
-        }).join("");
-
-        container.scrollTop = container.scrollHeight;
-    } catch (error) {
-        if (error.name === "AbortError") return;
-
-        if (container && version === chatRequestVersion) {
-            container.innerHTML = `<div class="market-empty">Could not load messages.<br>${escapeHTML(error.message)}</div>`;
-        }
-    }
-}
+/* =========================================
+   SEND CHAT MESSAGE
+========================================= */
 
 async function sendChatMessage(event) {
-    event.preventDefault();
-    if (chatSending) return;
+  event.preventDefault();
 
-    const input = $("chatMessageInput");
-    const message = input?.value.trim();
+  if (!activeChat) return;
 
-    if (!message || !activeChatUser || !activeChatListing) return;
+  const input = $("chatMessageInput");
+  const message = input.value.trim();
 
-    chatSending = true;
+  if (!message) return;
 
-    const button = $("chatCompose")?.querySelector("button");
-    if (button) {
-        button.disabled = true;
-        button.textContent = "Sending...";
-    }
+  const button = event.submitter;
+  if (button) button.disabled = true;
 
-    try {
-        await apiRequest("/api/chat", {
-            method:"POST",
-            body:{
-                listing_id:activeChatListing,
-                receiver_id:activeChatUser,
-                message
-            }
-        });
+  try {
+    await apiRequest("/api/chat", {
+      method: "POST",
+      body: {
+        listing_id: activeChat.listing_id,
+        receiver_id: activeChat.peer_id,
+        message: message
+      }
+    });
 
-        input.value = "";
-        await refreshChatMessages();
-    } catch (error) {
-        toast(error.message, "error");
-    } finally {
-        chatSending = false;
-        if (button) {
-            button.disabled = false;
-            button.textContent = "Send";
-        }
-    }
+    input.value = "";
+
+    await loadChatMessages();
+
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    if (button) button.disabled = false;
+  }
 }
 
-/* ---------------- SEARCH ---------------- */
+/* =========================================
+   LANGUAGE SETTING
+========================================= */
 
-function setupSearch() {
-    const button = $("searchButton");
+function setupLanguage() {
+  const select = $("languageSelect");
 
-    if (button && button.dataset.bound !== "true") {
-        button.dataset.bound = "true";
-        button.addEventListener("click", () => {
-            productSearch = $("searchInput")?.value.trim() || "";
-            showPage("home");
-            loadHome();
-        });
+  if (!select) return;
+
+  const saved = localStorage.getItem("marketplaceLanguage") || "en";
+
+  select.value = saved;
+
+  select.addEventListener("change", () => {
+    localStorage.setItem("marketplaceLanguage", select.value);
+
+    if (select.value !== "en") {
+      alert("Language selection saved. Full translations require translation support.");
     }
-
-    const input = $("searchInput");
-
-    if (input && input.dataset.bound !== "true") {
-        input.dataset.bound = "true";
-        input.addEventListener("keydown", event => {
-            if (event.key === "Enter") {
-                event.preventDefault();
-                productSearch = input.value.trim();
-                showPage("home");
-                loadHome();
-            }
-        });
-    }
+  });
 }
 
-/* ---------------- SETTINGS ---------------- */
+/* =========================================
+   EVENT LISTENERS
+========================================= */
 
-function setupSettings() {
-    const select = $("languageSelect");
-    if (!select) return;
+function setupEventListeners() {
 
-    const saved = localStorage.getItem("marketLanguage");
-    if (saved) select.value = saved;
-    else if (!select.value) select.value = "en";
+  $("loginForm")?.addEventListener("submit", handleLogin);
 
-    if (select.dataset.bound !== "true") {
-        select.dataset.bound = "true";
-        select.addEventListener("change", () => {
-            localStorage.setItem("marketLanguage", select.value);
-            toast("Language preference saved.");
-        });
-    }
+  $("signupForm")?.addEventListener("submit", handleSignup);
+
+  $("logoutButton")?.addEventListener("click", logout);
+
+  $("searchButton")?.addEventListener("click", filterProducts);
+
+  $("searchInput")?.addEventListener("input", filterProducts);
+
+  $("sellForm")?.addEventListener("submit", publishProduct);
+
+  $("saveProfileButton")?.addEventListener("click", saveProfile);
+
+  document.querySelectorAll("[data-category]").forEach(button => {
+    button.addEventListener("click", () => {
+      filterByCategory(button.dataset.category);
+    });
+  });
+
+  $("chatBackButton")?.addEventListener("click", () => {
+    clearInterval(chatRefreshTimer);
+    activeChat = null;
+    showPage("home");
+  });
 }
 
-/* ---------------- REVIEWS ---------------- */
+/* =========================================
+   START APPLICATION
+========================================= */
 
-async function loadReviews() {
-    const container = $("reviewsContent");
-    if (!container) return;
+document.addEventListener("DOMContentLoaded", async () => {
 
-    try {
-        const reviews = normalizeArray(await apiRequest("/api/reviews"));
+  setupEventListeners();
+  setupNavigation();
+  setupProfilePicture();
+  setupLanguage();
 
-        if (!reviews.length) {
-            container.innerHTML = '<div class="market-empty">No reviews available.</div>';
-            return;
-        }
+  await checkSession();
 
-        container.innerHTML = reviews.map(review => `
-            <div class="market-product-card" style="padding:15px;margin-bottom:12px">
-                <strong>${escapeHTML(review.rating || "")} / 5</strong>
-                <p>${escapeHTML(review.comment || review.review || "")}</p>
-            </div>`).join("");
-    } catch (_) {
-        container.innerHTML = '<div class="market-empty">Reviews are not available yet.</div>';
-    }
-}
-
-/* ---------------- FORMS ---------------- */
-
-function setupForms() {
-    const loginForm = $("loginForm");
-    if (loginForm && loginForm.dataset.bound !== "true") {
-        loginForm.dataset.bound = "true";
-        loginForm.addEventListener("submit", login);
-    }
-
-    const signupForm = $("signupForm");
-    if (signupForm && signupForm.dataset.bound !== "true") {
-        signupForm.dataset.bound = "true";
-        signupForm.addEventListener("submit", signup);
-    }
-
-    const showSignup = $("showSignup");
-    if (showSignup && showSignup.dataset.bound !== "true") {
-        showSignup.dataset.bound = "true";
-        showSignup.addEventListener("click", event => {
-            event.preventDefault();
-            if ($("loginForm")) $("loginForm").style.display = "none";
-            if ($("signupForm")) $("signupForm").style.display = "block";
-        });
-    }
-
-    const showLogin = $("showLogin");
-    if (showLogin && showLogin.dataset.bound !== "true") {
-        showLogin.dataset.bound = "true";
-        showLogin.addEventListener("click", event => {
-            event.preventDefault();
-            if ($("signupForm")) $("signupForm").style.display = "none";
-            if ($("loginForm")) $("loginForm").style.display = "block";
-        });
-    }
-
-    const save = $("saveProfileButton");
-    if (save && save.dataset.bound !== "true") {
-        save.dataset.bound = "true";
-        save.addEventListener("click", saveProfile);
-    }
-}
-
-/* ---------------- INITIALIZATION ---------------- */
-
-function initializeMarketplace() {
-    installMarketplaceStyles();
-    setupNavigation();
-    setupForms();
-    setupSearch();
-    setupSettings();
-    setupSellForm();
-    setupAutomobileCategory();
-    checkSession();
-}
-
-if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeMarketplace);
-} else {
-    initializeMarketplace();
-}
+});
