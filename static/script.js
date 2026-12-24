@@ -1,6 +1,7 @@
 /* =========================================================
    OLD ELECTRONIC MARKETPLACE
-   Complete Frontend JavaScript (Hardened & Fixed)
+   Complete Frontend JavaScript
+   Professional Theme + Full Screen Chat + Sold/Unsold
    ========================================================= */
 
 "use strict";
@@ -58,6 +59,7 @@ function getUserId() {
 
 function parseJsonArray(value) {
     if (Array.isArray(value)) return value;
+
     if (typeof value === "string" && value.trim()) {
         try {
             const parsed = JSON.parse(value);
@@ -66,6 +68,7 @@ function parseJsonArray(value) {
             return [];
         }
     }
+
     return [];
 }
 
@@ -99,6 +102,7 @@ function toast(message, type = "success") {
 
 async function apiRequest(path, options = {}) {
     const isFormData = options.body instanceof FormData;
+
     const headers = {
         ...(isFormData ? {} : { "Content-Type": "application/json" }),
         ...(options.headers || {})
@@ -112,12 +116,15 @@ async function apiRequest(path, options = {}) {
     };
 
     if (options.body !== undefined) {
-        config.body = isFormData ? options.body : JSON.stringify(options.body);
+        config.body = isFormData
+            ? options.body
+            : JSON.stringify(options.body);
     }
 
     const response = await fetch(API + path, config);
 
     let data = {};
+
     try {
         data = await response.json();
     } catch (_) {
@@ -125,9 +132,11 @@ async function apiRequest(path, options = {}) {
     }
 
     if (!response.ok) {
-        throw new Error(
+        const err = new Error(
             data.error || data.message || `Request failed (${response.status})`
         );
+        err.status = response.status;
+        throw err;
     }
 
     return data;
@@ -138,7 +147,9 @@ function normalizeArray(data) {
     if (Array.isArray(data?.listings)) return data.listings;
     if (Array.isArray(data?.products)) return data.products;
     if (Array.isArray(data?.items)) return data.items;
+    if (Array.isArray(data?.messages)) return data.messages;
     if (Array.isArray(data?.data)) return data.data;
+
     return [];
 }
 
@@ -153,25 +164,38 @@ function getProductOwner(product) {
 }
 
 function getProductImages(product) {
-    const parsed = parseJsonArray(product?.images ?? product?.image_urls);
+    const parsed = parseJsonArray(
+        product?.images ?? product?.image_urls
+    );
+
     if (parsed.length) return parsed;
+
     if (product?.image_url) return [product.image_url];
+
     return [];
 }
 
 function getProductDocuments(product) {
-    return parseJsonArray(product?.document_urls ?? product?.documents);
+    return parseJsonArray(
+        product?.document_urls ?? product?.documents
+    );
 }
 
 function isOwnProduct(product) {
     const userId = getUserId();
     const ownerId = getProductOwner(product);
+
     if (!userId || !ownerId) return false;
+
     return String(ownerId) === String(userId);
 }
 
+function isProductSold(product) {
+    return String(product?.status || "").toLowerCase() === "sold";
+}
 
-/* ---------------- GLOBAL STYLES ---------------- */
+
+/* ---------------- PROFESSIONAL THEME ---------------- */
 
 function installMarketplaceStyles() {
     if ($("marketplaceDynamicStyles")) return;
@@ -180,17 +204,46 @@ function installMarketplaceStyles() {
     style.id = "marketplaceDynamicStyles";
 
     style.textContent = `
+
         :root {
-            --market-primary: #18283d;
-            --market-secondary: #263b55;
-            --market-accent: #b58a45;
-            --market-bg: #f4f6f8;
-            --market-card: #ffffff;
-            --market-text: #182333;
-            --market-muted: #738092;
-            --market-border: #e1e6ec;
-            --market-danger: #b83a3a;
+            --market-primary: #263747;
+            --market-secondary: #344b60;
+            --market-accent: #a88755;
+            --market-bg: #e8edf2;
+            --market-card: #f8fafc;
+            --market-text: #172635;
+            --market-muted: #748394;
+            --market-border: #cbd4de;
+            --market-danger: #a74747;
             --market-radius: 13px;
+        }
+
+        html {
+            background: var(--market-bg);
+        }
+
+        body {
+            background: var(--market-bg) !important;
+            color: var(--market-text);
+        }
+
+        #appScreen {
+            background: var(--market-bg);
+            min-height: 100vh;
+        }
+
+        #page-home,
+        #page-categories,
+        #page-sell,
+        #page-listings,
+        #page-profile,
+        #page-cart,
+        #page-wishlist,
+        #page-orders,
+        #page-chat,
+        #page-reviews,
+        #page-settings {
+            background: transparent;
         }
 
         .market-toast {
@@ -198,8 +251,8 @@ function installMarketplaceStyles() {
             bottom: 24px;
             left: 50%;
             transform: translateX(-50%);
-            z-index: 99999;
-            background: #18283d;
+            z-index: 999999;
+            background: #263747;
             color: white;
             padding: 13px 22px;
             border-radius: 10px;
@@ -208,7 +261,9 @@ function installMarketplaceStyles() {
             font-size: 14px;
         }
 
-        .market-toast.error { background: #a92f37; }
+        .market-toast.error {
+            background: #a74747;
+        }
 
         .form-message {
             margin-top: 10px;
@@ -218,22 +273,23 @@ function installMarketplaceStyles() {
         }
 
         .form-message.success {
-            background: #e7f5ed;
-            color: #17633b;
+            background: #e4eee9;
+            color: #245a43;
         }
 
         .form-message.error {
-            background: #fff0f0;
-            color: #a32d35;
+            background: #f5e7e7;
+            color: #923b3b;
         }
 
         .market-primary-btn,
         .market-secondary-btn,
         .market-danger-btn,
-        .market-upload-label {
+        .market-upload-label,
+        .market-unsold-btn {
             border: 0;
             border-radius: 9px;
-            padding: 11px 17px;
+            padding: 12px 17px;
             font-size: 14px;
             font-weight: 600;
             cursor: pointer;
@@ -246,35 +302,45 @@ function installMarketplaceStyles() {
         }
 
         .market-primary-btn {
-            background: var(--market-primary);
+            background: #263747;
             color: white;
         }
 
         .market-primary-btn:hover {
-            background: var(--market-secondary);
+            background: #344b60;
         }
 
         .market-secondary-btn {
-            background: #edf1f5;
-            color: var(--market-primary);
-            border: 1px solid var(--market-border);
+            background: #e0e7ed;
+            color: #263747;
+            border: 1px solid #cbd4de;
+        }
+
+        .market-secondary-btn:hover {
+            background: #d4dee7;
         }
 
         .market-danger-btn {
-            background: #fff0f0;
-            color: var(--market-danger);
-            border: 1px solid #f0d3d3;
+            background: #f3e5e5;
+            color: #963f3f;
+            border: 1px solid #dfc5c5;
+        }
+
+        .market-unsold-btn {
+            background: #e7eee9;
+            color: #315b43;
+            border: 1px solid #c5d6ca;
         }
 
         .market-upload-label {
-            background: #f0f3f7;
-            color: var(--market-primary);
-            border: 1px solid #dce2e9;
+            background: #e1e8ee;
+            color: #263747;
+            border: 1px solid #cbd4de;
             min-height: 43px;
         }
 
         .market-upload-label:hover {
-            background: #e5ebf2;
+            background: #d3dee7;
         }
 
         .market-upload-input {
@@ -308,9 +374,9 @@ function installMarketplaceStyles() {
         }
 
         .market-product-card {
-            background: white;
-            border: 1px solid var(--market-border);
-            border-radius: var(--market-radius);
+            background: #f8fafc;
+            border: 1px solid #cbd4de;
+            border-radius: 13px;
             overflow: hidden;
             cursor: pointer;
             transition: .2s ease;
@@ -318,37 +384,39 @@ function installMarketplaceStyles() {
 
         .market-product-card:hover {
             transform: translateY(-3px);
-            box-shadow: 0 9px 25px #17283d12;
+            box-shadow: 0 9px 25px #17283d18;
         }
 
         .market-product-image {
             width: 100%;
             height: 185px;
             object-fit: cover;
-            background: #edf0f3;
+            background: #dce4eb;
         }
 
         .market-product-image.is-broken {
             display: none;
         }
 
-        .market-product-info { padding: 14px; }
+        .market-product-info {
+            padding: 14px;
+        }
 
         .market-product-info h3 {
             margin: 0 0 8px;
             font-size: 16px;
-            color: var(--market-text);
+            color: #172635;
         }
 
         .market-product-price {
             font-size: 19px;
             font-weight: 700;
-            color: var(--market-primary);
+            color: #263747;
             margin: 8px 0;
         }
 
         .market-muted {
-            color: var(--market-muted);
+            color: #748394;
             font-size: 13px;
         }
 
@@ -358,22 +426,45 @@ function installMarketplaceStyles() {
             margin-top: 12px;
         }
 
+        .market-status-sold {
+            display: inline-block;
+            background: #f3e5e5;
+            color: #963f3f;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .market-status-available {
+            display: inline-block;
+            background: #e7eee9;
+            color: #315b43;
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
         .market-modal {
             position: fixed;
             inset: 0;
-            background: #101c2bd9;
+            background: #152434e8;
             z-index: 99990;
             display: none;
             overflow-y: auto;
             padding: 20px;
         }
 
-        .market-modal.open { display: block; }
+        .market-modal.open {
+            display: block;
+        }
 
         .market-modal-content {
             max-width: 850px;
             margin: 25px auto;
-            background: white;
+            background: #f5f8fa;
+            border: 1px solid #cbd4de;
             border-radius: 15px;
             padding: 23px;
             position: relative;
@@ -384,7 +475,8 @@ function installMarketplaceStyles() {
             right: 17px;
             top: 12px;
             border: 0;
-            background: #edf1f5;
+            background: #dfe7ed;
+            color: #263747;
             width: 36px;
             height: 36px;
             border-radius: 50%;
@@ -396,7 +488,7 @@ function installMarketplaceStyles() {
             width: 100%;
             max-height: 420px;
             object-fit: contain;
-            background: #f2f4f6;
+            background: #e3e9ee;
             border-radius: 10px;
             margin: 12px 0;
         }
@@ -408,82 +500,130 @@ function installMarketplaceStyles() {
             margin-top: 20px;
         }
 
-        .market-detail-actions button { flex: 1; }
-
-        .market-chat-box {
-            border: 1px solid var(--market-border);
-            border-radius: 12px;
-            overflow: hidden;
-            background: white;
-        }
-
-        .market-chat-messages {
-            min-height: 280px;
-            max-height: 430px;
-            overflow-y: auto;
-            padding: 15px;
-            background: #f6f8fa;
-        }
-
-        .market-message {
-            max-width: 80%;
-            padding: 10px 13px;
-            border-radius: 12px;
-            margin: 8px 0;
-            font-size: 14px;
-            overflow-wrap: anywhere;
-        }
-
-        .market-message.mine {
-            background: #1d344e;
-            color: white;
-            margin-left: auto;
-        }
-
-        .market-message.theirs {
-            background: white;
-            border: 1px solid var(--market-border);
-            color: #1b2837;
-        }
-
-        .market-chat-compose {
-            display: flex;
-            gap: 8px;
-            padding: 12px;
-        }
-
-        .market-chat-compose input {
+        .market-detail-actions button {
             flex: 1;
-            min-width: 0;
-        }
-
-        .market-input {
-            width: 100%;
-            box-sizing: border-box;
-            padding: 11px 13px;
-            border: 1px solid var(--market-border);
-            border-radius: 8px;
-            margin: 5px 0 12px;
-            font: inherit;
         }
 
         .market-empty {
             text-align: center;
             padding: 35px 15px;
-            color: var(--market-muted);
-            background: white;
+            color: #748394;
+            background: #f5f8fa;
             border-radius: 12px;
-            border: 1px solid var(--market-border);
+            border: 1px solid #cbd4de;
         }
 
-        .market-status-sold {
-            display: inline-block;
-            background: #fff0f0;
-            color: #a52e37;
-            border-radius: 6px;
-            padding: 5px 9px;
-            font-size: 12px;
-            font-weight: 700;
+        /* FULL SCREEN CHAT */
+
+        #page-chat {
+            min-height: calc(100vh - 80px);
+            width: 100%;
+        }
+
+        #chatContent {
+            width: 100%;
+            min-height: calc(100vh - 100px);
+            height: calc(100vh - 100px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .market-chat-box {
+            width: 100%;
+            height: 100%;
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #cbd4de;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #f5f8fa;
+            box-shadow: 0 8px 25px #17283d12;
+        }
+
+        .market-chat-header {
+            flex-shrink: 0;
+            background: #263747;
+            color: white;
+            padding: 18px 20px;
+        }
+
+        .market-chat-header strong {
+            font-size: 17px;
+        }
+
+        .market-chat-header p {
+            color: #d3dce5;
+            margin: 5px 0 0;
+        }
+
+        .market-chat-messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 20px;
+            background: #e8edf2;
+        }
+
+        .market-message {
+            max-width: 75%;
+            width: fit-content;
+            padding: 12px 15px;
+            border-radius: 13px;
+            margin: 10px 0;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .market-message.mine {
+            background: #263747;
+            color: white;
+            margin-left: auto;
+            border-bottom-right-radius: 3px;
+        }
+
+        .market-message.theirs {
+            background: #f8fafc;
+            border: 1px solid #cbd4de;
+            color: #172635;
+            margin-right: auto;
+            border-bottom-left-radius: 3px;
+        }
+
+        .market-chat-compose {
+            flex-shrink: 0;
+            display: flex;
+            gap: 10px;
+            padding: 14px;
+            background: #f5f8fa;
+            border-top: 1px solid #cbd4de;
+        }
+
+        .market-chat-compose input {
+            flex: 1;
+            min-width: 0;
+            margin: 0;
+        }
+
+        .market-chat-compose button {
+            min-width: 95px;
+        }
+
+        .market-input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px 14px;
+            border: 1px solid #cbd4de;
+            border-radius: 8px;
+            margin: 5px 0 12px;
+            font: inherit;
+            background: #f8fafc;
+            color: #172635;
+        }
+
+        .market-input:focus {
+            outline: 2px solid #a88755;
+            border-color: #a88755;
         }
 
         @media(max-width:600px) {
@@ -492,16 +632,62 @@ function installMarketplaceStyles() {
                 gap: 10px;
             }
 
-            .market-product-image { height: 135px; }
-            .market-product-info { padding: 10px; }
-            .market-product-info h3 { font-size: 14px; }
-            .market-product-price { font-size: 16px; }
-            .market-modal { padding: 8px; }
+            .market-product-image {
+                height: 135px;
+            }
+
+            .market-product-info {
+                padding: 10px;
+            }
+
+            .market-product-info h3 {
+                font-size: 14px;
+            }
+
+            .market-product-price {
+                font-size: 16px;
+            }
+
+            .market-modal {
+                padding: 8px;
+            }
+
             .market-modal-content {
                 margin: 8px auto;
                 padding: 18px 13px;
             }
-            .market-detail-actions { flex-direction: column; }
+
+            .market-detail-actions {
+                flex-direction: column;
+            }
+
+            #page-chat {
+                min-height: calc(100dvh - 65px);
+            }
+
+            #chatContent {
+                height: calc(100dvh - 65px);
+                min-height: calc(100dvh - 65px);
+                margin: 0;
+            }
+
+            .market-chat-box {
+                min-height: 0;
+                height: 100%;
+                border-radius: 0;
+            }
+
+            .market-chat-messages {
+                padding: 12px;
+            }
+
+            .market-message {
+                max-width: 88%;
+            }
+
+            .market-chat-compose {
+                padding: 10px;
+            }
         }
     `;
 
@@ -528,6 +714,7 @@ async function checkSession() {
 
 function showAuthentication() {
     stopChatPolling();
+
     if ($("authScreen")) $("authScreen").style.display = "block";
     if ($("appScreen")) $("appScreen").style.display = "none";
 }
@@ -609,6 +796,7 @@ async function logout() {
     currentUser = null;
     activeChatUser = null;
     activeChatListing = null;
+
     stopChatPolling();
     showAuthentication();
 }
@@ -625,7 +813,10 @@ function showPage(page) {
     });
 
     document.querySelectorAll("[data-page]").forEach(button => {
-        button.classList.toggle("active", button.dataset.page === page);
+        button.classList.toggle(
+            "active",
+            button.dataset.page === page
+        );
     });
 
     if ($("sidebar")) $("sidebar").classList.remove("open");
@@ -646,21 +837,26 @@ function showPage(page) {
 function setupNavigation() {
     document.querySelectorAll("[data-page]").forEach(button => {
         if (button.dataset.navBound === "true") return;
+
         button.dataset.navBound = "true";
+
         button.addEventListener("click", () => {
             showPage(button.dataset.page);
         });
     });
 
     const menuBtn = $("menuButton");
+
     if (menuBtn && menuBtn.dataset.bound !== "true") {
         menuBtn.dataset.bound = "true";
+
         menuBtn.addEventListener("click", () => {
             $("sidebar")?.classList.toggle("open");
         });
     }
 
     const logoutBtn = $("logoutButton");
+
     if (logoutBtn && logoutBtn.dataset.bound !== "true") {
         logoutBtn.dataset.bound = "true";
         logoutBtn.addEventListener("click", logout);
@@ -691,7 +887,6 @@ function setupAutomobileCategory() {
 function setupCategoriesPage() {
     document.querySelectorAll("[data-category]").forEach(button => {
         const value = button.dataset.category;
-        if (value === "ऑटोमोबाइल पार्ट्स") return;
 
         button.onclick = () => {
             productSearch = "";
@@ -701,6 +896,7 @@ function setupCategoriesPage() {
     });
 
     const container = $("page-categories");
+
     if (
         !container ||
         container.querySelector("[data-category='ऑटोमोबाइल पार्ट्स']")
@@ -739,11 +935,14 @@ async function loadHome(category = "") {
         let filtered = [...products];
 
         if (category) {
-            filtered = filtered.filter(item => item.category === category);
+            filtered = filtered.filter(
+                item => item.category === category
+            );
         }
 
         if (productSearch) {
             const query = productSearch.toLowerCase();
+
             filtered = filtered.filter(item =>
                 `${item.title || ""} ${item.description || ""} ${item.category || ""}`
                     .toLowerCase()
@@ -774,7 +973,7 @@ function renderProducts(items, container) {
 
     container.innerHTML = items.map(product => {
         const image = getProductImages(product)[0] || "";
-        const sold = product.status === "sold";
+        const sold = isProductSold(product);
 
         return `
             <article class="market-product-card"
@@ -808,7 +1007,9 @@ function renderProducts(items, container) {
     }).join("");
 
     container.querySelectorAll("img.market-product-image").forEach(img => {
-        img.addEventListener("error", () => img.classList.add("is-broken"), { once: true });
+        img.addEventListener("error", () => {
+            img.classList.add("is-broken");
+        }, { once: true });
     });
 
     container.querySelectorAll("[data-product-id]").forEach(card => {
@@ -816,6 +1017,7 @@ function renderProducts(items, container) {
             const product = items.find(
                 item => String(item.id) === card.dataset.productId
             );
+
             if (product) openProductDetails(product);
         });
     });
@@ -832,7 +1034,7 @@ function ensureProductModal() {
     modal.className = "market-modal";
 
     modal.innerHTML = `
-        <div class="market-modal-content" id="productModalContent">
+        <div class="market-modal-content">
             <button class="market-close" id="closeProductModal"
                 type="button" aria-label="Close">×</button>
             <div id="productDetailContent"></div>
@@ -841,7 +1043,10 @@ function ensureProductModal() {
 
     document.body.appendChild(modal);
 
-    $("closeProductModal").addEventListener("click", closeProductDetails);
+    $("closeProductModal").addEventListener(
+        "click",
+        closeProductDetails
+    );
 
     modal.addEventListener("click", event => {
         if (event.target === modal) closeProductDetails();
@@ -854,7 +1059,7 @@ function openProductDetails(product) {
 
     const images = getProductImages(product);
     const own = isOwnProduct(product);
-    const sold = product.status === "sold";
+    const sold = isProductSold(product);
 
     const imageHTML = images.map(url => `
         <img class="market-detail-image"
@@ -870,24 +1075,40 @@ function openProductDetails(product) {
     const documents = getProductDocuments(product);
 
     const documentHTML = documents.map((url, index) => `
-        <p><a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">
-            View Document ${index + 1}
-        </a></p>
+        <p>
+            <a href="${escapeHTML(url)}"
+               target="_blank"
+               rel="noopener noreferrer">
+                View Document ${index + 1}
+            </a>
+        </p>
     `).join("");
 
     $("productDetailContent").innerHTML = `
         <h2>${escapeHTML(product.title || "Product")}</h2>
 
-        ${sold ? '<span class="market-status-sold">SOLD</span>' : ""}
+        ${sold
+            ? '<span class="market-status-sold">SOLD</span>'
+            : '<span class="market-status-available">AVAILABLE</span>'}
 
         ${imageHTML}
         ${videoHTML}
 
-        <div class="market-product-price">${money(product.price)}</div>
+        <div class="market-product-price">
+            ${money(product.price)}
+        </div>
 
-        <p><strong>Category:</strong> ${escapeHTML(product.category || "Other")}</p>
-        <p><strong>Condition:</strong> ${escapeHTML(product.condition || "Not specified")}</p>
-        <p><strong>Location:</strong> ${escapeHTML(product.location || "Not specified")}</p>
+        <p><strong>Category:</strong>
+            ${escapeHTML(product.category || "Other")}
+        </p>
+
+        <p><strong>Condition:</strong>
+            ${escapeHTML(product.condition || "Not specified")}
+        </p>
+
+        <p><strong>Location:</strong>
+            ${escapeHTML(product.location || "Not specified")}
+        </p>
 
         <p><strong>Description:</strong></p>
         <p>${escapeHTML(product.description || "")}</p>
@@ -899,38 +1120,75 @@ function openProductDetails(product) {
         </div>
 
         <div class="market-detail-actions">
+
             ${!own && !sold ? `
-                <button type="button" class="market-primary-btn" id="detailCartButton">
+                <button type="button"
+                    class="market-primary-btn"
+                    id="detailCartButton">
                     Add to Cart
                 </button>
-                <button type="button" class="market-secondary-btn" id="detailWishlistButton">
+
+                <button type="button"
+                    class="market-secondary-btn"
+                    id="detailWishlistButton">
                     Add to Wishlist
                 </button>
-                <button type="button" class="market-secondary-btn" id="detailChatButton">
+
+                <button type="button"
+                    class="market-secondary-btn"
+                    id="detailChatButton">
                     Chat with Seller
                 </button>
             ` : ""}
 
-            ${own && !sold ? `
-                <button type="button" class="market-danger-btn" id="markSoldButton">
-                    Mark as Sold
-                </button>
+            ${own ? `
+                ${sold ? `
+                    <button type="button"
+                        class="market-unsold-btn"
+                        id="markUnsoldButton">
+                        Mark as Unsold
+                    </button>
+                ` : `
+                    <button type="button"
+                        class="market-danger-btn"
+                        id="markSoldButton">
+                        Mark as Sold
+                    </button>
+                `}
             ` : ""}
+
         </div>
     `;
 
-    $("productDetailContent").querySelectorAll("img.market-detail-image").forEach(img => {
-        img.addEventListener("error", () => {
-            img.style.display = "none";
-        }, { once: true });
-    });
+    $("productDetailContent")
+        .querySelectorAll("img.market-detail-image")
+        .forEach(img => {
+            img.addEventListener("error", () => {
+                img.style.display = "none";
+            }, { once: true });
+        });
 
     $("productModal").classList.add("open");
 
-    $("detailCartButton")?.addEventListener("click", () => addToCart(product.id));
-    $("detailWishlistButton")?.addEventListener("click", () => addToWishlist(product.id));
-    $("detailChatButton")?.addEventListener("click", () => startProductChat(product));
-    $("markSoldButton")?.addEventListener("click", () => markProductSold(product.id));
+    $("detailCartButton")?.addEventListener("click", () => {
+        addToCart(product.id);
+    });
+
+    $("detailWishlistButton")?.addEventListener("click", () => {
+        addToWishlist(product.id);
+    });
+
+    $("detailChatButton")?.addEventListener("click", () => {
+        startProductChat(product);
+    });
+
+    $("markSoldButton")?.addEventListener("click", () => {
+        changeProductStatus(product.id, "sold");
+    });
+
+    $("markUnsoldButton")?.addEventListener("click", () => {
+        changeProductStatus(product.id, "available");
+    });
 
     loadSellerDetails(product);
 }
@@ -943,41 +1201,81 @@ function closeProductDetails() {
 async function loadSellerDetails(product) {
     const sellerId = getProductOwner(product);
     const box = $("sellerDetails");
+
     if (!sellerId || !box) return;
 
     try {
-        const data = await apiRequest("/api/seller/" + encodeURIComponent(sellerId));
+        const data = await apiRequest(
+            "/api/seller/" + encodeURIComponent(sellerId)
+        );
+
         const seller = data.seller || data.profile || data;
 
         box.innerHTML = `
             <hr>
             <h3>Seller Information</h3>
-            <p><strong>Name:</strong> ${escapeHTML(
-                seller.name || seller.full_name || "Seller"
-            )}</p>
-            <p><strong>Location:</strong> ${escapeHTML(
-                seller.location || product.location || "Not specified"
-            )}</p>
+            <p><strong>Name:</strong>
+                ${escapeHTML(seller.name || seller.full_name || "Seller")}
+            </p>
+            <p><strong>Location:</strong>
+                ${escapeHTML(seller.location || product.location || "Not specified")}
+            </p>
         `;
     } catch (_) {
         box.textContent = "Seller information unavailable.";
     }
 }
 
-async function markProductSold(id) {
-    if (!confirm("Mark this product as sold?")) return;
+/*
+  NOTE:
+  Sold uses the existing /sold endpoint.
+  Unsold uses /unsold and requires that backend route.
+*/
+
+async function changeProductStatus(id, status) {
+    const isSold = status === "sold";
+
+    const question = isSold
+        ? "Mark this product as sold?"
+        : "Make this product available again?";
+
+    if (!confirm(question)) return;
+
+    const endpoint = isSold ? "sold" : "unsold";
 
     try {
-        await apiRequest(`/api/listings/${encodeURIComponent(id)}/sold`, {
-            method: "POST"
-        });
+        await apiRequest(
+            `/api/listings/${encodeURIComponent(id)}/${endpoint}`,
+            { method: "POST" }
+        );
 
-        toast("Product marked as sold.");
+        const product = products.find(
+            item => String(item.id) === String(id)
+        );
+
+        if (product) {
+            product.status = isSold ? "sold" : "available";
+        }
+
+        if (activeProduct && String(activeProduct.id) === String(id)) {
+            activeProduct.status = isSold ? "sold" : "available";
+        }
+
+        toast(isSold
+            ? "Product marked as sold."
+            : "Product is available again."
+        );
+
         closeProductDetails();
         loadHome();
         loadMyListings();
     } catch (error) {
-        toast(error.message, "error");
+        toast(
+            isSold
+                ? error.message
+                : error.message || "Unsold action needs the /api/listings/<id>/unsold backend route.",
+            "error"
+        );
     }
 }
 
@@ -993,6 +1291,7 @@ function setupUploadButtons() {
 
     fields.forEach(field => {
         const input = $(field.id);
+
         if (!input || input.dataset.uploadStyled === "true") return;
 
         input.dataset.uploadStyled = "true";
@@ -1012,12 +1311,14 @@ function setupUploadButtons() {
         filename.textContent = "No file selected";
 
         input.parentNode.insertBefore(wrapper, input);
+
         wrapper.appendChild(label);
         wrapper.appendChild(filename);
         wrapper.appendChild(input);
 
         input.addEventListener("change", () => {
             const files = Array.from(input.files || []);
+
             filename.textContent = files.length
                 ? files.map(file => file.name).join(", ")
                 : "No file selected";
@@ -1027,6 +1328,7 @@ function setupUploadButtons() {
 
 function setupSellForm() {
     const button = $("publishButton");
+
     if (!button || button.dataset.bound === "true") return;
 
     button.dataset.bound = "true";
@@ -1054,12 +1356,14 @@ async function publishProduct(event) {
     }
 
     const priceNumber = Number(price);
+
     if (!Number.isFinite(priceNumber) || priceNumber < 0) {
         showMessage($("sellMessage"), "Enter a valid price.", "error");
         return;
     }
 
     const form = new FormData();
+
     form.append("title", title);
     form.append("price", String(priceNumber));
     form.append("category", category);
@@ -1073,7 +1377,10 @@ async function publishProduct(event) {
     });
 
     const videoFile = $("productVideo")?.files?.[0];
-    if (videoFile) form.append("video", videoFile);
+
+    if (videoFile) {
+        form.append("video", videoFile);
+    }
 
     Array.from($("productDocuments")?.files || []).forEach(file => {
         form.append("documents", file);
@@ -1093,7 +1400,11 @@ async function publishProduct(event) {
             body: form
         });
 
-        showMessage($("sellMessage"), "Product published successfully.", "success");
+        showMessage(
+            $("sellMessage"),
+            "Product published successfully.",
+            "success"
+        );
 
         [
             "productTitle",
@@ -1105,11 +1416,15 @@ async function publishProduct(event) {
             "productVideo",
             "productDocuments"
         ].forEach(id => {
-            const el = $(id);
-            if (el) el.value = "";
+            const element = $(id);
+            if (element) element.value = "";
         });
 
-        ["productImages", "productVideo", "productDocuments"].forEach(id => {
+        [
+            "productImages",
+            "productVideo",
+            "productDocuments"
+        ].forEach(id => {
             const name = $(id + "FileName");
             if (name) name.textContent = "No file selected";
         });
@@ -1133,13 +1448,18 @@ async function loadMyListings() {
     const container = $("myListingsGrid");
     if (!container) return;
 
-    container.innerHTML = '<div class="market-empty">Loading your listings...</div>';
+    container.innerHTML =
+        '<div class="market-empty">Loading your listings...</div>';
 
     try {
         const data = await apiRequest("/api/my-listings");
+
         renderProducts(normalizeArray(data), container);
     } catch (error) {
-        container.innerHTML = `<div class="market-empty">${escapeHTML(error.message)}</div>`;
+        container.innerHTML = `
+            <div class="market-empty">
+                ${escapeHTML(error.message)}
+            </div>`;
     }
 }
 
@@ -1151,9 +1471,18 @@ async function loadProfile() {
         const data = await apiRequest("/api/profile");
         const profile = data.profile || data;
 
-        if ($("profileName")) $("profileName").value = profile.name || profile.full_name || "";
-        if ($("profilePhone")) $("profilePhone").value = profile.phone || "";
-        if ($("profileLocation")) $("profileLocation").value = profile.location || "";
+        if ($("profileName")) {
+            $("profileName").value =
+                profile.name || profile.full_name || "";
+        }
+
+        if ($("profilePhone")) {
+            $("profilePhone").value = profile.phone || "";
+        }
+
+        if ($("profileLocation")) {
+            $("profileLocation").value = profile.location || "";
+        }
     } catch (error) {
         console.error("Profile load:", error);
     }
@@ -1167,7 +1496,11 @@ async function saveProfile() {
     };
 
     try {
-        await apiRequest("/api/profile", { method: "POST", body });
+        await apiRequest("/api/profile", {
+            method: "POST",
+            body
+        });
+
         toast("Profile saved.");
     } catch (error) {
         toast(error.message, "error");
@@ -1183,6 +1516,7 @@ async function loadCart() {
 
     try {
         const data = await apiRequest("/api/cart");
+
         cart = normalizeArray(data);
         renderCart();
     } catch (error) {
@@ -1199,19 +1533,28 @@ function renderCart() {
     if (!container) return;
 
     if (!cart.length) {
-        container.innerHTML = '<div class="market-empty">Your cart is empty.</div>';
+        container.innerHTML =
+            '<div class="market-empty">Your cart is empty.</div>';
         return;
     }
 
     container.innerHTML = cart.map(item => {
         const product = item.listing || item.product || item;
-        const removeId = product.id ?? item.listing_id ?? item.id;
+        const removeId =
+            product.id ?? item.listing_id ?? item.id;
 
         return `
-            <div class="market-product-card" style="padding:14px;margin-bottom:12px">
+            <div class="market-product-card"
+                style="padding:14px;margin-bottom:12px">
+
                 <h3>${escapeHTML(product.title || "Product")}</h3>
-                <p class="market-product-price">${money(product.price)}</p>
-                <button type="button" class="market-danger-btn"
+
+                <p class="market-product-price">
+                    ${money(product.price)}
+                </p>
+
+                <button type="button"
+                    class="market-danger-btn"
                     data-remove-cart="${escapeHTML(removeId)}">
                     Remove
                 </button>
@@ -1231,6 +1574,7 @@ async function addToCart(listingId) {
             method: "POST",
             body: { listing_id: listingId }
         });
+
         toast("Added to cart.");
         loadCart();
     } catch (error) {
@@ -1244,6 +1588,7 @@ async function removeFromCart(listingId) {
             method: "DELETE",
             body: { listing_id: listingId }
         });
+
         toast("Removed from cart.");
         loadCart();
     } catch (error) {
@@ -1260,6 +1605,7 @@ async function loadWishlist() {
 
     try {
         const data = await apiRequest("/api/wishlist");
+
         wishlist = normalizeArray(data);
         renderWishlist();
     } catch (error) {
@@ -1276,19 +1622,28 @@ function renderWishlist() {
     if (!container) return;
 
     if (!wishlist.length) {
-        container.innerHTML = '<div class="market-empty">Your wishlist is empty.</div>';
+        container.innerHTML =
+            '<div class="market-empty">Your wishlist is empty.</div>';
         return;
     }
 
     container.innerHTML = wishlist.map(item => {
         const product = item.listing || item.product || item;
-        const removeId = product.id ?? item.listing_id ?? item.id;
+        const removeId =
+            product.id ?? item.listing_id ?? item.id;
 
         return `
-            <div class="market-product-card" style="padding:14px;margin-bottom:12px">
+            <div class="market-product-card"
+                style="padding:14px;margin-bottom:12px">
+
                 <h3>${escapeHTML(product.title || "Product")}</h3>
-                <p class="market-product-price">${money(product.price)}</p>
-                <button type="button" class="market-danger-btn"
+
+                <p class="market-product-price">
+                    ${money(product.price)}
+                </p>
+
+                <button type="button"
+                    class="market-danger-btn"
                     data-remove-wishlist="${escapeHTML(removeId)}">
                     Remove
                 </button>
@@ -1308,6 +1663,7 @@ async function addToWishlist(listingId) {
             method: "POST",
             body: { listing_id: listingId }
         });
+
         toast("Added to wishlist.");
         loadWishlist();
     } catch (error) {
@@ -1321,6 +1677,7 @@ async function removeFromWishlist(listingId) {
             method: "DELETE",
             body: { listing_id: listingId }
         });
+
         toast("Removed from wishlist.");
         loadWishlist();
     } catch (error) {
@@ -1340,12 +1697,15 @@ async function loadOrders() {
         const orders = normalizeArray(data);
 
         if (!orders.length) {
-            container.innerHTML = '<div class="market-empty">No orders found.</div>';
+            container.innerHTML =
+                '<div class="market-empty">No orders found.</div>';
             return;
         }
 
         container.innerHTML = orders.map(order => `
-            <div class="market-product-card" style="padding:15px;margin-bottom:12px">
+            <div class="market-product-card"
+                style="padding:15px;margin-bottom:12px">
+
                 <h3>Order ${escapeHTML(order.id || "")}</h3>
                 <p>${escapeHTML(order.status || "Processing")}</p>
             </div>
@@ -1360,22 +1720,25 @@ async function loadOrders() {
 }
 
 
-/* ---------------- CHAT SYSTEM ---------------- */
+/* ---------------- FULL SCREEN CHAT ---------------- */
 
 function stopChatPolling() {
     if (chatPolling) {
         clearInterval(chatPolling);
         chatPolling = null;
     }
+
     if (chatAbortController) {
         chatAbortController.abort();
         chatAbortController = null;
     }
+
     chatRequestVersion++;
 }
 
 function startProductChat(product) {
     const sellerId = getProductOwner(product);
+
     if (!sellerId) {
         toast("Seller information is unavailable.", "error");
         return;
@@ -1401,30 +1764,39 @@ function showChatInterface() {
 
     container.innerHTML = `
         <div class="market-chat-box">
-            <div style="padding:15px;border-bottom:1px solid #e1e6ec">
+
+            <div class="market-chat-header">
                 <strong>Customer & Seller Chat</strong>
-                <p class="market-muted">Your product conversation</p>
+                <p>Product conversation</p>
             </div>
 
-            <div id="chatMessages" class="market-chat-messages">
+            <div id="chatMessages"
+                class="market-chat-messages">
                 Loading messages...
             </div>
 
-            <form id="chatCompose" class="market-chat-compose">
+            <form id="chatCompose"
+                class="market-chat-compose">
+
                 <input id="chatMessageInput"
                     class="market-input"
                     placeholder="Type your message..."
                     autocomplete="off"
                     required>
 
-                <button class="market-primary-btn" type="submit">
+                <button class="market-primary-btn"
+                    type="submit">
                     Send
                 </button>
             </form>
+
         </div>
     `;
 
-    $("chatCompose").addEventListener("submit", sendChatMessage);
+    $("chatCompose").addEventListener(
+        "submit",
+        sendChatMessage
+    );
 
     if (!activeChatUser || !activeChatListing) {
         $("chatMessages").innerHTML = `
@@ -1436,13 +1808,19 @@ function showChatInterface() {
     }
 
     refreshChatMessages();
-    chatPolling = setInterval(() => refreshChatMessages(), 5000);
+
+    chatPolling = setInterval(() => {
+        refreshChatMessages();
+    }, 5000);
 }
 
 async function refreshChatMessages() {
     if (!activeChatUser || !activeChatListing) return;
 
-    if (chatAbortController) chatAbortController.abort();
+    if (chatAbortController) {
+        chatAbortController.abort();
+    }
+
     const controller = new AbortController();
     chatAbortController = controller;
 
@@ -1455,13 +1833,15 @@ async function refreshChatMessages() {
             peer_id: String(activeChatUser)
         });
 
-        const data = await apiRequest("/api/chat?" + query.toString(), {
-            signal: controller.signal
-        });
+        const data = await apiRequest(
+            "/api/chat?" + query.toString(),
+            { signal: controller.signal }
+        );
 
         if (version !== chatRequestVersion) return;
 
         const messages = normalizeArray(data);
+
         if (!container) return;
 
         if (!messages.length) {
@@ -1473,22 +1853,35 @@ async function refreshChatMessages() {
         }
 
         const userId = getUserId();
+
         container.innerHTML = messages.map(message => {
-            const sender = message.sender_id || message.sender || message.user_id;
-            const mine = userId && String(sender) === String(userId);
+            const sender =
+                message.sender_id ||
+                message.sender ||
+                message.user_id;
+
+            const mine =
+                userId && String(sender) === String(userId);
 
             return `
                 <div class="market-message ${mine ? "mine" : "theirs"}">
-                    ${escapeHTML(message.message || message.content || "")}
+
+                    ${escapeHTML(
+                        message.message || message.content || ""
+                    )}
+
                     <div style="font-size:10px;opacity:.7;margin-top:5px">
                         ${escapeHTML(message.created_at || "")}
                     </div>
+
                 </div>`;
         }).join("");
 
         container.scrollTop = container.scrollHeight;
+
     } catch (error) {
         if (error?.name === "AbortError") return;
+
         if (container && version === chatRequestVersion) {
             container.innerHTML = `
                 <div class="market-empty">
@@ -1501,14 +1894,20 @@ async function refreshChatMessages() {
 
 async function sendChatMessage(event) {
     event.preventDefault();
+
     if (chatSending) return;
 
     const input = $("chatMessageInput");
     const message = input?.value.trim();
-    if (!message || !activeChatUser || !activeChatListing) return;
+
+    if (!message || !activeChatUser || !activeChatListing) {
+        return;
+    }
 
     chatSending = true;
-    const sendButton = $("chatCompose")?.querySelector("button");
+
+    const sendButton =
+        $("chatCompose")?.querySelector("button");
 
     if (sendButton) {
         sendButton.disabled = true;
@@ -1527,10 +1926,13 @@ async function sendChatMessage(event) {
 
         input.value = "";
         await refreshChatMessages();
+
     } catch (error) {
         toast(error.message, "error");
+
     } finally {
         chatSending = false;
+
         if (sendButton) {
             sendButton.disabled = false;
             sendButton.textContent = "Send";
@@ -1543,8 +1945,10 @@ async function sendChatMessage(event) {
 
 function setupSearch() {
     const searchBtn = $("searchButton");
+
     if (searchBtn && searchBtn.dataset.bound !== "true") {
         searchBtn.dataset.bound = "true";
+
         searchBtn.addEventListener("click", () => {
             productSearch = $("searchInput")?.value.trim() || "";
             showPage("home");
@@ -1553,12 +1957,16 @@ function setupSearch() {
     }
 
     const searchInput = $("searchInput");
+
     if (searchInput && searchInput.dataset.bound !== "true") {
         searchInput.dataset.bound = "true";
+
         searchInput.addEventListener("keydown", event => {
             if (event.key === "Enter") {
                 event.preventDefault();
+
                 productSearch = event.target.value.trim();
+
                 showPage("home");
                 loadHome();
             }
@@ -1573,7 +1981,9 @@ function setupSettings() {
     const select = $("languageSelect");
     if (!select) return;
 
-    const savedLanguage = localStorage.getItem("marketLanguage");
+    const savedLanguage =
+        localStorage.getItem("marketLanguage");
+
     if (savedLanguage) {
         select.value = savedLanguage;
     } else if (!select.value) {
@@ -1582,8 +1992,13 @@ function setupSettings() {
 
     if (select.dataset.bound !== "true") {
         select.dataset.bound = "true";
+
         select.addEventListener("change", () => {
-            localStorage.setItem("marketLanguage", select.value);
+            localStorage.setItem(
+                "marketLanguage",
+                select.value
+            );
+
             toast("Language preference saved.");
         });
     }
@@ -1607,11 +2022,19 @@ async function loadReviews() {
         }
 
         container.innerHTML = reviews.map(review => `
-            <div class="market-product-card" style="padding:15px;margin-bottom:12px">
-                <strong>${escapeHTML(review.rating || "")} / 5</strong>
-                <p>${escapeHTML(review.comment || review.review || "")}</p>
+            <div class="market-product-card"
+                style="padding:15px;margin-bottom:12px">
+
+                <strong>
+                    ${escapeHTML(review.rating || "")} / 5
+                </strong>
+
+                <p>
+                    ${escapeHTML(review.comment || review.review || "")}
+                </p>
             </div>
         `).join("");
+
     } catch (_) {
         container.innerHTML = `
             <div class="market-empty">
@@ -1625,38 +2048,57 @@ async function loadReviews() {
 
 function setupForms() {
     const loginForm = $("loginForm");
+
     if (loginForm && loginForm.dataset.bound !== "true") {
         loginForm.dataset.bound = "true";
         loginForm.addEventListener("submit", login);
     }
 
     const signupForm = $("signupForm");
+
     if (signupForm && signupForm.dataset.bound !== "true") {
         signupForm.dataset.bound = "true";
         signupForm.addEventListener("submit", signup);
     }
 
     const showSignup = $("showSignup");
+
     if (showSignup && showSignup.dataset.bound !== "true") {
         showSignup.dataset.bound = "true";
+
         showSignup.addEventListener("click", event => {
             event.preventDefault();
-            if ($("loginForm")) $("loginForm").style.display = "none";
-            if ($("signupForm")) $("signupForm").style.display = "block";
+
+            if ($("loginForm")) {
+                $("loginForm").style.display = "none";
+            }
+
+            if ($("signupForm")) {
+                $("signupForm").style.display = "block";
+            }
         });
     }
 
     const showLogin = $("showLogin");
+
     if (showLogin && showLogin.dataset.bound !== "true") {
         showLogin.dataset.bound = "true";
+
         showLogin.addEventListener("click", event => {
             event.preventDefault();
-            if ($("signupForm")) $("signupForm").style.display = "none";
-            if ($("loginForm")) $("loginForm").style.display = "block";
+
+            if ($("signupForm")) {
+                $("signupForm").style.display = "none";
+            }
+
+            if ($("loginForm")) {
+                $("loginForm").style.display = "block";
+            }
         });
     }
 
     const saveProfileBtn = $("saveProfileButton");
+
     if (saveProfileBtn && saveProfileBtn.dataset.bound !== "true") {
         saveProfileBtn.dataset.bound = "true";
         saveProfileBtn.addEventListener("click", saveProfile);
@@ -1678,7 +2120,10 @@ function initializeMarketplace() {
 }
 
 if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initializeMarketplace);
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeMarketplace
+    );
 } else {
     initializeMarketplace();
 }
