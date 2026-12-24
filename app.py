@@ -4,6 +4,7 @@ import uuid
 import mimetypes
 import logging
 
+from datetime import datetime, timezone
 from functools import wraps
 
 from flask import (
@@ -50,7 +51,7 @@ logger = logging.getLogger(__name__)
 
 
 # ==================================================
-# ALLOWED FILE TYPES
+# FILE TYPES AND LIMITS
 # ==================================================
 
 ALLOWED_IMAGES = {
@@ -128,7 +129,6 @@ def response_success(message=None, **kwargs):
 
 
 def log_error(error):
-
     logger.exception("Application error: %s", error)
 
 
@@ -177,7 +177,6 @@ def login_required_api(function):
 # ==================================================
 
 def get_json_data():
-
     return request.get_json(silent=True) or {}
 
 
@@ -189,7 +188,7 @@ def get_extension(filename):
     return filename.rsplit(".", 1)[-1].lower()
 
 
-def parse_images(value):
+def parse_list(value):
 
     if not value:
         return []
@@ -198,31 +197,6 @@ def parse_images(value):
         return value
 
     try:
-
-        result = json.loads(value)
-
-        if isinstance(result, list):
-            return result
-
-        if isinstance(result, str):
-            return [result]
-
-        return []
-
-    except (ValueError, TypeError):
-        return [value]
-
-
-def parse_documents(value):
-
-    if not value:
-        return []
-
-    if isinstance(value, list):
-        return value
-
-    try:
-
         result = json.loads(value)
 
         if isinstance(result, list):
@@ -239,13 +213,16 @@ def parse_documents(value):
 
 def format_listing(item):
 
+    if not item:
+        return {}
+
     item = dict(item)
 
-    images = parse_images(
+    images = parse_list(
         item.get("image_url")
     )
 
-    documents = parse_documents(
+    documents = parse_list(
         item.get("document_urls")
     )
 
@@ -283,10 +260,7 @@ def upload_file(
     )
 
     if extension not in allowed_extensions:
-
-        return None, (
-            "This file type is not allowed."
-        )
+        return None, "This file type is not allowed."
 
     content = file.read(max_size + 1)
 
@@ -294,10 +268,7 @@ def upload_file(
         return None, "The selected file is empty."
 
     if len(content) > max_size:
-
-        return None, (
-            "The selected file exceeds the size limit."
-        )
+        return None, "The selected file exceeds the size limit."
 
     user_id = get_user_id()
 
@@ -340,9 +311,7 @@ def upload_file(
 
         log_error(error)
 
-        return None, (
-            "File upload failed. Please try again."
-        )
+        return None, "File upload failed. Please try again."
 
 
 # ==================================================
@@ -437,22 +406,49 @@ def get_chat_messages(
     return messages[-100:]
 
 
+def mark_messages_read(messages, user_id):
+
+    unread_ids = [
+        message["id"]
+        for message in messages
+        if (
+            message.get("id")
+            and str(message.get("receiver_id")) == str(user_id)
+            and not message.get("read_at")
+        )
+    ]
+
+    if not unread_ids:
+        return
+
+    read_time = datetime.now(
+        timezone.utc
+    ).isoformat()
+
+    (
+        db_client()
+        .table("Messages")
+        .update({
+            "read_at": read_time
+        })
+        .in_("id", unread_ids)
+        .eq("receiver_id", user_id)
+        .execute()
+    )
+
+
 # ==================================================
 # HOME PAGE
 # ==================================================
 
 @app.route("/")
 def index():
-
     return render_template("index.html")
 
 
 @app.route("/health")
 def health():
-
-    return response_success(
-        status="running"
-    )
+    return response_success(status="running")
 
 
 # ==================================================
@@ -491,13 +487,9 @@ def signup():
     password = data.get("password") or ""
 
     if not name or not email or not password:
-
-        return response_error(
-            "Please complete all fields."
-        )
+        return response_error("Please complete all fields.")
 
     if len(password) < 6:
-
         return response_error(
             "Password must contain at least 6 characters."
         )
@@ -520,7 +512,6 @@ def signup():
         user = result.user
 
         if not user:
-
             return response_error(
                 "Account creation could not be completed."
             )
@@ -580,7 +571,6 @@ def login():
     password = data.get("password") or ""
 
     if not email or not password:
-
         return response_error(
             "Email and password are required."
         )
@@ -597,7 +587,6 @@ def login():
         user = result.user
 
         if not user or not result.session:
-
             return response_error(
                 "Login failed.",
                 401
@@ -720,19 +709,16 @@ def add_listing():
         ).strip()
 
         if not title or not category:
-
             return response_error(
                 "Title and category are required."
             )
 
         if len(title) > 200:
-
             return response_error(
                 "Product title is too long."
             )
 
         if len(description) > 10000:
-
             return response_error(
                 "Product description is too long."
             )
@@ -889,8 +875,50 @@ def my_listings():
 
 
 # ==================================================
-# MARK PRODUCT AS SOLD
+# MARK LISTING SOLD / UNSOLD
 # ==================================================
+
+def update_listing_status(listing_id, new_status):
+
+    listing = get_listing(listing_id)
+
+    if not listing:
+        return response_error(
+            "Product not found.",
+            404
+        )
+
+    if listing_owner(listing) != str(get_user_id()):
+        return response_error(
+            "You can only update your own product.",
+            403
+        )
+
+    result = (
+        db_client()
+        .table("Listing")
+        .update({
+            "status": new_status,
+            "updated_at": datetime.now(
+                timezone.utc
+            ).isoformat()
+        })
+        .eq("id", listing_id)
+        .eq("User_id", get_user_id())
+        .execute()
+    )
+
+    if not result.data:
+        return response_error(
+            "Could not update product status.",
+            400
+        )
+
+    return response_success(
+        "Product status updated.",
+        listing=format_listing(result.data[0])
+    )
+
 
 @app.route(
     "/api/listings/<listing_id>/sold",
@@ -900,50 +928,9 @@ def my_listings():
 def mark_listing_sold(listing_id):
 
     try:
-
-        listing = get_listing(listing_id)
-
-        if not listing:
-
-            return response_error(
-                "Product not found.",
-                404
-            )
-
-        if listing_owner(listing) != str(get_user_id()):
-
-            return response_error(
-                "You can only mark your own product as sold.",
-                403
-            )
-
-        if listing.get("status") == "sold":
-
-            return response_success(
-                "This product is already marked as sold."
-            )
-
-        result = (
-            db_client()
-            .table("Listing")
-            .update({
-                "status": "sold"
-            })
-            .eq("id", listing_id)
-            .eq("User_id", get_user_id())
-            .execute()
-        )
-
-        if not result.data:
-
-            return response_error(
-                "Could not update product status.",
-                400
-            )
-
-        return response_success(
-            "Product marked as sold.",
-            listing=format_listing(result.data[0])
+        return update_listing_status(
+            listing_id,
+            "sold"
         )
 
     except Exception as error:
@@ -952,6 +939,29 @@ def mark_listing_sold(listing_id):
 
         return response_error(
             "Could not mark this product as sold.",
+            500
+        )
+
+
+@app.route(
+    "/api/listings/<listing_id>/unsold",
+    methods=["POST"]
+)
+@login_required_api
+def mark_listing_unsold(listing_id):
+
+    try:
+        return update_listing_status(
+            listing_id,
+            "active"
+        )
+
+    except Exception as error:
+
+        log_error(error)
+
+        return response_error(
+            "Could not mark this product as unsold.",
             500
         )
 
@@ -979,7 +989,6 @@ def delete_listing(listing_id):
         )
 
         if not result.data:
-
             return response_error(
                 "Product not found or permission denied.",
                 404
@@ -1129,7 +1138,7 @@ def seller_profile(user_id):
 
 
 # ==================================================
-# CART: GET
+# CART GET
 # ==================================================
 
 @app.route("/api/cart", methods=["GET"])
@@ -1183,7 +1192,7 @@ def get_cart():
 
 
 # ==================================================
-# CART: ADD ITEM
+# CART ADD
 # ==================================================
 
 @app.route("/api/cart", methods=["POST"])
@@ -1197,7 +1206,6 @@ def add_to_cart():
         listing_id = data.get("listing_id")
 
         if not listing_id:
-
             return response_error(
                 "Product ID is required."
             )
@@ -1220,20 +1228,17 @@ def add_to_cart():
         listing = get_listing(listing_id)
 
         if not listing:
-
             return response_error(
                 "Product not found.",
                 404
             )
 
         if listing_owner(listing) == str(get_user_id()):
-
             return response_error(
                 "You cannot add your own product to cart."
             )
 
         if listing.get("status") == "sold":
-
             return response_error(
                 "This product has already been sold."
             )
@@ -1255,8 +1260,7 @@ def add_to_cart():
                 existing.data["quantity"] + quantity
             )
 
-            if new_quantity > 99:
-                new_quantity = 99
+            new_quantity = min(new_quantity, 99)
 
             (
                 client.table("Cart")
@@ -1295,7 +1299,7 @@ def add_to_cart():
 
 
 # ==================================================
-# CART: REMOVE ITEM
+# CART REMOVE
 # ==================================================
 
 @app.route("/api/cart", methods=["DELETE"])
@@ -1310,7 +1314,6 @@ def remove_from_cart():
         cart_id = data.get("cart_id")
 
         if not listing_id and not cart_id:
-
             return response_error(
                 "Cart item ID is required."
             )
@@ -1323,18 +1326,9 @@ def remove_from_cart():
         )
 
         if cart_id:
-
-            query = query.eq(
-                "id",
-                cart_id
-            )
-
+            query = query.eq("id", cart_id)
         else:
-
-            query = query.eq(
-                "listing_id",
-                listing_id
-            )
+            query = query.eq("listing_id", listing_id)
 
         query.execute()
 
@@ -1404,7 +1398,7 @@ def reviews():
 
 
 # ==================================================
-# CHAT: GET CONVERSATION
+# CHAT GET CONVERSATION
 # ==================================================
 
 @app.route("/api/chat", methods=["GET"])
@@ -1418,6 +1412,7 @@ def get_chat():
         other_user_id = (
             request.args.get("user_id")
             or request.args.get("receiver_id")
+            or request.args.get("peer_id")
         )
 
         listing_id = request.args.get("listing_id")
@@ -1427,7 +1422,6 @@ def get_chat():
             listing = get_listing(listing_id)
 
             if not listing:
-
                 return response_error(
                     "Product not found.",
                     404
@@ -1438,7 +1432,6 @@ def get_chat():
             if seller_id == str(user_id):
 
                 if not other_user_id:
-
                     return response_error(
                         "Buyer user ID is required."
                     )
@@ -1449,7 +1442,6 @@ def get_chat():
                     other_user_id
                     and str(other_user_id) != seller_id
                 ):
-
                     return response_error(
                         "Invalid conversation for this product.",
                         403
@@ -1458,13 +1450,11 @@ def get_chat():
                 other_user_id = seller_id
 
         if not other_user_id:
-
             return response_error(
                 "Please provide user_id or listing_id."
             )
 
         if str(other_user_id) == str(user_id):
-
             return response_error(
                 "You cannot chat with yourself."
             )
@@ -1475,28 +1465,10 @@ def get_chat():
             listing_id
         )
 
-        unread_ids = [
-            message["id"]
-            for message in messages
-            if (
-                str(message.get("receiver_id"))
-                == str(user_id)
-                and not message.get("read_at")
-            )
-        ]
-
-        if unread_ids:
-
-            (
-                db_client()
-                .table("Messages")
-                .update({
-                    "read_at": "now()"
-                })
-                .in_("id", unread_ids)
-                .eq("receiver_id", user_id)
-                .execute()
-            )
+        mark_messages_read(
+            messages,
+            user_id
+        )
 
         return jsonify({
             "success": True,
@@ -1515,7 +1487,7 @@ def get_chat():
 
 
 # ==================================================
-# CHAT: SEND MESSAGE
+# CHAT SEND MESSAGE
 # ==================================================
 
 @app.route("/api/chat", methods=["POST"])
@@ -1531,6 +1503,7 @@ def send_chat_message():
         receiver_id = (
             data.get("receiver_id")
             or data.get("user_id")
+            or data.get("peer_id")
         )
 
         listing_id = data.get("listing_id")
@@ -1540,19 +1513,16 @@ def send_chat_message():
         ).strip()
 
         if not message:
-
             return response_error(
                 "Message cannot be empty."
             )
 
         if len(message) > 5000:
-
             return response_error(
                 "Message is too long."
             )
 
         if not receiver_id and not listing_id:
-
             return response_error(
                 "Receiver ID or product ID is required."
             )
@@ -1562,7 +1532,6 @@ def send_chat_message():
             listing = get_listing(listing_id)
 
             if not listing:
-
                 return response_error(
                     "Product not found.",
                     404
@@ -1574,20 +1543,17 @@ def send_chat_message():
                 receiver_id = seller_id
 
             elif str(receiver_id) != seller_id:
-
                 return response_error(
                     "Receiver must be the seller of this product.",
                     403
                 )
 
         if not receiver_id:
-
             return response_error(
                 "Receiver ID is required."
             )
 
         if str(sender_id) == str(receiver_id):
-
             return response_error(
                 "You cannot message yourself."
             )
@@ -1631,6 +1597,82 @@ def send_chat_message():
 
 
 # ==================================================
+# CHAT CONVERSATION LIST
+# ==================================================
+
+@app.route(
+    "/api/chat/conversations",
+    methods=["GET"]
+)
+@login_required_api
+def chat_conversations():
+
+    try:
+
+        user_id = get_user_id()
+
+        result = (
+            db_client()
+            .table("Messages")
+            .select("*")
+            .or_(
+                f"sender_id.eq.{user_id},receiver_id.eq.{user_id}"
+            )
+            .order("created_at", desc=True)
+            .limit(500)
+            .execute()
+        )
+
+        grouped = {}
+
+        for message in (result.data or []):
+
+            sender = str(message.get("sender_id"))
+            receiver = str(message.get("receiver_id"))
+
+            other_id = (
+                receiver
+                if sender == str(user_id)
+                else sender
+            )
+
+            listing_id = message.get("listing_id") or ""
+
+            key = f"{other_id}:{listing_id}"
+
+            if key not in grouped:
+
+                grouped[key] = {
+                    "user_id": other_id,
+                    "listing_id": listing_id or None,
+                    "last_message": message,
+                    "unread_count": 0
+                }
+
+            if (
+                receiver == str(user_id)
+                and not message.get("read_at")
+            ):
+                grouped[key]["unread_count"] += 1
+
+        conversations = list(grouped.values())
+
+        return jsonify({
+            "success": True,
+            "conversations": conversations
+        })
+
+    except Exception as error:
+
+        log_error(error)
+
+        return response_error(
+            "Could not load conversations.",
+            500
+        )
+
+
+# ==================================================
 # ERROR HANDLERS
 # ==================================================
 
@@ -1656,9 +1698,8 @@ def file_too_large(error):
 def internal_error(error):
 
     return response_error(
-        "An internal server error occurred.",
-        500
-    )
+        "An internal server error occurred."
+    ), 500
 
 
 # ==================================================
